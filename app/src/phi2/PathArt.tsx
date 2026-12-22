@@ -44,6 +44,10 @@ export const GAP_ART: Record<number, [GapArt | null, GapArt | null]> = {
  * pixels, or the rows beat against the screen's own on a plain desktop display. */
 const PITCH = 1.7;
 const PITCH_PX = 3;
+/** things are all thin poles, rails and roof tiles: they need finer rows than a face, and more light */
+const THING_PITCH = 1.3;
+const THING_PITCH_PX = 2.4;
+const THING_GAIN = 1.7;
 const GATHER_S = 2.4;
 
 class GapScene implements DotScene {
@@ -94,7 +98,7 @@ class GapScene implements DotScene {
     const yaw = c.still ? 0.04 : 0.1 * Math.sin(t * 0.29 + seed * 6) + 0.05 * Math.sin(t * 0.17);
     const aspect = A.person ? 1 : A.aspect!;
     const fit = fitScale(c.w / c.h, aspect, 'contain');
-    const ny = Math.max(48, Math.min(170, Math.round((c.h * fit[1]) / Math.max(PITCH_PX, (PITCH * c.h) / c.cssH) / (c.quality >= 2 ? 1 : 1.25))));
+    const ny = Math.max(48, Math.min(A.person ? 170 : 220, Math.round((c.h * fit[1]) / Math.max(A.person ? PITCH_PX : THING_PITCH_PX, ((A.person ? PITCH : THING_PITCH) * c.h) / c.cssH) / (c.quality >= 2 ? 1 : 1.25))));
     const common = {
       a: tex.tex, ra: PLAIN, floor: 0.3, nx: Math.round(ny * 2 * aspect), ny, aspect, fit, pt: dotPx(ny, fit[1], c.h) * 0.62, colour: hexToRgb(this.colour), t, gat,
       clarity: 0.96 - 0.42 * slip, tear: 0.13 + 0.45 * (1 - gat) + 0.35 * slip,
@@ -105,7 +109,7 @@ class GapScene implements DotScene {
       const lid = c.still ? 0 : blinkAmount(t, seed), closed = lid > 0.05 && this.face?.keys.closed ? eng.tex(this.face.keys.closed) : null;
       drawCloud(c, { ...common, rot: [yaw, 0.03 * Math.sin(t * 0.23), 0], foot: 1, b: closed?.tex ?? null, rb: PLAIN, mix: closed ? clamp(lid) : 0, depth: this.face!.depth, slope: [0.06, 0.12], footRange: [0.84, 1] });
     } else {
-      drawCloud(c, { ...common, rot: [yaw * 1.3, 0.02 * Math.sin(t * 0.21), 0], depth: [0.5, A.depth! * 1.5], slope: [0.12, 0.3], lo: 0.3 });
+      drawCloud(c, { ...common, rot: [yaw * 1.3, 0.02 * Math.sin(t * 0.21), 0], depth: [0.5, A.depth! * 1.5], slope: [0.3, 0.7], lo: 0.22, gain: THING_GAIN, floor: 0.12, pt: dotPx(ny, fit[1], c.h) * 0.72 });
     }
     return !c.still;
   }

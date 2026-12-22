@@ -48,7 +48,7 @@ export const THINGS: Thing[] = [
   { id: 'phone', name: 'Phone shop', sign: 'mobile-phone', colour: '#B99BFF', x: 1622, light: [1606, 470, 1800, 690], reach: 42, board: [1623, 372, 1791, 424], note: 'SIMs, phone numbers and calls',
     topics: ['stay.airport', 'stay.problems'], play: [{ label: 'A SIM before the taxi', note: 'A conversation', to: '/street/talk/sim-seven-days' }] },
   { id: 'map', name: 'Tuk-tuk', sign: 'tuk-tuk', colour: '#74B7FF', x: 1840, light: [1834, 470, 2048, 735], reach: 42, board: [1850, 372, 2018, 424], note: 'Which way, and what the signs say',
-    topics: ['move.directions', 'move.taxi', 'move.fares', 'move.meter-grab'], play: [{ label: 'Letters', note: 'Read the signs yourself', to: '/letters' }, { label: 'Ten baht to the market', note: 'A conversation', to: '/street/talk/baht-bus' }] },
+    topics: ['move.directions', 'move.taxi', 'move.fares', 'move.meter-grab'], play: [{ label: 'Letters', note: 'Read the signs yourself', to: '/letters' }, { label: 'Twenty baht to the market', note: 'A conversation', to: '/street/talk/baht-bus' }] },
 ];
 
 export const thingOf = (topic: string) => THINGS.find((t) => t.topics.includes(topic));

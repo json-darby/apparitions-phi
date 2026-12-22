@@ -22,6 +22,7 @@
 import { TONES, type Tone } from '../content/types';
 import { toneShape } from './sound';
 import { hzToSt, medianF0, type PitchTrack } from './pitch';
+import type { Verdict } from './sameWord';
 
 export const POINTS = 16;
 
@@ -473,6 +474,8 @@ export interface ToneAnalysis {
   voicedFrames: number;
   /** the whole-phrase melody match (melody mode with the speaker's melody) */
   melody?: MelodyResult;
+  /** words of one to three syllables, compared with the course's own recordings of them (sameWord.ts): then `tone` is its score and `melody` its two lines */
+  word?: Verdict;
 }
 
 /**

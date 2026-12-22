@@ -11,7 +11,8 @@ import { useKeys } from '../input/keys';
 import { myVoiceFor } from '../core/settings';
 import { AudioSound } from './AudioSound';
 import { MelodyStrip, PitchCompare } from './PitchCompare';
-import type { SoundState } from './sound';
+import { TONE_LABEL, type SoundState } from './sound';
+import type { Verdict } from './sameWord';
 import './audio.css';
 
 export function useSoundState() {
@@ -204,6 +205,13 @@ function useLevel(on: boolean) {
   return { ring, bar };
 }
 
+/** What the short-word check says. It says "not sure" rather than guess. */
+const VERDICT: Record<Verdict, { say: string; hint: string; colour: string }> = {
+  right: { say: 'Tones right', hint: 'Your voice moved the way the Thai voices move.', colour: 'var(--good)' },
+  unsure: { say: 'Not sure', hint: 'Too close to call. Say it once more.', colour: 'var(--fg)' },
+  off: { say: 'Tones off', hint: 'See where the blue line leaves the soft band, hear it, and try again.', colour: 'var(--amber)' },
+};
+
 const PROBLEM: Record<string, string> = {
   denied: 'The microphone is blocked for this app. Allow it in the browser’s site settings (the icon left of the address), then try again.',
   unavailable: 'No microphone was found on this device.',
@@ -283,7 +291,9 @@ function RecordSheet({ recording }: { recording: Rec }) {
                   {recording.roman && <div className="roman">{recording.roman}</div>}
                 </div>
                 <div className="stack" style={{ alignItems: 'flex-end', flex: 'none' }}>
-                  {review.tone != null ? (
+                  {review.word ? (
+                    <span className="label" style={{ color: VERDICT[review.word].colour, fontSize: 13 }}>{VERDICT[review.word].say}</span>
+                  ) : review.tone != null ? (
                     <>
                       <span className="big">{Math.round(review.tone * 100)}</span>
                       <span className="label">Tone match</span>
@@ -293,8 +303,9 @@ function RecordSheet({ recording }: { recording: Rec }) {
                   )}
                 </div>
               </div>
-              {review.melody && review.tone != null && <MelodyStrip melody={review.melody} />}
-              {review.tones.length > 0 && (
+              {review.melody && review.tone != null && <MelodyStrip melody={review.melody} {...(review.word ? { title: review.tones.map((t) => TONE_LABEL[t]).join(' · '), h: 128 } : {})} />}
+              {review.word && <p className="small" style={{ margin: '10px 0 0', color: 'var(--fg)' }}>{VERDICT[review.word].hint}</p>}
+              {review.tones.length > 0 && !review.word && (
                 <PitchCompare
                   tones={review.tones}
                   reference={review.reference.length ? review.reference : null}
@@ -310,7 +321,7 @@ function RecordSheet({ recording }: { recording: Rec }) {
                 <p className="small" style={{ margin: '10px 0 0' }}>Nothing voiced came through. Move closer, speak up, and try again.</p>
               )}
               <p className="small" style={{ margin: '10px 0 0' }}>
-                Blue is you; the soft band is {review.melody ? 'the speaker' : 'the target'}. Measured on this device{navigator.onLine ? '' : ', tone only while offline'}.
+                Blue is you; the soft band is {review.word ? 'the Thai voices' : review.melody ? 'the speaker' : 'the target'}. Measured on this device{navigator.onLine ? '' : ', tone only while offline'}.
               </p>
             </div>
             {review.autoMs != null && (

@@ -119,7 +119,7 @@ function centredPath(values: number[], w: number, h: number, pad: number, gain: 
 }
 
 /** The whole phrase: the speaker's line as a soft band, yours bright over it, with the melody match. */
-export function MelodyStrip({ melody, w = 480, h = 84, learnerColour = 'var(--blue)' }: { melody: MelodyLines; w?: number; h?: number; learnerColour?: string }) {
+export function MelodyStrip({ melody, title, w = 480, h = 84, learnerColour = 'var(--blue)' }: { melody: MelodyLines; /** in place of the match number */ title?: string; w?: number; h?: number; learnerColour?: string }) {
   const pad = 10;
   // both lines share one scale, fitted to the larger swing (at least 3 semitones either way), so the shape fills the strip
   const peak = Math.max(0.3, ...melody.reference.map(Math.abs), ...melody.learner.map(Math.abs));
@@ -129,13 +129,13 @@ export function MelodyStrip({ melody, w = 480, h = 84, learnerColour = 'var(--bl
   return (
     <div className="melody-strip" style={{ width: '100%', maxWidth: w }}>
       <div className="melody-head">
-        <span className="label">Whole phrase · {Math.round(melody.score * 100)}</span>
+        <span className="label">{title ?? `Whole phrase · ${Math.round(melody.score * 100)}`}</span>
         <span className="melody-key small" aria-hidden>
           <span><i className="ref" />Speaker</span>
           <span><i style={{ background: learnerColour }} />You</span>
         </span>
       </div>
-      <svg viewBox={`0 0 ${w} ${h}`} width="100%" style={{ display: 'block' }} role="img" aria-label={`Whole-phrase melody: your line over the speaker's, ${Math.round(melody.score * 100)}% match`}>
+      <svg viewBox={`0 0 ${w} ${h}`} width="100%" style={{ display: 'block' }} role="img" aria-label={title ? "Your line over the Thai voices'" : `Whole-phrase melody: your line over the speaker's, ${Math.round(melody.score * 100)}% match`}>
         <line x1={0} x2={w} y1={h / 2} y2={h / 2} stroke="var(--rule)" strokeWidth={1} strokeDasharray="3 4" />
         <path d={ref} fill="none" stroke="var(--fg)" strokeOpacity={0.14} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
         <path d={ref} fill="none" stroke="var(--fg)" strokeOpacity={0.55} strokeWidth={1.5} strokeDasharray="2 4" strokeLinecap="round" />

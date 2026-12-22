@@ -1,6 +1,6 @@
 {
- "version": "course-2026-12-22-3c3b02839e",
- "generatedAt": "2026-12-22T14:59:14+00:00",
+ "version": "course-2026-12-22-0492d66ba3",
+ "generatedAt": "2026-12-22T20:46:02+00:00",
  "courseDays": 60,
  "voices": {
   "f1": "th-TH-Chirp3-HD-Vindemiatrix",
@@ -101978,7 +101978,7 @@
   },
   {
    "id": "baht-bus",
-   "title": "Ten baht to the market",
+   "title": "Twenty baht to the market",
    "place": "taxi",
    "where": "Baht bus",
    "person": "ton",
@@ -102450,25 +102450,26 @@
     "l3": {
      "id": "l3",
      "speaker": "ton",
-     "thai": "คนละสิบบาทครับ",
-     "roman": "kon lá sìp bàat kráp",
+     "thai": "คนละยี่สิบบาทครับ",
+     "roman": "kon lá yîi-sìp bàat kráp",
      "breaks": [
       2,
       4,
-      7,
-      10
+      10,
+      13
      ],
-     "en": "Ten baht each.",
+     "en": "Twenty baht each.",
      "step": 2,
      "items": [
       "per-person",
-      "n10",
+      "n20",
       "baht",
       "khrap"
      ],
      "tones": [
       "mid",
       "high",
+      "falling",
       "low",
       "low",
       "high"
@@ -102525,7 +102526,7 @@
          ]
         }
        },
-       "feedback": "That says “I’m getting off here”. Ten baht each is fair. Agree."
+       "feedback": "That says “I’m getting off here”. Twenty baht each is fair. Agree."
       },
       {
        "items": [
@@ -102586,7 +102587,7 @@
          ]
         }
        },
-       "feedback": "That says “Do you go past the market?” Ten baht each is fair. Agree."
+       "feedback": "That says “Do you go past the market?” Twenty baht each is fair. Agree."
       },
       {
        "items": [
@@ -102640,7 +102641,7 @@
      "expression": "neutral",
      "heard": [
       "per-person",
-      "n10"
+      "n20"
      ]
     },
     "l4": {
@@ -102722,22 +102723,23 @@
       },
       {
        "items": [
-        "n10",
+        "n20",
         "baht",
         "thank-you",
         "khrap"
        ],
-       "thai": "นี่สิบบาท ขอบคุณครับ",
-       "roman": "nîi sìp bàat, kɔ̀ɔp-kun kráp",
+       "thai": "นี่ยี่สิบบาท ขอบคุณครับ",
+       "roman": "nîi yîi-sìp bàat, kɔ̀ɔp-kun kráp",
        "breaks": [
         3,
-        6,
-        16
+        9,
+        19
        ],
-       "en": "Here's ten baht. Thank you.",
+       "en": "Here's twenty baht. Thank you.",
        "next": null,
        "correct": true,
        "tones": [
+        "falling",
         "falling",
         "low",
         "low",
@@ -102748,14 +102750,15 @@
        "end": "s",
        "forms": {
         "m": {
-         "thai": "นี่สิบบาท ขอบคุณครับ",
-         "roman": "nîi sìp bàat, kɔ̀ɔp-kun kráp",
+         "thai": "นี่ยี่สิบบาท ขอบคุณครับ",
+         "roman": "nîi yîi-sìp bàat, kɔ̀ɔp-kun kráp",
          "breaks": [
           3,
-          6,
-          16
+          9,
+          19
          ],
          "tones": [
+          "falling",
           "falling",
           "low",
           "low",
@@ -102765,14 +102768,15 @@
          ]
         },
         "f": {
-         "thai": "นี่สิบบาท ขอบคุณค่ะ",
-         "roman": "nîi sìp bàat, kɔ̀ɔp-kun kâ",
+         "thai": "นี่ยี่สิบบาท ขอบคุณค่ะ",
+         "roman": "nîi yîi-sìp bàat, kɔ̀ɔp-kun kâ",
          "breaks": [
           3,
-          6,
-          16
+          9,
+          19
          ],
          "tones": [
+          "falling",
           "falling",
           "low",
           "low",
@@ -152297,18 +152301,18 @@
    }
   },
   "baht-bus.l3": {
-   "thai": "คนละสิบบาทครับ",
-   "roman": "kon lá sìp bàat kráp",
+   "thai": "คนละยี่สิบบาทครับ",
+   "roman": "kon lá yîi-sìp bàat kráp",
    "breaks": [
     2,
     4,
-    7,
-    10
+    10,
+    13
    ],
-   "en": "Ten baht each.",
+   "en": "Twenty baht each.",
    "speaker": "ton",
    "audio": {
-    "ton.normal": "audio/lines/baht-bus.them.2/ton.normal.ogg"
+    "ton.normal": "audio/lines/baht-bus.fare20/ton.normal.ogg"
    }
   },
   "baht-bus.l4.0": {
@@ -152354,29 +152358,30 @@
    }
   },
   "baht-bus.l4.1": {
-   "thai": "นี่สิบบาท ขอบคุณครับ",
-   "roman": "nîi sìp bàat, kɔ̀ɔp-kun kráp",
+   "thai": "นี่ยี่สิบบาท ขอบคุณครับ",
+   "roman": "nîi yîi-sìp bàat, kɔ̀ɔp-kun kráp",
    "breaks": [
     3,
-    6,
-    16
+    9,
+    19
    ],
-   "en": "Here's ten baht. Thank you.",
+   "en": "Here's twenty baht. Thank you.",
    "speaker": "you",
    "audio": {
-    "f1.normal": "audio/lines/baht-bus.you.3/f1.normal.ogg",
-    "m1.normal": "audio/lines/baht-bus.you.3/m1.normal.ogg"
+    "f1.normal": "audio/lines/baht-bus.pay20/f1.normal.ogg",
+    "m1.normal": "audio/lines/baht-bus.pay20/m1.normal.ogg"
    },
    "forms": {
     "m": {
-     "thai": "นี่สิบบาท ขอบคุณครับ",
-     "roman": "nîi sìp bàat, kɔ̀ɔp-kun kráp",
+     "thai": "นี่ยี่สิบบาท ขอบคุณครับ",
+     "roman": "nîi yîi-sìp bàat, kɔ̀ɔp-kun kráp",
      "breaks": [
       3,
-      6,
-      16
+      9,
+      19
      ],
      "tones": [
+      "falling",
       "falling",
       "low",
       "low",
@@ -152386,14 +152391,15 @@
      ]
     },
     "f": {
-     "thai": "นี่สิบบาท ขอบคุณค่ะ",
-     "roman": "nîi sìp bàat, kɔ̀ɔp-kun kâ",
+     "thai": "นี่ยี่สิบบาท ขอบคุณค่ะ",
+     "roman": "nîi yîi-sìp bàat, kɔ̀ɔp-kun kâ",
      "breaks": [
       3,
-      6,
-      16
+      9,
+      19
      ],
      "tones": [
+      "falling",
       "falling",
       "low",
       "low",

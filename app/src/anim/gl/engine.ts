@@ -830,9 +830,16 @@ export class Engine {
     }
     if (!animatingAny) this.monitor.reset();
 
-    if (animatingAny || [...this.insts].some((i) => i.visible && i.dirty)) this.kick();
+    if (animatingAny || goesOn(this.insts, this.forceStill || this.quality === 0)) this.kick();
     else this.last = 0;
   };
+}
+
+/** Is another frame needed? Asked after drawing, not before: a scene whose picture has just arrived was at rest when the frame
+ * began and is moving now, and would otherwise stay on its first, still invisible, frame. */
+export function goesOn(insts: Iterable<Pick<Inst, 'visible' | 'dirty' | 'animating' | 'still'>>, allStill: boolean): boolean {
+  for (const i of insts) if (i.visible && (i.dirty || (i.animating && !i.still && !allStill))) return true;
+  return false;
 }
 
 /** Pixels per dot for a grid of `rows` rows filling a viewport `hPx` tall at fit `fitY`. */

@@ -47,6 +47,8 @@ export interface SeqPack extends PairRef {
   linger: 'near' | null;
   /** dissolve the last part of the clip (0..1) */
   end_fade: number;
+  /** rows of dots, for a clip that needs a finer grid than a face (hands and a face together); absent = the portrait's own */
+  rows_of_dots?: number;
 }
 export interface PackManifest {
   version: number;
@@ -119,6 +121,7 @@ export function parseManifest(json: unknown): PackManifest {
       key_frame: Math.max(0, Math.min(frames - 1, Math.floor(num(r.key_frame, frames - 1)))),
       linger: r.linger === 'near' ? 'near' : null,
       end_fade: Math.max(0, Math.min(1, num(r.end_fade, 0.6))),
+      ...(num(r.rows_of_dots, 0) > 0 ? { rows_of_dots: num(r.rows_of_dots, 0) } : {}),
     };
   }
   return out;

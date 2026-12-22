@@ -38,6 +38,8 @@ export class SequenceScene implements DotScene {
   private pack: SeqPack | null = null;
   private packKey: string | null = null;
   private tok = 0;
+  /** a packed clip may still be on its way: nothing is drawn until that is known, never the stand-in first */
+  private waiting = false;
   private who: string | undefined;
 
   frame(c: FrameCtx): boolean {
@@ -52,16 +54,24 @@ export class SequenceScene implements DotScene {
       const name = P.name;
       const who = P.who;
       const tok = ++this.tok;
+      this.waiting = true;
+      const settle = () => {
+        if (tok !== this.tok) return;
+        this.waiting = false;
+        this.inst?.invalidate();
+      };
       loadManifest().then((m) => {
         // a clip made for this person ("handover-lek") wins over the default ("handover")
         const sp = (who ? m.sequences[`${name}-${who}`] : undefined) ?? m.sequences[name];
-        if (!sp || tok !== this.tok) return;
+        if (tok !== this.tok) return;
+        if (!sp) return settle();
         loadPair(sp, sp.linger === 'near').then((cmp) => {
-          if (!cmp || tok !== this.tok) return;
+          if (tok !== this.tok) return;
+          if (!cmp) return settle();
           eng.acquireTex(cmp.key, () => cmp.canvas, cmp.w, cmp.h);
           this.pack = sp;
           this.packKey = cmp.key;
-          this.inst?.invalidate();
+          settle();
         });
       });
       this.step = -1;
@@ -72,6 +82,7 @@ export class SequenceScene implements DotScene {
       this.step = -1;
     }
     this.lastT = c.t;
+    if (this.waiting) return false;
 
     const pack = this.pack && this.packKey ? eng.tex(this.packKey) : null;
     const fps = pack && this.pack ? this.pack.fps : SEQ_INFO[P.name].fps;
@@ -101,7 +112,9 @@ export class SequenceScene implements DotScene {
       const dis = packEndFade(t, duration, sp.end_fade);
       // drawn as finely as a portrait: twice the dots along each row, smaller dots, so a clip of a
       // person sits beside their face without looking coarser
-      const base = { nx: n * 2, ny: n, aspect: 1, fit, pt: pt * 0.62, colour, t: ts, depth: [sp.depth_map.offset, sp.depth_map.scale] as [number, number], dis, keep: sp.linger === 'near' ? 1 : 0, tear: 0.15 + 0.4 * dis, lo: 0.25, slope: [0.06, 0.12] as [number, number] };
+      // never under three screen pixels a row, or the rows beat against the screen's own
+      const ny = sp.rows_of_dots ? Math.max(n, Math.round(Math.min(sp.rows_of_dots, (c.h * fit[1]) / 3) / (c.quality >= 2 ? 1 : 1.25))) : n;
+      const base = { nx: ny * 2, ny, aspect: 1, fit, pt: dotPx(ny, fit[1], c.h) * 0.62, colour, t: ts, depth: [sp.depth_map.offset, sp.depth_map.scale] as [number, number], dis, keep: sp.linger === 'near' ? 1 : 0, tear: (sp.rows_of_dots ? 0.07 : 0.15) + 0.4 * dis, lo: 0.25, slope: [0.06, 0.12] as [number, number] };
       if (f > 0 && !c.still) drawCloud(c, { ...base, a: pack.tex, ra: rp, ghost: 1, alpha: 0.45, xf: [0.012, 0, 0, 1] });
       drawCloud(c, { ...base, a: pack.tex, ra: ra ?? PLAIN });
     } else {

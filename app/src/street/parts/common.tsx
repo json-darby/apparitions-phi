@@ -36,7 +36,7 @@ const SEQ_TEXT: Record<SequenceName, string> = {
  * A frame sequence over the screen. Ends when the sequence reports done, on a
  * tap, or after a few seconds (the placeholder sequence never reports done).
  */
-export function SequenceOverlay({ name, who, colour, caption, onDone, ms = 2600 }: { name: SequenceName; who?: string; colour?: string; caption?: string; onDone: () => void; ms?: number }) {
+export function SequenceOverlay({ name, who, colour, caption, onDone, ms = name === 'wai' ? 5400 : 2600 }: { name: SequenceName; who?: string; colour?: string; caption?: string; onDone: () => void; ms?: number }) {
   const { reducedMotion } = useApp();
   const done = useRef(false);
   const finish = () => {

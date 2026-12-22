@@ -342,6 +342,28 @@
       "key_frame": 35,
       "linger": "near",
       "end_fade": 0.4
+    },
+    "wai": {
+      "image": "seq/wai.webp",
+      "depth": "seq/wai.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "who": "ploy",
+      "fps": 12.0,
+      "frames": 49,
+      "cols": 7,
+      "rows": 7,
+      "tile": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.5,
+        "scale": 0.9
+      },
+      "key_frame": 25,
+      "linger": null,
+      "end_fade": 0.3,
+      "rows_of_dots": 150
     }
   },
   "objects": {

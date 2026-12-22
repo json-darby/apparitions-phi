@@ -5,16 +5,16 @@ import { useApp } from '../../app/context';
 import { useDevice } from '../../app/device';
 import { navigate, useRoute } from '../../app/router';
 import { PlayIcon } from '../../audio/SoundLayer';
-import { Apparition, ObjectTurn } from '../../anim';
+import { Apparition, ObjectTurn, Sequence, type SequenceName } from '../../anim';
 import type { CultureNote as Note_, Item } from '../../content/types';
 import { KeyHints, Label, Note, Screen, TopBar } from '../../ui/kit';
 import { useKeys } from '../../input/keys';
 import './learn.css';
 import { ContinueLink } from '../../ui/NextStep';
 
-/** What turns in the dots for each note; a person for notes about people. */
-const ART: Record<string, { object?: string; who?: string; colour: string }> = {
-  'c-wai': { who: 'pim', colour: '#E8E8E8' },
+/** What turns in the dots for each note; a person for notes about people; the wai shows the wai itself. */
+const ART: Record<string, { object?: string; who?: string; moment?: SequenceName; colour?: string }> = {
+  'c-wai': { moment: 'wai' },
   'c-street-food': { object: 'A plate of fried rice', colour: '#FFB03A' },
   'c-baht': { object: 'A 100 baht note', colour: '#FFB03A' },
   'c-ice': { object: 'A glass of tube ice', colour: '#2EE6E6' },
@@ -61,7 +61,9 @@ export default function CultureNote() {
     <Screen top={<TopBar mid="Culture note" parent="/" />}>
       <div className="culture-grid">
         <div className="culture-art">
-          {art.object ? (
+          {art.moment ? (
+            <Sequence name={art.moment} loop style={{ height: device === 'phone' ? 260 : 420 }} />
+          ) : art.object ? (
             <ObjectTurn object={art.object} colour={art.colour} style={{ width: '100%', height: '100%', minHeight: device === 'phone' ? 220 : 420 }} />
           ) : (
             <Apparition who={art.who ?? 'pim'} mode={reducedMotion ? 'still' : 'idle'} colour={art.colour} style={{ width: '100%', height: device === 'phone' ? 220 : 420 }} />

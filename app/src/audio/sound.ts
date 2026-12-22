@@ -5,6 +5,7 @@
 
 import type { Speed, Tone, VoiceId } from '../content/types';
 import type { PitchTrack } from './pitch';
+import type { Verdict } from './sameWord';
 
 /** The speaker's sex when the words give it away: a polite particle anywhere, or "I" (ผม for a man, ดิฉัน for a woman). */
 export function genderOfText(thai: string): 'm' | 'f' | null {
@@ -80,6 +81,8 @@ export interface SpeechScore {
   reference?: number[][];
   /** the whole-phrase melody match, when the target had the speaker's melody */
   melody?: MelodyLines;
+  /** a short word compared with the course's own recordings of it: right, not sure or off */
+  word?: Verdict;
 }
 
 /** Learner and speaker pitch lines over the whole phrase (48 points each, mean 0), and how well they match. */
@@ -101,6 +104,8 @@ export interface RecordReview {
   scores: number[];
   /** the whole-phrase melody match, when the target had the speaker's melody */
   melody?: MelodyLines;
+  /** a short word compared with the course's own recordings of it: right, not sure or off */
+  word?: Verdict;
   /** auto-continue after this many ms (null = wait for a tap) */
   autoMs: number | null;
 }
