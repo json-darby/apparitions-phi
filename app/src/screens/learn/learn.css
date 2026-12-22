@@ -205,7 +205,25 @@
 
 /* new items: the same boxes on every card (see NewItems.tsx) */
 :root { --np-rest-h: 242px; }
-.device-phone .np-art { height: 164px; }
+.device-phone .np-art { height: clamp(72px, calc(100dvh - 664px), 180px); }
+/* a phone's card is as tall as its words; the face above it takes what is left */
+.device-phone .np-rest { height: auto; }
+.device-phone .np-face { gap: 10px; }
+/* room under the script for a low vowel (พรุ่งนี้) before the romanisation */
+.device-phone .np-script { height: calc(var(--t-thai-xl) * 1.15 + 29px); }
+.device-phone .np-script .roman { margin-top: 8px; }
+/* a phone on its side: a small face beside the word, so the word and its voices are what you see */
+@media (max-height: 500px) and (orientation: landscape) {
+  .np-card.np-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 16px; align-items: start; }
+  .np-card .np-art { height: 130px; min-height: 0; }
+  .np-card .np-face { gap: 4px; --h-l: 24px; --t-thai-xl: 44px; }
+  .np-card .np-script { height: 76px; }
+  .np-card .np-rest { height: auto; gap: 4px; margin-top: 6px; }
+  .np-card .np-voices .label { display: none; }
+}
+/* the voice that is playing lights up in the row, so the floating sound chip is not needed over the card */
+.np-voices .pill.live { border-color: var(--amber); color: var(--amber); }
+.app:has(.np-voices) .caption-layer.audio:not(.with-sub) { display: none; }
 /* the face and the type give way on a short window, so the word, its script and the four voices
    sit above the docked buttons on first view; from about 830px tall (desktop) they are full size */
 .device-desktop .np-art { height: clamp(120px, calc(70.6dvh - 327px), 260px); }

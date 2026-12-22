@@ -37,14 +37,16 @@ MEDIA = closed({
     "animation": NULLSTR,
 }, ["audio", "pitch", "image", "animation"])
 
-FORM = closed({"thai": STR, "roman": STR}, ["thai", "roman"])
+# breaks: where words start inside the Thai, for the faint word breaks (phi2/word_breaks.py)
+BREAKS = {"type": "array", "items": INT}
+FORM = closed({"thai": STR, "roman": STR, "breaks": BREAKS}, ["thai", "roman"])
 
 ITEM = closed({
-    "id": STR, "kind": {"enum": ["word", "phrase"]}, "thai": STR, "roman": STR, "tones": TONE_LIST, "en": STR,
+    "id": STR, "kind": {"enum": ["word", "phrase"]}, "thai": STR, "roman": STR, "breaks": BREAKS, "tones": TONE_LIST, "en": STR,
     "theme": {"enum": THEMES}, "day": INT, "polite": {"enum": ["statement", "question"]}, "speaker": {"enum": ["m", "f"]},
     "forms": closed({"m": FORM, "f": FORM}, ["m", "f"]), "hook": STR,
     # forms: a man's and a woman's version of the example (pipeline/female_examples.py)
-    "example": closed({"thai": STR, "roman": STR, "en": STR, "forms": closed({"m": FORM, "f": FORM}, ["m", "f"])}, ["thai", "roman", "en"]),
+    "example": closed({"thai": STR, "roman": STR, "en": STR, "breaks": BREAKS, "forms": closed({"m": FORM, "f": FORM}, ["m", "f"])}, ["thai", "roman", "en"]),
     "classifier": STR, "contrasts": STRS, "survival": BOOL, "adult": BOOL, "skills": SKILL_LIST, "tags": STRS,
     "status": {"enum": STATUS}, "media": MEDIA,
 }, ["id", "kind", "thai", "roman", "tones", "en", "theme", "day", "survival", "skills", "tags", "status", "media"])
@@ -57,7 +59,7 @@ LETTER = closed({
     "nameThai": STR,  # pipeline extra: the Thai-script name the audio stage voices (the app ignores it)
 }, ["id", "char", "name", "keyword", "initial", "final", "cls", "day", "strokes", "lookalikes", "skills", "status", "media"])
 
-TILE = closed({"thai": STR, "roman": STR, "en": STR, "slot": BOOL, "forms": closed({"m": FORM, "f": FORM}, ["m", "f"])}, ["thai", "roman", "en"])
+TILE = closed({"thai": STR, "roman": STR, "en": STR, "breaks": BREAKS, "slot": BOOL, "forms": closed({"m": FORM, "f": FORM}, ["m", "f"])}, ["thai", "roman", "en"])
 PATTERN = closed({
     "id": STR, "frame": STR, "en": STR, "note": STR, "day": INT,
     "examples": {"type": "array", "items": {"type": "array", "items": TILE}},
@@ -77,7 +79,7 @@ NODE = {"type": "object", "required": ["id", "speaker", "thai", "roman", "en", "
     "step": INT, "items": STRS, "tones": TONE_LIST, "heard": STRS,
 }}
 TASK = {"type": "object", "required": ["id", "title", "place", "person", "day", "reward", "steps", "start", "nodes"], "properties": {
-    "id": STR, "title": STR, "place": {"enum": PLACES}, "person": STR, "day": INT,
+    "id": STR, "title": STR, "place": {"enum": PLACES}, "where": STR, "person": STR, "day": INT,
     "reward": closed({"baht": NUM, "rep": NUM}, ["baht", "rep"]), "steps": STRS, "start": STR,
     "nodes": {"type": "object", "additionalProperties": NODE}, "adult": BOOL,
     "chapter": {"enum": ["meters-running", "after-hours", "door-to-door"]},

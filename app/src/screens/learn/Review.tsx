@@ -4,7 +4,11 @@
 // weeks, six after (the ratings setting). Every answer goes to engine.answer.
 // No animation here apart from the word-strength drawing.
 
+import { ThaiLine } from '../../ui/ThaiLine';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { earlierRefs, topicRefs, topicStepFrom, type TopicStep } from '../../phi2/session';
+import { StepDone } from '../../phi2/StepDone';
+import { knownChars, readable } from '../../phi2/script';
 import { useApp, useStoreVersion } from '../../app/context';
 import { useDevice } from '../../app/device';
 import { Link, useRoute } from '../../app/router';
@@ -38,16 +42,35 @@ let seq = 0;
 
 export default function Review() {
   // ?free=1: free practice of any met items, weakest first, even when nothing is due
-  const free = useRoute().query.get('free') === '1';
-  return <ReviewRun key={free ? 'free' : 'due'} free={free} />;
+  const { query } = useRoute();
+  const free = query.get('free') === '1';
+  // ?topic=&step=hear|use: a Phi 2 topic step, run on the topic's own cards
+  const ts = topicStepFrom(query);
+  const topic = ts && (ts.step === 'hear' || ts.step === 'use') ? ts : null;
+  return <ReviewRun key={topic ? `topic:${topic.topic.id}:${topic.step}` : free ? 'free' : 'due'} free={free} topic={topic} />;
 }
 
 const FREE_COUNT = 30;
 
-function ReviewRun({ free }: { free: boolean }) {
-  const { engine, store } = useApp();
+function ReviewRun({ free, topic }: { free: boolean; topic: TopicStep | null }) {
+  const { engine, store, content } = useApp();
+  const buildTopic = (t: TopicStep): QueueEntry[] => {
+    const own = topicRefs(t.topic);
+    const mine = engine.forGame({ skills: t.step === 'hear' ? ['hear'] : SKILLS, count: 500, filter: (e) => own.has(e.ref) });
+    // Use mixes the topic with earlier topics: up to 8 of their weakest cards
+    const before = t.step === 'use' ? earlierRefs(store, t.topic) : new Set<string>();
+    const mix = t.step === 'use' ? engine.forGame({ skills: SKILLS, count: 200, filter: (e) => before.has(e.ref) }).sort((a, b) => a.retrievability - b.retrievability).slice(0, 8) : [];
+    // script on its own is asked only once every letter in the word has been taught
+    const known = knownChars(engine, content);
+    const all = [...mine, ...mix].filter((g) => (g.skill !== 'read' && g.skill !== 'write') || !g.ref.startsWith('item:') || readable(describe(content, g.ref)?.thai ?? '', known));
+    // shuffle so the topic's cards and the mix interleave
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    return all.slice(0, 24).map((g) => ({ id: ++seq, key: cardKey(g.ref, g.skill), retest: false }));
+  };
   const build = (): QueueEntry[] =>
-    free
+    topic
+      ? buildTopic(topic)
+      : free
       ? engine
           .forGame({ skills: SKILLS, count: 500 })
           .sort((a, b) => a.retrievability - b.retrievability)
@@ -96,8 +119,11 @@ function ReviewRun({ free }: { free: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entryId, missing]);
 
+  // first tries only, for passing a topic step
+  const [firstTries, setFirstTries] = useState({ n: 0, right: 0 });
   const onAnswered = (r: AnswerResult, ref: string) => {
     setAnswered((n) => n + 1);
+    if (topic && entry && !entry.retest) setFirstTries((f) => ({ n: f.n + 1, right: f.right + ((r.six ?? 0) >= 4 ? 1 : 0) }));
     if (r.retestAt) setRetestTimes((t) => [...t, r.retestAt!]);
     if (r.becameLeech && !hooked.current.has(ref)) {
       hooked.current.add(ref);
@@ -112,6 +138,16 @@ function ReviewRun({ free }: { free: boolean }) {
   const sheet = hook && <HookSheet refId={hook.ref} contrastWith={hook.contrast} onClose={() => setHook(null)} />;
 
   if (missing) return null;
+  if ((!entry || !row) && topic) {
+    return (
+      <StepDone
+        ts={topic}
+        score={firstTries.n ? firstTries.right / firstTries.n : 0}
+        answered={firstTries.n}
+        onAgain={() => { setQueue(build()); setAt(0); setAnswered(0); setFirstTries({ n: 0, right: 0 }); }}
+      />
+    );
+  }
   if (!entry || !row) {
     const now = Date.now();
     const waiting = retestTimes.filter((t) => t > now).sort((a, b) => a - b);
@@ -148,7 +184,7 @@ function ReviewRun({ free }: { free: boolean }) {
           <div className={`btn-row ${middle ? 'three' : ''}`}>
             {queue.length ? <Link to="/tone-pairs" className="pill" style={{ textDecoration: 'none' }}>Tone lab</Link> : <Link to="/new" className="pill" style={{ textDecoration: 'none' }}>New items</Link>}
             {middle}
-            {free ? <Link to="/" className="pill solid" style={{ textDecoration: 'none' }}>Today</Link> : <ContinueLink current="review" />}
+            {free ? <Link to="/" className="pill solid" style={{ textDecoration: 'none' }}>Home</Link> : <ContinueLink current="review" />}
           </div>
         </div>
         {sheet}
@@ -431,7 +467,7 @@ function promptLabel(shown: Shown, skill: Skill): string {
 }
 
 function Prompt({ shown, skill, hints, onHint, onPlay, onSlow, replays }: { shown: Shown; skill: Skill; hints: number; onHint: () => void; onPlay: () => void; onSlow: () => void; replays: number }) {
-  const { settings } = useApp();
+  const { settings, engine, content } = useApp();
   const { item, letter, pattern } = shown;
   const label = <Label>{promptLabel(shown, skill)}</Label>;
 
@@ -475,7 +511,7 @@ function Prompt({ shown, skill, hints, onHint, onPlay, onSlow, replays }: { show
       <div className="rv-front">
         {label}
         <div className="rv-thai-row">
-          <FitText className="thai-xl" lang="th" min={22}>{shown.thai}</FitText>
+          <FitText className="thai-xl" lang="th" min={22}><ThaiLine thai={shown.thai} refId={shown.ref} /></FitText>
           <button className="iconbtn ghost" type="button" onClick={onPlay} aria-label="Play again"><PlayIcon /></button>
         </div>
         <FitText className="small rv-sub" min={10}>Listen, or read it from the spelling.</FitText>
@@ -501,7 +537,9 @@ function Prompt({ shown, skill, hints, onHint, onPlay, onSlow, replays }: { show
   return (
     <div className="rv-front">
       {label}
-      <FitText className="thai-xl rv-thai" lang="th" min={22}>{shown.thai}</FitText>
+      <FitText className="thai-xl rv-thai" lang="th" min={22}><ThaiLine thai={shown.thai} refId={shown.ref} /></FitText>
+      {/* letters not taught yet: the romanisation stays beside the script */}
+      {!letter && !readable(shown.thai, knownChars(engine, content)) && <FitText className="roman" min={12}>{shown.roman}</FitText>}
     </div>
   );
 }
@@ -532,7 +570,7 @@ function Reveal({ shown, skill, toneOk, tonePicks, hand }: { shown: Shown; skill
     return (
       <div className="rv-back">
         {label}
-        <FitText className="thai-xl rv-thai" lang="th" min={22}>{said.thai}</FitText>
+        <FitText className="thai-xl rv-thai" lang="th" min={22}><ThaiLine thai={said.thai} refId={shown.ref} /></FitText>
         <FitText className="roman" min={11}>{said.roman}</FitText>
         <FitText className="h-s" min={13}>{item.en}</FitText>
         <div className="rv-detail">

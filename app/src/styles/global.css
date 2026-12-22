@@ -26,6 +26,7 @@
 
   --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --thai: 'Noto Sans Thai Looped', 'Inter Variable', system-ui, sans-serif;
+  --thai-sign: 'Noto Sans Thai', 'Inter Variable', system-ui, sans-serif;
 
   --s1: 4px;
   --s2: 8px;
@@ -124,6 +125,8 @@ a { color: inherit; }
 .thai { font-family: var(--thai); font-weight: 500; letter-spacing: 0; }
 .thai-xl { font-family: var(--thai); font-weight: 600; font-size: var(--t-thai-xl); line-height: 1.15; }
 .thai-l { font-family: var(--thai); font-weight: 600; font-size: var(--t-thai-l); line-height: 1.2; }
+/* the loopless sign style, the shapes on shop signs and screens */
+.thai-sign.thai-sign { font-family: var(--thai-sign); }
 .thai-m { font-family: var(--thai); font-weight: 500; font-size: 22px; line-height: 1.3; }
 /* Thai has no spaces: a phrase that cannot wrap at a word breaks rather than runs off the screen */
 .thai, .thai-xl, .thai-l, .thai-m, [lang='th'] { overflow-wrap: anywhere; }
@@ -327,6 +330,10 @@ a.row:hover .row-right, button.row:hover:not(:disabled) .row-right { color: var(
   .sheet-backdrop { align-items: center; }
   .sheet { border: 1px solid var(--rule-strong); border-radius: 8px; }
 }
+/* a phone on its side: a sheet taller than the screen scrolls inside itself, so its title and its last row can be reached */
+@media (max-height: 500px) {
+  .sheet { max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; padding-top: 14px; padding-bottom: 14px; }
+}
 @keyframes sheetIn { from { transform: translateY(24px); opacity: 0; } }
 
 input[type='text'], input[type='date'], input[type='number'], input[type='url'], input[type='password'], input[type='email'], input[type='search'], textarea, select {
@@ -405,3 +412,4 @@ summary { padding: 12px 0; }
 
 /* the page never scrolls sideways */
 .main { overflow-x: clip; }
+.steprail { gap: 10px 22px; }

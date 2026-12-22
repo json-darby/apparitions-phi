@@ -1,5 +1,5 @@
-// Opening and set-up: Pim gathering out of light, then four questions in the
-// step shell the primer shares (the primer is step 5 on a first run).
+// Opening and set-up: Pim gathering out of light, then three questions in the
+// step shell the primer shares (the primer is step 4 on a first run).
 
 import { useRef, useState } from 'react';
 import { useApp } from '../app/context';
@@ -7,7 +7,6 @@ import { isShortWide, useDevice } from '../app/device';
 import { navigate } from '../app/router';
 import { Apparition } from '../anim/Apparition';
 import { addDays, daysBetween, localDate } from '../core/dates';
-import { planWords } from '../path/pathway';
 import { FullscreenButton, Label, OptionCards } from '../ui/kit';
 import { FitText } from '../ui/FitText';
 import { StepShell, stackOverflow, useFitToScreen } from '../ui/StepShell';
@@ -33,10 +32,8 @@ export default function Welcome() {
   const split = !wide && device !== 'phone';
   const [step, setStep] = useState(0);
   const [identity, setIdentity] = useState(settings.identity);
-  const [minutes, setMinutes] = useState(settings.minutes);
-  const [courseDays, setCourseDays] = useState(settings.courseDays);
   const [trip, setTrip] = useState(settings.tripDate ?? addDays(today, 30));
-  const [noTrip, setNoTrip] = useState(false);
+  const [noTrip, setNoTrip] = useState(!settings.tripDate);
   const [adult, setAdult] = useState(settings.adult);
   // the opening fits the screen the way the step pages do
   const opening = useRef<HTMLDivElement>(null);
@@ -47,20 +44,20 @@ export default function Welcome() {
     if (wide) return body.scrollHeight - body.clientHeight;
     return split ? stackOverflow(body) : stackOverflow(el);
   }, step, `${wide}${split}`);
-  // the primer is the fifth step on a first run; set-up opened again from Settings is four
-  const total = settings.primerDone ? 4 : 5;
+  // the primer is the fourth step on a first run; set-up opened again from Settings is three
+  const total = settings.primerDone ? 3 : 4;
 
   const finish = () => {
     updateSettings({
-      onboarded: true, identity, minutes, adult, courseDays,
+      onboarded: true, identity, adult,
       tripDate: noTrip ? null : trip,
       // set-up opened again from Settings (onboarded is false by then, the primer long done) keeps day 1 where it was
       startDate: settings.onboarded || settings.primerDone ? settings.startDate : today,
     });
-    // first run: the "How Thai works" primer comes before day 1
+    // first run: the "How Thai works" primer comes before the path
     navigate(settings.primerDone ? '/' : '/primer', true);
   };
-  const next = () => (step < 4 ? setStep(step + 1) : finish());
+  const next = () => (step < 3 ? setStep(step + 1) : finish());
   const back = () => step > 0 && setStep(step - 1);
   useKeys((a) => {
     if (a.type === 'confirm') {
@@ -82,44 +79,40 @@ export default function Welcome() {
           <Apparition who="pim" mode={reducedMotion ? 'still' : 'gather'} colour="#E8E8E8" style={{ position: 'absolute', inset: 0 }} label="Pim, your guide, gathering out of light" />
         </div>
         <div className="welcome-body fade-in">
-          <Label>Apparitions · Thai, a little every day</Label>
+          <Label>Apparitions · Thai for being there</Label>
           <div className="welcome-name">
             <h1>Phi</h1>
             <span className="thai" lang="th">ผี</span>
           </div>
           <p className="body" style={{ margin: 0, maxWidth: '42ch' }}>
-            Thai from the street up. One street, eight people to talk to, a short session a day.
+            Thai from the street up. One path, five levels, nine people to meet. Start anywhere, stop anywhere.
           </p>
           {/* tones in one word: the first thing you learn to hear */}
           <div className="tone-hook" role="group" aria-label="One sound, two tones">
             <div>
               <svg width="34" height="24" viewBox="0 0 34 24" fill="none" stroke="var(--fg)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M2 16 C 10 20, 18 18, 32 3" /></svg>
               <span>
-                <b><span className="thai" lang="th">ผี</span> phǐi</b>
+                <b><span className="thai" lang="th">ผี</span> pǐi</b>
                 <span className="small">rising · spirit</span>
               </span>
             </div>
             <div>
               <svg width="34" height="24" viewBox="0 0 34 24" fill="none" stroke="var(--fg)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M2 8 C 12 2, 20 6, 32 21" /></svg>
               <span>
-                <b><span className="thai" lang="th">พี่</span> phîi</b>
+                <b><span className="thai" lang="th">พี่</span> pîi</b>
                 <span className="small">falling · older sibling</span>
               </span>
             </div>
           </div>
           {/* Begin sits where Next does on the pages after it */}
           <div className="welcome-go">
-            <span className="small">{settings.primerDone ? 'Four questions' : 'Four questions, then five minutes on how Thai works'}</span>
+            <span className="small">{settings.primerDone ? 'Three questions' : 'Three questions, then five minutes on how Thai works'}</span>
             <button type="button" className="pill solid big wide" onClick={next}>Begin</button>
           </div>
         </div>
       </div>
     );
   }
-
-  const start = settings.onboarded || settings.primerDone ? settings.startDate : today;
-  const courseEnd = addDays(start, courseDays - 1);
-  const words = planWords(courseDays, minutes);
 
   const questions = [
     {
@@ -132,15 +125,15 @@ export default function Welcome() {
             value={identity}
             onChange={setIdentity}
             options={[
-              { v: 'm', title: 'Male forms', sub: <>End polite sentences with <span className="thai fg2" lang="th">ครับ</span> khráp</> },
-              { v: 'f', title: 'Female forms', sub: <>End polite sentences with <span className="thai fg2" lang="th">ค่ะ</span> khâ</> },
+              { v: 'm', title: 'Male forms', sub: <>End polite sentences with <span className="thai fg2" lang="th">ครับ</span> kráp</> },
+              { v: 'f', title: 'Female forms', sub: <>End polite sentences with <span className="thai fg2" lang="th">ค่ะ</span> kâ</> },
             ]}
           />
           <div className="step-facts">
             <div>
               <Label>You say “I”</Label>
               <span style={{ fontSize: 15 }}>
-                <span className="thai" lang="th" style={{ fontSize: 20 }}>{identity === 'm' ? 'ผม' : 'ฉัน'}</span> {identity === 'm' ? 'phǒm' : 'chǎn'}
+                <span className="thai" lang="th" style={{ fontSize: 20 }}>{identity === 'm' ? 'ผม' : 'ฉัน'}</span> {identity === 'm' ? 'pǒm' : 'chǎn'}
               </span>
             </div>
             <div>
@@ -152,47 +145,9 @@ export default function Welcome() {
       ),
     },
     {
-      title: 'How long, and how far?',
-      body: 'Both change later. Progress stays when you do.',
-      control: (
-        <>
-          <div className="stack gap-2">
-            <Label>Each day</Label>
-            <OptionCards
-              big
-              label="Daily minutes"
-              value={minutes}
-              onChange={setMinutes}
-              options={[
-                { v: 60, title: <>60<small> min</small></>, sub: `About ${planWords(courseDays, 60)} words` },
-                { v: 30, title: <>30<small> min</small></>, sub: `About ${planWords(courseDays, 30)} words` },
-              ]}
-            />
-          </div>
-          <div className="stack gap-2">
-            <Label>Course</Label>
-            <OptionCards
-              big
-              label="Course length"
-              value={courseDays}
-              onChange={setCourseDays}
-              options={[
-                { v: 30, title: <>30<small> days</small></>, sub: 'Speak and get by' },
-                { v: 60, title: <>60<small> days</small></>, sub: minutes === 60 ? `About ${planWords(60, 60)}, and reading` : `About ${planWords(60, 30)} words` },
-              ]}
-            />
-          </div>
-          <div className="step-total">
-            <span className="small">By day {courseDays}</span>
-            <b>≈ {words} words and phrases</b>
-          </div>
-        </>
-      ),
-    },
-    {
-      title: 'When do you fly?',
-      body: 'Nothing is scheduled past this date, and the words you need first are held stronger.',
-      control: <TripPicker today={today} trip={trip} setTrip={setTrip} noTrip={noTrip} setNoTrip={setNoTrip} courseEnd={courseEnd} courseDays={courseDays} start={start} wide={device !== 'phone'} />,
+      title: 'Is there a trip coming?',
+      body: 'With a date, words are held strong for the day you land. Without one, you simply keep going.',
+      control: <TripPicker today={today} trip={trip} setTrip={setTrip} noTrip={noTrip} setNoTrip={setNoTrip} />,
     },
     {
       title: 'Nightlife and 18+?',
@@ -231,7 +186,7 @@ export default function Welcome() {
         <div className="steps-btns">
           <button type="button" className="pill big" onClick={back}>Back</button>
           <button type="button" className="pill solid big" onClick={next}>
-            {step < 4 ? 'Next' : settings.primerDone ? 'Done' : 'On to how Thai works'}
+            {step < 3 ? 'Next' : settings.primerDone ? 'Done' : 'On to how Thai works'}
           </button>
         </div>
       }
@@ -246,29 +201,22 @@ export default function Welcome() {
   );
 }
 
-function TripPicker({
-  today, trip, setTrip, noTrip, setNoTrip, courseEnd, courseDays, start, wide,
-}: { today: string; trip: string; setTrip: (d: string) => void; noTrip: boolean; setNoTrip: (v: boolean) => void; courseEnd: string; courseDays: number; start: string; wide: boolean }) {
-  // Today, the course's last day and the flight on one line, to scale
-  const last = noTrip ? courseEnd : trip > courseEnd ? trip : courseEnd;
-  const span = Math.max(1, daysBetween(today, last));
-  const at = (d: string) => `${Math.max(0, Math.min(1, daysBetween(today, d) / span)) * 100}%`;
-  const spare = daysBetween(courseEnd, trip);
-  const marks = [
-    { k: 'today', d: today, text: `Today · ${fmt(today)}` },
-    { k: 'end', d: courseEnd, text: `Day ${courseDays} · ${fmt(courseEnd)}` },
-    ...(noTrip ? [] : [{ k: 'fly', d: trip, text: wide ? `Fly · ${fmt(trip)}` : 'Fly' }]),
-  ].sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k === 'fly' ? 1 : -1));
-  const flyDay = daysBetween(start, trip) + 1;
+function TripPicker({ today, trip, setTrip, noTrip, setNoTrip }: { today: string; trip: string; setTrip: (d: string) => void; noTrip: boolean; setNoTrip: (v: boolean) => void }) {
+  const days = daysBetween(today, trip);
   const note = noTrip
-    ? `Readiness measures against day ${courseDays} until you set a date.`
-    : spare > 0
-      ? `${courseDays} days of course, ${spare === 1 ? 'one' : spare} spare. You land knowing it.`
-      : spare === 0
-        ? `You fly on day ${courseDays}, the course’s last day.`
-        : `You fly on day ${Math.max(1, flyDay)}, before the course ends. The words you need first come first.`;
+    ? 'You can add a date any time in Settings.'
+    : days <= 0 ? 'Today. Start with the airport and the taxi.' : days === 1 ? 'Tomorrow. Start with the airport and the taxi.' : `${days} days away. Nothing is scheduled past it.`;
   return (
     <>
+      <OptionCards
+        label="Trip"
+        value={noTrip ? 'no' : 'yes'}
+        onChange={(v) => setNoTrip(v === 'no')}
+        options={[
+          { v: 'no', title: 'No date', sub: 'Learning at my own pace' },
+          { v: 'yes', title: 'Yes', sub: 'I know when I land' },
+        ]}
+      />
       <label className="date-field">
         <span className="label">Trip date</span>
         <span className={`date-box ${noTrip ? 'off' : ''}`}>
@@ -291,18 +239,7 @@ function TripPicker({
           />
         </span>
       </label>
-      <div className="trip-line" aria-hidden="true">
-        <div className="trip-track">
-          {marks.map((m) => <i key={m.k} className={m.k} style={{ left: `calc(6px + (100% - 12px) * ${parseFloat(at(m.d)) / 100})` }} />)}
-        </div>
-        <div className="trip-labels">
-          {marks.map((m) => <span key={m.k} className={m.k}>{m.text}</span>)}
-        </div>
-      </div>
       <p className="small" style={{ margin: 0 }}>{note}</p>
-      <label className="check-line">
-        <input type="checkbox" checked={noTrip} onChange={(e) => setNoTrip(e.target.checked)} /> No date yet
-      </label>
     </>
   );
 }

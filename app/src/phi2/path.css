@@ -1,0 +1,89 @@
+/* Phi 2 path: ghostly, quiet, one level per screen. Laid out on the design's 390-wide trail, scaled to fit. */
+.path-screen .stage.narrow { max-width: 480px; }
+/* the desktop's reading gutters are for wide pages: the trail is one centred column */
+.device-desktop .screen.path-screen:not(.full) .stage.narrow { padding-left: 0; padding-right: 0; width: 100%; margin: 0 auto; }
+.path-wrap { position: relative; display: flex; flex-direction: column; gap: 14px; }
+.path-prev { align-self: center; background: none; border: 0; color: var(--fg-3); padding: 8px 12px; cursor: pointer; }
+.path-prev:hover { color: var(--fg-2); }
+
+.path-banner {
+  display: flex; align-items: stretch; min-height: 104px;
+  border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; background: rgba(12, 13, 16, 0.72);
+}
+.path-banner-main { flex: 1; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.path-title { margin: 0; font-size: 30px; line-height: 1; font-weight: 300; letter-spacing: -0.01em; }
+.path-marks { display: flex; gap: 4px; margin-top: 4px; }
+.path-marks i { width: 14px; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.12); }
+.path-marks i.done { background: #c9ceda; }
+.path-marks i.on { background: #f2c08a; }
+.path-book {
+  width: 64px; display: flex; align-items: center; justify-content: center; color: var(--fg-2);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+.path-book:hover { color: var(--fg); }
+
+.path-trail { position: relative; width: 100%; }
+.path-trail canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* the figures in the gaps: behind everything, never in the way of a tap, sinking into the fog at the edges */
+.path-gap { position: absolute; transform: translate(-50%, -50%); pointer-events: none; opacity: 0.72; }
+.path-print {
+  position: absolute; width: 14%; aspect-ratio: 0.55; transform: translate(-50%, -50%);
+  background: none; border: 0; border-radius: 40%; cursor: pointer;
+}
+.path-print:focus-visible { outline: 1px solid rgba(242, 192, 138, 0.8); outline-offset: 2px; }
+.path-current { position: absolute; width: max-content; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.path-current.left { align-items: flex-end; text-align: right; }
+.path-current-name { font-size: 13px; line-height: 1.25; color: #f4d3ad; text-wrap: balance; }
+.path-current-step { font-size: 11px; color: #9a8f82; }
+.path-start {
+  height: 34px; padding: 0 18px; border-radius: 17px; background: #f2c08a; color: #1d140a;
+  display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.path-start:hover { background: #f7cf9f; }
+.path-scene {
+  position: absolute; left: 8%; right: 8%; display: flex; flex-direction: column; align-items: center;
+  gap: 6px; text-align: center;
+}
+.path-scene-name { font-size: 16px; color: #a9aebb; }
+.path-reveal {
+  margin-top: 14px; height: 48px; width: 100%; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.1);
+  background: none; color: var(--fg-2); font-size: 14px; cursor: pointer;
+}
+.path-reveal:disabled { color: var(--fg-3); cursor: default; }
+.path-reveal:not(:disabled):hover { border-color: rgba(255, 255, 255, 0.3); color: var(--fg); }
+.path-side a { color: var(--fg-2); }
+
+/* names beside the prints: each one is a place to start */
+.path-name { position: absolute; width: max-content; transform: translateY(-50%); display: flex; flex-direction: column; gap: 1px; font-size: 13px; color: var(--fg-2); text-decoration: none; line-height: 1.25; text-wrap: balance; padding: 8px 0; }
+.path-name.left { text-align: right; }
+.path-name.shut { color: var(--mut-2); }
+.path-name small { font-size: 11px; color: var(--mut); }
+.path-name:hover { color: var(--fg); }
+
+/* the fundamentals: tools, not places, so they read as gauges */
+.path-basics { display: flex; flex-direction: column; gap: 8px; }
+.path-basics-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 0 2px; }
+.path-basics-head h2 { margin: 0; }
+.path-basics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; }
+.path-basic { display: flex; flex-direction: column; gap: 3px; padding: 12px 6px 14px 12px; min-width: 0; text-decoration: none; }
+.path-basics-grid.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.path-basic + .path-basic { border-left: 1px solid rgba(255, 255, 255, 0.08); }
+.path-basic strong { font-size: 14px; font-weight: 600; }
+.path-basic-reach { font-size: 12px; color: var(--mut); white-space: nowrap; }
+.path-basic-rungs { display: flex; gap: 3px; margin-top: 5px; padding-right: 6px; }
+.path-basic-rungs i { flex: 1; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.14); }
+.path-basic-rungs i.lit { background: #c9ceda; }
+.path-basic:hover strong { color: #f2c08a; }
+
+.fund-ladder { display: grid; gap: 0; margin: 4px 0 10px; }
+.fund-rung { display: flex; align-items: center; gap: 14px; padding: 10px 0; color: var(--mut); }
+.fund-rung i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--rule-strong); }
+.fund-rung.lit { color: var(--fg); }
+.fund-rung.lit i { background: #c9ceda; border-color: #c9ceda; }
+.fund-rung.next i { border-color: #f2c08a; }
+.fund-rung.next { color: #f4d3ad; }
+.fund-rung b { min-width: 78px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.path-start.quiet { background: none; color: var(--fg); border: 1px solid var(--rule-strong); }
+.path-start.quiet:hover { border-color: var(--fg); background: none; }
+.path-ears { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; text-decoration: none; }
+.path-ears strong { font-size: 14px; font-weight: 600; margin-right: 6px; }

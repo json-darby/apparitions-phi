@@ -57,6 +57,14 @@ def normalize_roman(text: str) -> str:
     t = unicodedata.normalize("NFD", text.strip().lower())
     # u + horn / diaeresis are ʉ in some systems
     t = t.replace("u" + HORN, "ʉ").replace("u" + DIAERESIS, "ʉ")
+    # the flashcard style's open vowels, doubled or single, with the tone mark kept on the first vowel letter
+    marks = f"[{GRAVE}{ACUTE}{CIRCUMFLEX}{CARON}]?"
+    t = re.sub(f"ɔ({marks})ɔ", r"a\1aw", t)
+    t = re.sub(f"ɛ({marks})ɛ", r"a\1ae", t)
+    t = re.sub(f"ə({marks})ə", r"o\1oe", t)
+    t = re.sub(f"ɔ({marks})", r"a\1w", t)
+    t = re.sub(f"ɛ({marks})", r"a\1e", t)
+    t = re.sub(f"ə({marks})", r"o\1e", t)
     for k, v in _LETTER_MAP.items():
         t = t.replace(k, v)
     for h in HYPHENS[1:]:

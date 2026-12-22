@@ -202,6 +202,11 @@ export class Engine {
     });
   }
 
+  /** Open a met word's reading card, once its letters are known and it has been read. */
+  openRead(ref: string) {
+    if (this.isIntroduced(ref) && this.content.entry(ref)?.skills.includes('read')) this.addCards(ref, ['read'], this.clock.now());
+  }
+
   /** Once a recognition card has held at a review, open the item's production skills, due tomorrow. */
   private openProduction(ref: string, now: number) {
     const e = this.content.entry(ref);

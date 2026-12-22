@@ -4,14 +4,14 @@
 // clientsClaim in the generated worker). The screen in front is still the old
 // version until it reloads. Rather than wait for a manual refresh, reload as
 // soon as an update has arrived and the screen in front holds nothing in
-// progress: Today, the browse tabs, or the opening screen before set-up starts.
+// progress: the path, the browse tabs, or the opening screen before set-up starts.
 // Mid-lesson, mid-drill or mid-set-up it waits until you are back on one of
 // those. Progress is saved as you go, so a reload never loses any.
 
 import { useEffect } from 'react';
 
 /** Screens with nothing in progress, where a reload goes unnoticed. */
-const CALM = ['/', '/library', '/progress', '/readiness', '/cast'];
+const CALM = ['/', '/path', '/explore', '/today', '/library', '/progress', '/readiness', '/cast'];
 /** How often an open app asks the server for a newer version. */
 const CHECK_EVERY_MS = 30 * 60 * 1000;
 

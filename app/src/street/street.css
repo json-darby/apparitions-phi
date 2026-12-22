@@ -79,6 +79,89 @@
 .device-tablet .talk-face, .device-desktop .talk-face { position: sticky; top: 20px; min-height: min(70vh, 640px); }
 .device-tablet .talk-app, .device-desktop .talk-app { inset: 0; }
 
+/* a phone: the whole exchange on one screen, the face taking whatever height is left */
+.device-phone .screen:has(.street-talk) .stage { padding-bottom: 10px; }
+.device-phone .street-talk { --reply-h: calc(14px + 21px * 1.3 + 13px * 1.4 + 1px); }
+.device-phone .talk-face { min-height: clamp(104px, calc(100dvh - 676px), 380px); }
+.device-phone .talk-app { inset: -30px -20px 0 25%; }
+.device-phone .talk-name { padding-bottom: 8px; }
+/* the reputation is in the line at the foot; there is no room for stars beside a small face */
+.device-phone .talk-face .rep-stars { display: none !important; }
+.device-phone .talk-main { gap: 8px; }
+.device-phone .talk-main > .rule { display: none; }
+.device-phone .street-talk .dlg { gap: 8px; }
+.device-phone .street-talk .dlg > .keep { display: none; }
+.device-phone .street-talk .dlg-line { gap: 2px; }
+.device-phone .street-talk .dlg-line .thai-l { font-size: 25px; }
+.device-phone .street-talk .dlg-line .roman { font-size: 14px; }
+.device-phone .street-talk .dlg-stage { font-size: 14px; margin: 0; }
+.device-phone .street-talk .dlg-fb { font-size: 13px; }
+.device-phone .street-talk .dlg-reply { padding: 7px 10px 7px 0; min-height: 0; }
+.device-phone .street-talk .dlg-reply .thai-m { font-size: 21px; }
+.device-phone .street-talk .dlg-reply .roman { font-size: 13px; }
+.device-phone .street-talk .dlg-say { padding: 0; }
+.device-phone .street-talk .dlg-say .iconbtn { width: 42px; height: 42px; }
+.device-phone .talk-foot { gap: 8px; flex-wrap: nowrap; }
+.device-phone .talk-foot > .pill { flex: none; }
+.device-phone .talk-main > .steprail { flex-wrap: nowrap; gap: 14px; }
+.device-phone .talk-main > .steprail .radio { gap: 6px; font-size: 14px; min-width: 0; white-space: nowrap; }
+.street-talk .dlg-body .dlg-reply.right { padding-left: 10px; }
+/* the face talks and Again is right there: the floating sound chip would only cover the reply buttons */
+.app:has(.street-talk) .caption-layer.audio:not(.with-sub) { display: none; }
+/* Again and EN share the title's line; the name and the place are beside the face already */
+.street-talk .talk-main { position: relative; }
+.street-talk .talk-title { min-height: 36px; padding-right: 152px; }
+.street-talk .dlg-head { position: absolute; top: 0; right: 0; }
+.street-talk .dlg-head > .fit { display: none; }
+.device-phone .street-talk[data-rows='4'] .talk-face { min-height: clamp(100px, calc(100dvh - 688px), 380px); }
+@media (max-height: 740px) {
+  .device-phone .talk-name .label, .device-phone .talk-main > .steprail, .device-phone .talk-title .label:not(.fg) { display: none; }
+  .device-phone .talk-face { min-height: 80px; }
+  .device-phone .street-talk { --reply-h: 54px; }
+  .device-phone .street-talk .dlg-reply { padding: 4px 10px 4px 0; }
+  .device-phone .street-talk .dlg-stage { max-height: 1.4em; }
+  .device-phone .street-talk .dlg-say .iconbtn { width: 36px; height: 36px; }
+  .device-phone .street-talk[data-rows='4'] { --reply-h: 50px; }
+  .device-phone .street-talk[data-rows='4'] .talk-face { min-height: 56px; }
+  .device-phone .street-talk[data-rows='4'] .dlg-line .thai-l { font-size: 22px; }
+}
+/* a tablet on its side or a laptop: tighter, so the replies and the way out are on one screen */
+@media (max-height: 860px) {
+  .device-tablet .talk-main, .device-desktop .talk-main { gap: 8px; }
+  .device-tablet .street-talk .dlg, .device-desktop .street-talk .dlg { gap: 8px; }
+  .device-tablet .street-talk .dlg > .keep, .device-desktop .street-talk .dlg > .keep { display: none; }
+  .device-tablet .street-talk .dlg-line .thai-l, .device-desktop .street-talk .dlg-line .thai-l { font-size: 32px; }
+  .device-tablet .street-talk .dlg-say, .device-desktop .street-talk .dlg-say { padding: 2px 0; }
+  .device-tablet .talk-foot, .device-desktop .talk-foot { flex-wrap: nowrap; }
+  .device-tablet .street-talk[data-rows='4'], .device-desktop .street-talk[data-rows='4'] { --reply-h: 60px; }
+  .street-talk[data-rows='4'] .dlg-reply { padding-top: 6px; padding-bottom: 6px; min-height: 0; }
+}
+/* a phone on its side: who, what they said, what you say, in three columns */
+@media (max-height: 500px) and (orientation: landscape) {
+  .street-talk.street-talk { grid-template-columns: 18% minmax(0, 1fr); gap: 16px; align-items: stretch; --reply-h: 56px; }
+  .street-talk.street-talk[data-rows='4'] { --reply-h: 50px; }
+  .street-talk .talk-face.talk-face { min-height: 0; position: relative; top: 0; }
+  .street-talk .talk-app.talk-app { inset: 0 -10px 36px; }
+  .street-talk .talk-name { padding: 0; }
+  .street-talk .talk-name .h-l { font-size: 30px; }
+  .street-talk .talk-name .label, .street-talk .talk-main > .steprail, .street-talk .talk-main > .rule, .street-talk .rep-stars.rep-stars, .street-talk .keyhints { display: none !important; }
+  .street-talk .talk-main.talk-main { gap: 2px; }
+  .street-talk .dlg.dlg { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 2px 20px; }
+  .street-talk .dlg-line { grid-column: 1; grid-row: 1; }
+  .street-talk .dlg-line .thai-l.thai-l { font-size: 24px; }
+  .street-talk .dlg-fb { grid-column: 1; grid-row: 2; }
+  .street-talk .dlg-body { grid-column: 2; grid-row: 1 / 3; }
+  .street-talk .dlg-body .dlg-reply.dlg-reply { padding-top: 3px; padding-bottom: 3px; min-height: 0; }
+  .street-talk .dlg-body .thai-m.thai-m { font-size: 20px; }
+  .street-talk .dlg-body .roman { font-size: 13px; }
+  /* say it, the score and the way out on one line */
+  .street-talk .dlg-say.dlg-say { grid-column: 1; grid-row: 3; padding: 0; width: auto; justify-self: start; }
+  .street-talk .dlg-say .iconbtn { width: 36px; height: 36px; }
+  .street-talk .dlg-say .small { display: none; }
+  .street-talk .dlg + .talk-foot { margin-top: -38px; padding-left: 190px; justify-content: flex-end; }
+  .screen:has(.street-talk) .stage { padding-bottom: 6px; }
+}
+
 /* ---------- street ---------- */
 .street-view { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; }
 .street-col { display: flex; flex-direction: column; min-width: 0; height: 100dvh; min-height: 520px; }
@@ -227,3 +310,34 @@
 .cast-card .nw { white-space: nowrap; }
 .device-phone .cast-card > :not(.art) { padding: 0 10px; }
 .device-phone .cast-card .small { font-size: 13px; }
+
+/* a phone on its side, both streets: the street fills the screen, and what you need floats over the dark sky and the road */
+@media (max-height: 500px) and (orientation: landscape) {
+  .street-view .street-col.street-col { min-height: 0; position: relative; }
+  .street-view .street-stage.street-stage { position: absolute; inset: 0; min-height: 0; }
+  .street-view .street-head.street-head { position: relative; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 20px; padding-bottom: 10px; background: linear-gradient(to bottom, rgba(5, 5, 5, 0.9) 50%, rgba(5, 5, 5, 0)); pointer-events: none; }
+  .street-view .street-head a, .street-view .street-head button { pointer-events: auto; }
+  .street-view .topbar { grid-column: 1 / -1; padding-top: 6px; }
+  .street-view .topbar .mid { visibility: hidden; }
+  .street-view .place-rail.place-rail { position: absolute; top: 20px; left: 250px; right: 150px; padding: 0; }
+  .street-view .place-rail.place-rail::before { left: 8px; right: 8px; }
+  .street-view .place-rail button { font-size: 0; gap: 0; }
+  /* one slim line: what you have, and the task (all of it is the button that walks you there) */
+  .street-view .street-hud.street-hud { display: flex; gap: 16px; padding: 0 0 0 var(--gutter); }
+  .street-view .street-hud .street-stat { display: flex; align-items: baseline; gap: 6px; text-align: left; }
+  .street-view .street-hud .street-stat .v.v { font-size: 14px; margin: 0; }
+  .street-view .task-card.task-card { position: relative; justify-self: end; max-width: 100%; margin: 0 var(--gutter) 0 0; padding: 4px 12px; background: rgba(5, 5, 5, 0.72); }
+  .street-view .task-card > .label { display: none; }
+  .street-view .task-card .t { font-size: 13px; }
+  .street-view .task-card .t > .fit { flex: 0 1 auto; }
+  .street-view .task-card .task-walk { position: absolute; inset: -8px 0; width: auto; opacity: 0; }
+  /* names would sit under the buttons: the line beside them says where you are */
+  .street-view .street-tags .street-tag { display: none; }
+  .street-view .stick { width: 80px; height: 80px; background: rgba(5, 5, 5, 0.45); }
+  .street-view .street-controls.street-controls { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: auto; margin: 0; padding: 0 var(--gutter) 10px; background: none; border: 0; align-items: flex-end; pointer-events: none; }
+  .street-view .street-controls > .stick, .street-view .street-controls > .btns { pointer-events: auto; }
+  .street-view .street-controls .hint { flex: 0 1 270px; margin-left: auto; align-self: flex-end; height: 44px; padding: 0 12px; text-align: right; color: var(--fg); border-radius: 22px; background: linear-gradient(to left, rgba(5, 5, 5, 0.88) 55%, rgba(5, 5, 5, 0)); }
+  .street-view .street-controls .btns { flex-direction: row; }
+  .street-view .street-controls .btns .pill { min-width: 96px; }
+  .street-view .street-controls .pill:not(.solid) { background: rgba(5, 5, 5, 0.82); }
+}

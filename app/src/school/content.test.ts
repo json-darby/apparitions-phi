@@ -211,7 +211,7 @@ describe('content checks catch mistakes', () => {
 describe('composeForm', () => {
   it('follows sayForm: ครับ, or ค่ะ / คะ for a question and after นะ', () => {
     expect(composeForm(['thank-you'], 's', 'm', items).thai).toBe('ขอบคุณครับ');
-    expect(composeForm(['thank-you'], 's', 'f', items).roman).toBe('khàwp-khun khâ');
+    expect(composeForm(['thank-you'], 's', 'f', items).roman).toBe('kɔ̀ɔp-kun kâ');
     expect(composeForm(['where-is-the-toilet'], 'q', 'f', items).thai).toBe('ห้องน้ำอยู่ที่ไหนคะ');
     expect(composeForm(['wait-a-moment'], 's', 'f', items).thai.endsWith('นะคะ')).toBe(true);
   });

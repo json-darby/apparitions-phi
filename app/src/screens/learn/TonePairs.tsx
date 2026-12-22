@@ -201,7 +201,7 @@ export default function TonePairs() {
         </div>
         <div className="learn-foot">
           <div className="btn-row">
-            <Link to="/" className="pill" style={{ textDecoration: 'none' }}>Today</Link>
+            <Link to="/" className="pill" style={{ textDecoration: 'none' }}>Home</Link>
             <Link to="/new" className="pill solid" style={{ textDecoration: 'none' }}>New items</Link>
           </div>
         </div>

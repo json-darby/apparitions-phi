@@ -271,7 +271,7 @@ const STREET: TaskSpec[] = [
         opts: [
           { say: ['too-expensive'], en: 'Too expensive.', next: 'counter' },
           { say: ['reduce'], end: 'q', en: 'Can you take a little off?', next: 'counter' },
-          { say: ['n8', 'n100', 'mai-q'], end: 'q', en: 'Eight hundred?', ok: false, fb: 'Eighty. Bpàet sìp. No mango costs eight hundred.' },
+          { say: ['n8', 'n100', 'mai-q'], end: 'q', en: 'Eight hundred?', ok: false, fb: 'Eighty. Bpɛ̀ɛt sìp. No mango costs eight hundred.' },
           { say: ['not-spicy'], en: 'Not spicy.', ok: false, fb: 'It is a mango. He laughs anyway.' },
         ],
       },
@@ -358,7 +358,7 @@ const STREET: TaskSpec[] = [
           { say: ['not-spicy'], en: 'Not spicy.', next: 'pay' },
           { say: ['very-spicy'], en: 'Very spicy.', ok: false, fb: 'In go the chillies. You asked for not spicy.' },
           { say: ['little-spicy'], en: 'A little spicy.', ok: false, fb: 'Close, but the brief was not spicy at all.' },
-          { say: ['dont-understand'], en: "I don't understand.", ok: false, fb: 'Phèt: spicy. She mimes fanning her mouth.' },
+          { say: ['dont-understand'], en: "I don't understand.", ok: false, fb: 'Pèt: spicy. She mimes fanning her mouth.' },
         ],
       },
       {
@@ -381,7 +381,7 @@ const STREET: TaskSpec[] = [
         stage: 'Bank is minding the bar for a friend, badly and cheerfully.',
         opts: [
           { say: ['khaw', 'beer', 'n2', 'cl-bottle'], en: 'Two bottles of beer.', next: 'ice' },
-          { say: ['khaw', 'beer', 'n2', 'cl-plate'], en: 'Two plates of beer.', ok: false, fb: 'Two plates of beer. He laughs. Bottles are khùat.' },
+          { say: ['khaw', 'beer', 'n2', 'cl-plate'], en: 'Two plates of beer.', ok: false, fb: 'Two plates of beer. He laughs. Bottles are kùat.' },
           { say: ['khaw', 'beer', 'n2', 'cl-glass'], en: 'Two glasses of beer.', ok: false, fb: 'He reaches for glasses. You wanted bottles.' },
           { say: ['khaw', 'water', 'n2', 'cl-bottle'], en: 'Two bottles of water.', ok: false, fb: 'Water. Not tonight.' },
         ],
@@ -542,7 +542,7 @@ const STREET: TaskSpec[] = [
         stage: 'She shakes a strip of tablets.',
         opts: [
           { say: ['n2', 'cl-thing', 'yes', 'mai-q'], end: 'q', en: 'Two, right?', next: 'pay' },
-          { say: ['n3', 'cl-thing', 'yes', 'mai-q'], end: 'q', en: 'Three, right?', ok: false, fb: 'Two. Sǎwng. She holds up two fingers.' },
+          { say: ['n3', 'cl-thing', 'yes', 'mai-q'], end: 'q', en: 'Three, right?', ok: false, fb: 'Two. Sɔ̌ɔng. She holds up two fingers.' },
           { say: ['n10', 'cl-thing', 'yes', 'mai-q'], end: 'q', en: 'Ten, right?', ok: false, fb: 'She looks genuinely alarmed. Two.' },
         ],
       },
@@ -899,7 +899,7 @@ const DOOR: TaskSpec[] = [
         id: 'round', step: 0, say: ['beer', 'mai-q'], end: 'q', en: 'Beer?', heard: true, stage: 'Last stop. Three of you.',
         opts: [
           { say: ['khaw', 'beer', 'n3', 'cl-bottle'], en: 'Three bottles of beer.', baht: -210 },
-          { say: ['khaw', 'beer', 'n3', 'cl-plate'], en: 'Three plates of beer.', ok: false, fb: 'Plates. Bottles are khùat.' },
+          { say: ['khaw', 'beer', 'n3', 'cl-plate'], en: 'Three plates of beer.', ok: false, fb: 'Plates. Bottles are kùat.' },
           { say: ['khaw', 'beer', 'n2', 'cl-bottle'], en: 'Two bottles of beer.', ok: false, fb: 'There are three of you.' },
         ],
       },

@@ -151,17 +151,8 @@ export default function Settings() {
       <Line title="Speaking" note="You hear both">
         <Seg label="Speaking identity" value={s.identity} onChange={(v) => set({ identity: v })} options={[{ v: 'm', label: 'Male' }, { v: 'f', label: 'Female' }]} />
       </Line>
-      <Line title="Daily minutes">
-        <Seg label="Daily minutes" value={s.minutes} onChange={(v) => set({ minutes: v })} options={[{ v: 60, label: '60' }, { v: 30, label: '30' }]} />
-      </Line>
-      <Line title="Course length" note={`Sixty goes further: about ${planWords(60, s.minutes)} words${s.minutes === 60 ? ' and reading' : ''}. Progress stays if you switch.`}>
-        <Seg label="Course length" value={s.courseDays} onChange={(v) => set({ courseDays: v })} options={[{ v: 30, label: '30 d' }, { v: 60, label: '60 d' }]} />
-      </Line>
       <Line title="Trip date" note="Nothing is scheduled past it">
         <DateValue label="Trip date" value={s.tripDate} onChange={(v) => set({ tripDate: v || null })} />
-      </Line>
-      <Line title="Day 1 was" note="Moves you along the course">
-        <DateValue label="Start date" value={s.startDate} onChange={(v) => v && set({ startDate: v })} />
       </Line>
       <Line title="Name in The Street">
         <input type="text" className="line-input" value={s.name} placeholder="You" onChange={(e) => set({ name: e.target.value })} aria-label="Name" />
@@ -177,11 +168,14 @@ export default function Settings() {
       <Line title="Fading romanisation" note="Fades as each word gets stronger. Tap to see it">
         <Toggle label="Fading romanisation" on={s.romanFade} onChange={(v) => set({ romanFade: v })} />
       </Line>
+      <Line title="Word breaks" note="Faint gaps between words in the Thai script. Fade narrows them as the words get stronger.">
+        <Seg label="Word breaks" value={s.wordBreaks ?? 'fade'} onChange={(v) => set({ wordBreaks: v })} options={[{ v: 'fade', label: 'Fade' }, { v: 'on', label: 'Always' }, { v: 'off', label: 'Off' }]} />
+      </Line>
       <Line title="Review ratings" note="Simple is three buttons: didn’t know, hard, knew it. Auto keeps it simple for your first 14 days, then shows all six.">
         <Seg label="Review ratings" value={s.ratings ?? 'auto'} onChange={(v) => set({ ratings: v })} options={[{ v: 'auto', label: 'Auto' }, { v: 'simple', label: 'Simple' }, { v: 'detailed', label: 'Detailed' }]} />
       </Line>
-      <Line title="Drills on desktop" note="Off keeps desktop to Learn and The Street.">
-        <Toggle label="Drills on desktop" on={s.desktopDrills} onChange={(v) => set({ desktopDrills: v })} />
+      <Line title="Arcade on desktop" note="Off keeps the arcade to phone and tablet.">
+        <Toggle label="Arcade on desktop" on={s.desktopDrills} onChange={(v) => set({ desktopDrills: v })} />
       </Line>
       <InstallLine />
       <Line
@@ -211,6 +205,17 @@ export default function Settings() {
       </div>
       <Line title="Reduced motion" note="Shows still dotted images instead of animation.">
         <Seg label="Reduced motion" value={s.reducedMotion} onChange={(v) => set({ reducedMotion: v })} options={[{ v: 'auto', label: 'Auto' }, { v: 'on', label: 'On' }, { v: 'off', label: 'Off' }]} />
+      </Line>
+
+      <SectionHead title="Day-by-day plan" note="The first version, kept in Explore" />
+      <Line title="Daily minutes">
+        <Seg label="Daily minutes" value={s.minutes} onChange={(v) => set({ minutes: v })} options={[{ v: 60, label: '60' }, { v: 30, label: '30' }]} />
+      </Line>
+      <Line title="Course length" note={`Sixty goes further: about ${planWords(60, s.minutes)} words${s.minutes === 60 ? ' and reading' : ''}. Progress stays if you switch.`}>
+        <Seg label="Course length" value={s.courseDays} onChange={(v) => set({ courseDays: v })} options={[{ v: 30, label: '30 d' }, { v: 60, label: '60 d' }]} />
+      </Line>
+      <Line title="Day 1 was" note="Moves you along the course">
+        <DateValue label="Start date" value={s.startDate} onChange={(v) => v && set({ startDate: v })} />
       </Line>
 
       <SectionHead title="Your progress" note="Kept on this device" />

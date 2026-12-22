@@ -1,7 +1,7 @@
 // Shared parts: top bar, screen frame, labels, rows, meters, stats, pills,
 // rating bar, Thai text with fading romanisation, sheets.
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useApp, useStoreVersion } from '../app/context';
 import { useDevice } from '../app/device';
 import { Link, back, useRoute } from '../app/router';
@@ -211,9 +211,33 @@ export function Sheet({ children, onClose, label }: { children: ReactNode; onClo
       return true;
     }
   });
+  // The keyboard goes where the eye does: into the sheet when it opens (unless a field in it has already taken the
+  // focus), round and round inside it, and back to what opened it when it closes.
+  const box = useRef<HTMLDivElement>(null);
+  const [from] = useState(() => document.activeElement);
+  useEffect(() => {
+    const el = box.current!;
+    if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    const onTab = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const all = [...el.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]')]
+        .filter((x) => x.tabIndex >= 0 && !x.matches(':disabled') && x.getClientRects().length > 0 && getComputedStyle(x).visibility !== 'hidden');
+      const at = document.activeElement;
+      const last = all[all.length - 1];
+      if (at && at !== el && el.contains(at) && at !== (e.shiftKey ? all[0] : last)) return;
+      e.preventDefault();
+      (e.shiftKey ? last : all[0])?.focus();
+    };
+    window.addEventListener('keydown', onTab);
+    return () => {
+      window.removeEventListener('keydown', onTab);
+      // still on the page: React is only running the effect twice in development
+      if (!el.isConnected && from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
+    };
+  }, [from]);
   return (
     <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" ref={box} tabIndex={-1} style={{ outline: 'none' }} onClick={(e) => e.stopPropagation()}>
         {children}
       </div>
     </div>
@@ -298,7 +322,7 @@ export function OptionCards<T extends string | number>({
 /** A step rail: done, current, to come. */
 export function StepRail({ steps, at }: { steps: string[]; at: number }) {
   return (
-    <div className="hrow wrap" style={{ gap: '10px 22px' }}>
+    <div className="hrow wrap steprail">
       {steps.map((s, i) => (
         <span key={s} className={`radio ${i === at ? 'on' : i < at ? 'done' : ''}`}>
           <i />

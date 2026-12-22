@@ -1,14 +1,14 @@
 /* Phone and tablet tab bar: fixed to the bottom, above the home indicator.
-   Four equal tabs that never change size: 64 high, plus the home indicator's room. */
+   Five equal tabs that never change size: 64 high, plus the home indicator's room. */
 .tabbar {
   --tab-foot: max(20px, calc(env(safe-area-inset-bottom) - 8px));
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   height: calc(64px + var(--tab-foot));
   padding: 8px calc(8px + env(safe-area-inset-right)) var(--tab-foot) calc(8px + env(safe-area-inset-left));
   background: rgba(5, 5, 5, 0.92);
   border-top: 1px solid var(--rule);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px); /* once only: the build adds the -webkit- one, and drops this one if both are written */
 }
 .tabbar .tab {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;

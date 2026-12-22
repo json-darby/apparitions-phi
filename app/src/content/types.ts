@@ -45,6 +45,8 @@ export interface Item {
   thai: string;
   /** tone-marked romanisation, syllables joined with '-' and words with ' ' */
   roman: string;
+  /** word starts in `thai` for faint breaks (from the pipeline; absent when not lined up) */
+  breaks?: number[];
   /** one tone per syllable, in order */
   tones: Tone[];
   en: string;
@@ -56,10 +58,10 @@ export interface Item {
   /** said only by a male ('m') or female ('f') speaker, e.g. ครับ, ค่ะ, ผม, ฉัน */
   speaker?: 'm' | 'f';
   /** male/female speech forms when the words themselves differ */
-  forms?: { m: { thai: string; roman: string }; f: { thai: string; roman: string } };
+  forms?: { m: { thai: string; roman: string; breaks?: number[] }; f: { thai: string; roman: string; breaks?: number[] } };
   hook?: string;
   /** forms: a man's and a woman's version when they differ (ผม / ฉัน, ครับ / ค่ะ); thai and roman are the man's */
-  example?: { thai: string; roman: string; en: string; forms?: { m: { thai: string; roman: string }; f: { thai: string; roman: string } } };
+  example?: { thai: string; roman: string; en: string; breaks?: number[]; forms?: { m: { thai: string; roman: string; breaks?: number[] }; f: { thai: string; roman: string; breaks?: number[] } } };
   /** classifier item id, for countable nouns */
   classifier?: string;
   /** item ids that sound or look alike, used for contrast drills and distractors */
@@ -101,11 +103,13 @@ export interface Letter {
 export interface PatternTile {
   thai: string;
   roman: string;
+  /** word starts in `thai` for faint breaks (from the pipeline; absent when not lined up) */
+  breaks?: number[];
   en: string;
   /** slot tiles are where an item goes */
   slot?: boolean;
   /** a man's and a woman's version of the tile (ผม / ฉัน); thai and roman are the man's */
-  forms?: { m: { thai: string; roman: string }; f: { thai: string; roman: string } };
+  forms?: { m: { thai: string; roman: string; breaks?: number[] }; f: { thai: string; roman: string; breaks?: number[] } };
 }
 
 export interface Pattern {
@@ -176,6 +180,8 @@ export interface DialogueOption {
   items: string[];
   thai: string;
   roman: string;
+  /** word starts in `thai` for faint breaks (from the pipeline; absent when not lined up) */
+  breaks?: number[];
   en: string;
   /** effect of choosing this */
   next: string | null;
@@ -191,6 +197,8 @@ export interface DialogueNode {
   speaker: string; // cast id
   thai: string;
   roman: string;
+  /** word starts in `thai` for faint breaks (from the pipeline; absent when not lined up) */
+  breaks?: number[];
   en: string;
   stage?: string; // stage direction
   expression?: 'neutral' | 'smile' | 'puzzled' | 'sad';
@@ -201,6 +209,8 @@ export interface StreetTask {
   id: string;
   title: string;
   place: PlaceId;
+  /** set somewhere the street does not have ("7-Eleven", "The temple"): shown instead of the place, and reached from its topic */
+  where?: string;
   person: string;
   day: number;
   reward: { baht: number; rep: number };

@@ -8,14 +8,27 @@ type Screen = LazyExoticComponent<ComponentType<{ params: Record<string, string>
 const L = (f: () => Promise<{ default: ComponentType<any> }>) => lazy(f) as Screen;
 
 export const ROUTES: { path: string; screen: Screen; block?: string; chrome?: 'none'; extra?: true }[] = [
-  { path: '/', screen: L(() => import('../screens/Today')) },
+  // home is the path; the first version's day plan is kept at /today
+  { path: '/', screen: L(() => import('../phi2/Path')) },
+  { path: '/today', screen: L(() => import('../screens/Today')) },
+  { path: '/explore', screen: L(() => import('../screens/Explore')) },
   { path: '/welcome', screen: L(() => import('../screens/Welcome')), chrome: 'none' },
   { path: '/primer', screen: L(() => import('../primer/Primer')), chrome: 'none' },
   { path: '/lesson', screen: L(() => import('../screens/Lesson')) },
   { path: '/progress', screen: L(() => import('../screens/Progress')) },
   { path: '/readiness', screen: L(() => import('../screens/Readiness')) },
   { path: '/library', screen: L(() => import('../screens/Library')) },
+  { path: '/numbers', screen: L(() => import('../screens/Numbers')) },
   { path: '/settings', screen: L(() => import('../screens/Settings')) },
+  // Phi 2: the footprint path and its topics
+  { path: '/path', screen: L(() => import('../phi2/Path')) },
+  { path: '/stall', screen: L(() => import('../phi2/stall/Stall')) },
+  { path: '/ears', screen: L(() => import('../phi2/ears/Ears')) },
+  { path: '/clock', screen: L(() => import('../phi2/clock/Clock')) },
+  { path: '/trip', screen: L(() => import('../phi2/trip/Trip')) },
+  { path: '/letters', screen: L(() => import('../phi2/letters/Letters')) },
+  { path: '/practice', screen: L(() => import('../phi2/use/Practice')) },
+  { path: '/topic/:id', screen: L(() => import('../phi2/Topic')) },
 
   // Learn
   { path: '/review', screen: L(() => import('../screens/learn/Review')), block: 'review' },
@@ -38,6 +51,7 @@ export const ROUTES: { path: string; screen: Screen; block?: string; chrome?: 'n
 
   // The Street
   { path: '/street', screen: L(() => import('../street/Street')), block: 'street', chrome: 'none' },
+  { path: '/soi', screen: L(() => import('../street/things/Soi')), chrome: 'none' },
   { path: '/street/talk/:task', screen: L(() => import('../street/Talk')), block: 'street' },
   { path: '/street/meters-running', screen: L(() => import('../street/MetersRunning')), block: 'street', chrome: 'none' },
   { path: '/street/after-hours', screen: L(() => import('../street/AfterHours')), block: 'street' },

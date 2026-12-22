@@ -7,11 +7,11 @@ import { emptyMedia, type Item, type Pattern } from './types';
 const item: Item = {
   id: 'chicken', kind: 'word', thai: 'ไก่', roman: 'gài', tones: ['low'], en: 'chicken', theme: 'food', day: 1,
   survival: false, skills: ['hear'], tags: [], status: 'checked', media: emptyMedia(),
-  example: { thai: 'ผมกินไก่', roman: 'phǒm gin gài', en: 'I eat chicken.', forms: { m: { thai: 'ผมกินไก่', roman: 'phǒm gin gài' }, f: { thai: 'ฉันกินไก่', roman: 'chǎn gin gài' } } },
+  example: { thai: 'ผมกินไก่', roman: 'pǒm gin gài', en: 'I eat chicken.', forms: { m: { thai: 'ผมกินไก่', roman: 'pǒm gin gài' }, f: { thai: 'ฉันกินไก่', roman: 'chǎn gin gài' } } },
 };
 const pattern: Pattern = {
   id: 'p-x-is-y', frame: 'X เป็น Y', en: 'X is Y', note: '', day: 1, skills: ['read'], status: 'checked', media: emptyMedia(),
-  examples: [[{ thai: 'ผม', roman: 'phǒm', en: 'I (male)', forms: { m: { thai: 'ผม', roman: 'phǒm' }, f: { thai: 'ฉัน', roman: 'chǎn' } } }, { thai: 'เป็น', roman: 'bpen', en: 'be' }]],
+  examples: [[{ thai: 'ผม', roman: 'pǒm', en: 'I (male)', forms: { m: { thai: 'ผม', roman: 'pǒm' }, f: { thai: 'ฉัน', roman: 'chǎn' } } }, { thai: 'เป็น', roman: 'bpen', en: 'be' }]],
 };
 const course = new Content({ items: [item], letters: [], patterns: [pattern], culture: [] });
 

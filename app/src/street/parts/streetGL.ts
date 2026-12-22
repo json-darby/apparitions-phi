@@ -135,7 +135,7 @@ uniform sampler2D uImg;       // r brightness, g depth (white near)
 uniform sampler2D uBlur;      // the same, small and soft (for the glow)
 uniform vec2 uSize;
 uniform float uPitch, uDRef, uPar, uRoad, uGlow, uGain;
-uniform vec4 uL[8]; uniform vec4 uLC[8]; uniform float uLR[8];
+uniform vec4 uL[10]; uniform vec4 uLC[10]; uniform float uLR[10];
 uniform vec4 uB[12];
 void main(){
   vec2 uv=aG.xy/uSize;
@@ -143,7 +143,7 @@ void main(){
   float l=uGlow>.5? texture2D(uBlur,uv).r : s.r;
   vec3 hue=vec3(0.); float ws=0., lv=1.;
   float below=aG.y-uRoad;
-  for(int i=0;i<8;i++){
+  for(int i=0;i<10;i++){
     float r=uLR[i];
     float dd=boxd(aG.xy,uL[i]);
     float w=exp(-dd*dd/(r*r));
@@ -757,16 +757,16 @@ export class StreetGL implements StreetRenderer {
       gl.uniform1f(p.u('uPar'), PAR);
       gl.uniform1f(p.u('uRoad'), KERB_Y);
       gl.uniform1f(p.u('uGain'), 1.05);
-      const L = new Float32Array(32);
-      const LC = new Float32Array(32);
-      const LR = new Float32Array(8).fill(1);
-      f.lights.slice(0, 8).forEach((l, i) => {
+      const L = new Float32Array(40);
+      const LC = new Float32Array(40);
+      const LR = new Float32Array(10).fill(1);
+      f.lights.slice(0, 10).forEach((l, i) => {
         L.set(l.rect, i * 4);
         LC.set([l.colour[0], l.colour[1], l.colour[2], l.level], i * 4);
         LR[i] = l.reach;
       });
       // unused lights: an empty box (x1 < x0) that the shader skips
-      for (let i = f.lights.length; i < 8; i++) L.set([1, 0, 0, 0], i * 4);
+      for (let i = f.lights.length; i < 10; i++) L.set([1, 0, 0, 0], i * 4);
       gl.uniform4fv(p.u('uL[0]'), L);
       gl.uniform4fv(p.u('uLC[0]'), LC);
       gl.uniform1fv(p.u('uLR[0]'), LR);

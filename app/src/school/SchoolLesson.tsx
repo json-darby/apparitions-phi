@@ -861,7 +861,7 @@ function Summary({ file, last, onRerun, top, identity }: { file: SchoolFile; las
           Rerun the missed lines
         </button>
         <Link to="/school" className="pill" style={{ textDecoration: 'none' }}>Map</Link>
-        <Link to="/" className="pill" style={{ textDecoration: 'none' }}>Today</Link>
+        <Link to="/" className="pill" style={{ textDecoration: 'none' }}>Home</Link>
       </div>
       {got.length > 0 && (
         <section>

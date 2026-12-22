@@ -5,6 +5,9 @@ import '@fontsource/noto-sans-thai-looped/thai-400.css';
 import '@fontsource/noto-sans-thai-looped/thai-500.css';
 import '@fontsource/noto-sans-thai-looped/thai-600.css';
 import '@fontsource/noto-sans-thai-looped/thai-700.css';
+// the loopless sign style (shop signs, menus, screens), shown beside the looped textbook shapes
+import '@fontsource/noto-sans-thai/thai-500.css';
+import '@fontsource/noto-sans-thai/thai-600.css';
 import './styles/global.css';
 import './styles/shell.css';
 import { App } from './app/App';

@@ -72,7 +72,7 @@ export default function Street() {
   const [street] = useStreet();
   const day = engine.day();
   const tasks = useMemo(() => tasksFor(settings.identity).filter((t) => !t.chapter), [settings.identity]);
-  const open = tasks.filter((t) => t.day <= day && (!t.adult || settings.adult));
+  const open = tasks.filter((t) => !t.where && t.day <= day && (!t.adult || settings.adult));
   const next = open.find((t) => !street.done.includes(t.id)) ?? null;
   const [near, setNear] = useState<PlaceId | null>(null);
   const [atTheo, setAtTheo] = useState(false);
@@ -279,7 +279,8 @@ export default function Street() {
       // the view onto the street
       const w = el.clientWidth;
       const h = el.clientHeight;
-      const vw = viewFor(w, h, camC, youH, 74, push);
+      // a phone on its side has no room to lean in: the signs would go under the top bar
+      const vw = viewFor(w, h, camC, youH, 74, h <= 500 && w > h ? 0 : push);
       view.current = { ...vw, w, h };
 
       // labels: one row of names on the road under the kerb, the YOU tag below it;
@@ -633,7 +634,7 @@ function StreetPanel({ open, done, reps, onWalk }: { open: StreetTaskBuilt[]; do
 }
 
 /** A virtual stick: horizontal only, the street is side-on. */
-function Stick({ onMove }: { onMove: (dx: number) => void }) {
+export function Stick({ onMove }: { onMove: (dx: number) => void }) {
   const [k, setK] = useState(0);
   const base = useRef<HTMLDivElement>(null);
   const id = useRef<number | null>(null);

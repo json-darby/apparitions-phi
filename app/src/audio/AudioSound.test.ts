@@ -98,8 +98,8 @@ describe('the voice fits the words', () => {
 
 describe('two-form lines', () => {
   const line = {
-    id: 'example.chicken', thai: 'ผมกินไก่', roman: 'phǒm gin gài', speaker: 'you',
-    forms: { m: { thai: 'ผมกินไก่', roman: 'phǒm gin gài' }, f: { thai: 'ฉันกินไก่', roman: 'chǎn gin gài' } },
+    id: 'example.chicken', thai: 'ผมกินไก่', roman: 'pǒm gin gài', speaker: 'you',
+    forms: { m: { thai: 'ผมกินไก่', roman: 'pǒm gin gài' }, f: { thai: 'ฉันกินไก่', roman: 'chǎn gin gài' } },
     audio: { 'm1.normal': 'a/m1.ogg', 'm2.normal': 'a/m2.ogg', 'f1.normal': 'a/f1.ogg' },
   };
   const content = new Content({ items: [], letters: [], patterns: [], culture: [], lines: [line] });

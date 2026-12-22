@@ -2,6 +2,7 @@
 // as rows, the English toggle and "Say it out loud". Used by Talk and by the
 // three chapters. All answers go through the branch runner to the engine.
 
+import { ThaiLine } from '../../ui/ThaiLine';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useApp } from '../../app/context';
 import { MicIcon, PlayIcon } from '../../audio/SoundLayer';
@@ -11,6 +12,7 @@ import { FitText } from '../../ui/FitText';
 import type { Six } from '../../engine/grade';
 import type { StreetNode } from '../../content/street-seed';
 import type { ChoiceResult, DialogueRun, Outcome } from '../dialogue';
+import { shuffle } from '../../games/shared/drill';
 import { voiceFor } from './common';
 
 export interface DialoguePanelProps {
@@ -46,6 +48,8 @@ export function DialoguePanel({ run, onResult, onEnd, onSpeaking, onNode, keys =
   const t0 = useRef(Date.now());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const node = shown ? run.task.nodes[shown] : null;
+  // the replies in a new order each time a line comes up (the script lists the right one first), still while you try again
+  const order = useMemo(() => shuffle((node?.options ?? []).map((_, i) => i)), [shown, visit]); // eslint-disable-line react-hooks/exhaustive-deps
   const person = node ? content.person(node.speaker) : undefined;
   // room for the most replies any line of this task offers
   const maxReplies = useMemo(() => Math.max(1, ...Object.values(run.task.nodes).map((n) => n.options.length)), [run]);
@@ -142,7 +146,7 @@ export function DialoguePanel({ run, onResult, onEnd, onSpeaking, onNode, keys =
     (a) => {
       if (phase !== 'choose' || !node) return;
       if (a.type === 'rate' && a.n <= node.options.length) {
-        void choose(a.n - 1);
+        void choose(order[a.n - 1]);
         return true;
       }
       if (a.type === 'play') {
@@ -168,7 +172,7 @@ export function DialoguePanel({ run, onResult, onEnd, onSpeaking, onNode, keys =
     <div className="dlg" style={{ '--rows': maxReplies } as CSSProperties}>
       {top}
       <div className="dlg-head">
-        <FitText className="label" min={8}>{person ? `${person.name} · ${person.role}` : node.speaker}</FitText>
+        <FitText className="label" min={8}>{person ? `${person.name} · ${run.task.where ?? person.role}` : node.speaker}</FitText>
         <div className="hrow" style={{ gap: 8, flex: 'none' }}>
           <button type="button" className="pill small" onClick={() => speak(node)} aria-label="Hear the line again">
             <PlayIcon size={12} /> Again
@@ -179,7 +183,7 @@ export function DialoguePanel({ run, onResult, onEnd, onSpeaking, onNode, keys =
         </div>
       </div>
       <div className="dlg-line" key={`${shown}-${visit}`}>
-        <FitText className="thai-l" lang="th" lines={2} min={16} valign="bottom">{node.thai}</FitText>
+        <FitText className="thai-l" lang="th" lines={2} min={16} valign="bottom"><ThaiLine thai={node.thai} /></FitText>
         <FitText className="roman" lines={2} min={10} valign="top">
           {node.roman}
           {gloss && <span className="mut"> · {node.en}</span>}
@@ -194,14 +198,14 @@ export function DialoguePanel({ run, onResult, onEnd, onSpeaking, onNode, keys =
           <div className="stack gap-3 fade-in">
             <div>
               <div className="label">You said</div>
-              <FitText className="thai-m" lang="th" min={14}>{node.options[pending.index].thai}</FitText>
+              <FitText className="thai-m" lang="th" min={14}><ThaiLine thai={node.options[pending.index].thai} /></FitText>
             </div>
             <div className="label fg">How did that feel?</div>
             <RatingBar preview={null} onRate={rate} />
           </div>
         ) : (
           <div className="dlg-replies" role="group" aria-label="Replies">
-            {node.options.map((o, i) => (
+            {order.map((i, n) => { const o = node.options[i]; return (
               <button
                 key={i}
                 type="button"
@@ -209,16 +213,16 @@ export function DialoguePanel({ run, onResult, onEnd, onSpeaking, onNode, keys =
                 disabled={phase !== 'choose' || tried[i] === 'wrong'}
                 onClick={() => void choose(i)}
               >
-                <span className="kbd">{i + 1}</span>
+                <span className="kbd">{n + 1}</span>
                 <span className="grow dlg-reply-text">
-                  <FitText as="span" className="thai-m" lang="th" min={14}>{o.thai}</FitText>
+                  <FitText as="span" className="thai-m" lang="th" min={14}><ThaiLine thai={o.thai} /></FitText>
                   <FitText as="span" className="roman" lines={gloss ? 2 : 1} min={10} valign="top">
                     {o.roman}
                     {gloss && <span className="mut"> · {o.en}</span>}
                   </FitText>
                 </span>
               </button>
-            ))}
+            ); })}
           </div>
         )}
       </div>

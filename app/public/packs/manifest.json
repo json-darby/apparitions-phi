@@ -1,664 +1,677 @@
 {
- "version": 1,
- "credit": "AI-generated (Gemini on Vertex AI), depth by Depth Anything V2. Not real people.",
- "people": {
-  "bank": {
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "expressions": {
-    "neutral": {
-     "image": "bank/neutral.webp",
-     "depth": "bank/neutral.depth.webp"
+  "version": 1,
+  "credit": "AI-generated (Gemini on Vertex AI), depth by Depth Anything V2. Not real people.",
+  "people": {
+    "bank": {
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "expressions": {
+        "neutral": {
+          "image": "bank/neutral.webp",
+          "depth": "bank/neutral.depth.webp"
+        },
+        "smile": {
+          "image": "bank/smile.webp",
+          "depth": "bank/smile.depth.webp"
+        },
+        "puzzled": {
+          "image": "bank/puzzled.webp",
+          "depth": "bank/puzzled.depth.webp"
+        },
+        "sad": {
+          "image": "bank/sad.webp",
+          "depth": "bank/sad.depth.webp"
+        },
+        "closed": {
+          "image": "bank/closed.webp",
+          "depth": "bank/closed.depth.webp"
+        },
+        "turn": {
+          "image": "bank/turn.webp",
+          "depth": "bank/turn.depth.webp"
+        }
+      },
+      "depth": {
+        "offset": 0.5,
+        "scale": 2.05968
+      }
     },
-    "smile": {
-     "image": "bank/smile.webp",
-     "depth": "bank/smile.depth.webp"
+    "fah": {
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "expressions": {
+        "neutral": {
+          "image": "fah/neutral.webp",
+          "depth": "fah/neutral.depth.webp"
+        },
+        "smile": {
+          "image": "fah/smile.webp",
+          "depth": "fah/smile.depth.webp"
+        },
+        "puzzled": {
+          "image": "fah/puzzled.webp",
+          "depth": "fah/puzzled.depth.webp"
+        },
+        "sad": {
+          "image": "fah/sad.webp",
+          "depth": "fah/sad.depth.webp"
+        },
+        "closed": {
+          "image": "fah/closed.webp",
+          "depth": "fah/closed.depth.webp"
+        },
+        "turn": {
+          "image": "fah/turn.webp",
+          "depth": "fah/turn.depth.webp"
+        }
+      },
+      "depth": {
+        "offset": 0.5,
+        "scale": 2.01243
+      }
     },
-    "puzzled": {
-     "image": "bank/puzzled.webp",
-     "depth": "bank/puzzled.depth.webp"
+    "lek": {
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "expressions": {
+        "neutral": {
+          "image": "lek/neutral.webp",
+          "depth": "lek/neutral.depth.webp"
+        },
+        "smile": {
+          "image": "lek/smile.webp",
+          "depth": "lek/smile.depth.webp"
+        },
+        "puzzled": {
+          "image": "lek/puzzled.webp",
+          "depth": "lek/puzzled.depth.webp"
+        },
+        "sad": {
+          "image": "lek/sad.webp",
+          "depth": "lek/sad.depth.webp"
+        },
+        "closed": {
+          "image": "lek/closed.webp",
+          "depth": "lek/closed.depth.webp"
+        },
+        "turn": {
+          "image": "lek/turn.webp",
+          "depth": "lek/turn.depth.webp"
+        }
+      },
+      "depth": {
+        "offset": 0.5,
+        "scale": 1.98581
+      }
     },
-    "sad": {
-     "image": "bank/sad.webp",
-     "depth": "bank/sad.depth.webp"
+    "mai": {
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "expressions": {
+        "neutral": {
+          "image": "mai/neutral.webp",
+          "depth": "mai/neutral.depth.webp"
+        },
+        "smile": {
+          "image": "mai/smile.webp",
+          "depth": "mai/smile.depth.webp"
+        },
+        "puzzled": {
+          "image": "mai/puzzled.webp",
+          "depth": "mai/puzzled.depth.webp"
+        },
+        "sad": {
+          "image": "mai/sad.webp",
+          "depth": "mai/sad.depth.webp"
+        },
+        "closed": {
+          "image": "mai/closed.webp",
+          "depth": "mai/closed.depth.webp"
+        },
+        "turn": {
+          "image": "mai/turn.webp",
+          "depth": "mai/turn.depth.webp"
+        }
+      },
+      "depth": {
+        "offset": 0.5,
+        "scale": 1.97439
+      }
     },
-    "closed": {
-     "image": "bank/closed.webp",
-     "depth": "bank/closed.depth.webp"
+    "nok": {
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "expressions": {
+        "neutral": {
+          "image": "nok/neutral.webp",
+          "depth": "nok/neutral.depth.webp"
+        },
+        "smile": {
+          "image": "nok/smile.webp",
+          "depth": "nok/smile.depth.webp"
+        },
+        "puzzled": {
+          "image": "nok/puzzled.webp",
+          "depth": "nok/puzzled.depth.webp"
+        },
+        "sad": {
+          "image": "nok/sad.webp",
+          "depth": "nok/sad.depth.webp"
+        },
+        "closed": {
+          "image": "nok/closed.webp",
+          "depth": "nok/closed.depth.webp"
+        },
+        "turn": {
+          "image": "nok/turn.webp",
+          "depth": "nok/turn.depth.webp"
+        }
+      },
+      "depth": {
+        "offset": 0.5,
+        "scale": 1.98682
+      }
     },
-    "turn": {
-     "image": "bank/turn.webp",
-     "depth": "bank/turn.depth.webp"
+    "pim": {
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "expressions": {
+        "neutral": {
+          "image": "pim/neutral.webp",
+          "depth": "pim/neutral.depth.webp"
+        },
+        "smile": {
+          "image": "pim/smile.webp",
+          "depth": "pim/smile.depth.webp"
+        },
+        "puzzled": {
+          "image": "pim/puzzled.webp",
+          "depth": "pim/puzzled.depth.webp"
+        },
+        "sad": {
+          "image": "pim/sad.webp",
+          "depth": "pim/sad.depth.webp"
+        },
+        "closed": {
+          "image": "pim/closed.webp",
+          "depth": "pim/closed.depth.webp"
+        },
+        "turn": {
+          "image": "pim/turn.webp",
+          "depth": "pim/turn.depth.webp"
+        }
+      },
+      "depth": {
+        "offset": 0.5,
+        "scale": 1.97991
+      }
+    },
+    "ploy": {
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "expressions": {
+        "neutral": {
+          "image": "ploy/neutral.webp",
+          "depth": "ploy/neutral.depth.webp"
+        },
+        "smile": {
+          "image": "ploy/smile.webp",
+          "depth": "ploy/smile.depth.webp"
+        },
+        "puzzled": {
+          "image": "ploy/puzzled.webp",
+          "depth": "ploy/puzzled.depth.webp"
+        },
+        "sad": {
+          "image": "ploy/sad.webp",
+          "depth": "ploy/sad.depth.webp"
+        },
+        "closed": {
+          "image": "ploy/closed.webp",
+          "depth": "ploy/closed.depth.webp"
+        },
+        "turn": {
+          "image": "ploy/turn.webp",
+          "depth": "ploy/turn.depth.webp"
+        }
+      },
+      "depth": {
+        "offset": 0.5,
+        "scale": 2.01881
+      }
+    },
+    "theo": {
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "expressions": {
+        "neutral": {
+          "image": "theo/neutral.webp",
+          "depth": "theo/neutral.depth.webp"
+        },
+        "smile": {
+          "image": "theo/smile.webp",
+          "depth": "theo/smile.depth.webp"
+        },
+        "puzzled": {
+          "image": "theo/puzzled.webp",
+          "depth": "theo/puzzled.depth.webp"
+        },
+        "sad": {
+          "image": "theo/sad.webp",
+          "depth": "theo/sad.depth.webp"
+        },
+        "closed": {
+          "image": "theo/closed.webp",
+          "depth": "theo/closed.depth.webp"
+        },
+        "turn": {
+          "image": "theo/turn.webp",
+          "depth": "theo/turn.depth.webp"
+        }
+      },
+      "depth": {
+        "offset": 0.5,
+        "scale": 1.90788
+      }
+    },
+    "ton": {
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "expressions": {
+        "neutral": {
+          "image": "ton/neutral.webp",
+          "depth": "ton/neutral.depth.webp"
+        },
+        "smile": {
+          "image": "ton/smile.webp",
+          "depth": "ton/smile.depth.webp"
+        },
+        "puzzled": {
+          "image": "ton/puzzled.webp",
+          "depth": "ton/puzzled.depth.webp"
+        },
+        "sad": {
+          "image": "ton/sad.webp",
+          "depth": "ton/sad.depth.webp"
+        },
+        "closed": {
+          "image": "ton/closed.webp",
+          "depth": "ton/closed.depth.webp"
+        },
+        "turn": {
+          "image": "ton/turn.webp",
+          "depth": "ton/turn.depth.webp"
+        }
+      },
+      "depth": {
+        "offset": 0.5,
+        "scale": 1.99869
+      }
     }
-   },
-   "depth": {
-    "offset": 0.5,
-    "scale": 2.05968
-   }
   },
-  "fah": {
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "expressions": {
-    "neutral": {
-     "image": "fah/neutral.webp",
-     "depth": "fah/neutral.depth.webp"
+  "sequences": {
+    "handover": {
+      "image": "seq/handover.webp",
+      "depth": "seq/handover.depth.webp",
+      "credit": "AI-generated (image model), depth by MiDaS. Not real people.",
+      "who": "nok",
+      "fps": 12.0,
+      "frames": 49,
+      "cols": 7,
+      "rows": 7,
+      "tile": [
+        192,
+        192
+      ],
+      "depth_map": {
+        "offset": 0.6,
+        "scale": 0.9
+      },
+      "key_frame": 29,
+      "linger": null,
+      "end_fade": 0.3
     },
-    "smile": {
-     "image": "fah/smile.webp",
-     "depth": "fah/smile.depth.webp"
-    },
-    "puzzled": {
-     "image": "fah/puzzled.webp",
-     "depth": "fah/puzzled.depth.webp"
-    },
-    "sad": {
-     "image": "fah/sad.webp",
-     "depth": "fah/sad.depth.webp"
-    },
-    "closed": {
-     "image": "fah/closed.webp",
-     "depth": "fah/closed.depth.webp"
-    },
-    "turn": {
-     "image": "fah/turn.webp",
-     "depth": "fah/turn.depth.webp"
+    "palm": {
+      "image": "seq/palm.webp",
+      "depth": "seq/palm.depth.webp",
+      "credit": "AI-generated (image model), depth by MiDaS. Not real people.",
+      "who": "fah",
+      "fps": 12.0,
+      "frames": 59,
+      "cols": 8,
+      "rows": 8,
+      "tile": [
+        192,
+        192
+      ],
+      "depth_map": {
+        "offset": 0.6,
+        "scale": 0.9
+      },
+      "key_frame": 35,
+      "linger": "near",
+      "end_fade": 0.4
     }
-   },
-   "depth": {
-    "offset": 0.5,
-    "scale": 2.01243
-   }
   },
-  "lek": {
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "expressions": {
-    "neutral": {
-     "image": "lek/neutral.webp",
-     "depth": "lek/neutral.depth.webp"
+  "objects": {
+    "banknote": {
+      "image": "objects/coins.webp",
+      "depth": "objects/coins.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.54187,
+        "scale": 0.19305
+      }
     },
-    "smile": {
-     "image": "lek/smile.webp",
-     "depth": "lek/smile.depth.webp"
+    "bottle": {
+      "image": "objects/bottle.webp",
+      "depth": "objects/bottle.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.49906,
+        "scale": 0.33024
+      }
     },
-    "puzzled": {
-     "image": "lek/puzzled.webp",
-     "depth": "lek/puzzled.depth.webp"
+    "chilli": {
+      "image": "objects/chilli.webp",
+      "depth": "objects/chilli.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.6398,
+        "scale": 0.60012
+      }
     },
-    "sad": {
-     "image": "lek/sad.webp",
-     "depth": "lek/sad.depth.webp"
+    "coins": {
+      "image": "objects/coins.webp",
+      "depth": "objects/coins.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.59282,
+        "scale": 0.59543
+      }
     },
-    "closed": {
-     "image": "lek/closed.webp",
-     "depth": "lek/closed.depth.webp"
+    "dish": {
+      "image": "objects/dish.webp",
+      "depth": "objects/dish.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.53127,
+        "scale": 0.60469
+      }
     },
-    "turn": {
-     "image": "lek/turn.webp",
-     "depth": "lek/turn.depth.webp"
+    "garland": {
+      "image": "objects/garland.webp",
+      "depth": "objects/garland.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.478,
+        "scale": 0.43027
+      }
+    },
+    "ice": {
+      "image": "objects/ice.webp",
+      "depth": "objects/ice.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.78654,
+        "scale": 1.10576
+      }
+    },
+    "mango": {
+      "image": "objects/mango.webp",
+      "depth": "objects/mango.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.62906,
+        "scale": 0.62935
+      }
+    },
+    "noodles": {
+      "image": "objects/noodles.webp",
+      "depth": "objects/noodles.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.40812,
+        "scale": 0.8569
+      }
+    },
+    "padthai": {
+      "image": "objects/padthai.webp",
+      "depth": "objects/padthai.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.59481,
+        "scale": 0.59486
+      }
+    },
+    "somtam": {
+      "image": "objects/somtam.webp",
+      "depth": "objects/somtam.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.64465,
+        "scale": 0.61125
+      }
+    },
+    "spirithouse": {
+      "image": "objects/spirithouse.webp",
+      "depth": "objects/spirithouse.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.60985,
+        "scale": 0.57295
+      }
+    },
+    "stall": {
+      "image": "objects/stall.webp",
+      "depth": "objects/stall.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.56369,
+        "scale": 1.36882
+      }
+    },
+    "temple": {
+      "image": "objects/temple.webp",
+      "depth": "objects/temple.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.59751,
+        "scale": 1.04486
+      }
+    },
+    "thaitea": {
+      "image": "objects/thaitea.webp",
+      "depth": "objects/thaitea.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.54706,
+        "scale": 0.59482
+      }
+    },
+    "tuktuk": {
+      "image": "objects/tuktuk.webp",
+      "depth": "objects/tuktuk.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        256,
+        256
+      ],
+      "depth_map": {
+        "offset": 0.64278,
+        "scale": 1.61421
+      }
     }
-   },
-   "depth": {
-    "offset": 0.5,
-    "scale": 1.98581
-   }
   },
-  "mai": {
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "expressions": {
-    "neutral": {
-     "image": "mai/neutral.webp",
-     "depth": "mai/neutral.depth.webp"
+  "scenes": {
+    "bar": {
+      "image": "scenes/bar.webp",
+      "depth": "scenes/bar.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        384,
+        240
+      ],
+      "depth_map": {
+        "offset": 0.4,
+        "scale": 1.25
+      }
     },
-    "smile": {
-     "image": "mai/smile.webp",
-     "depth": "mai/smile.depth.webp"
+    "food": {
+      "image": "scenes/food.webp",
+      "depth": "scenes/food.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        384,
+        240
+      ],
+      "depth_map": {
+        "offset": 0.4,
+        "scale": 1.25
+      }
     },
-    "puzzled": {
-     "image": "mai/puzzled.webp",
-     "depth": "mai/puzzled.depth.webp"
+    "hotel": {
+      "image": "scenes/hotel.webp",
+      "depth": "scenes/hotel.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        384,
+        240
+      ],
+      "depth_map": {
+        "offset": 0.4,
+        "scale": 1.25
+      }
     },
-    "sad": {
-     "image": "mai/sad.webp",
-     "depth": "mai/sad.depth.webp"
+    "market": {
+      "image": "scenes/market.webp",
+      "depth": "scenes/market.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        384,
+        240
+      ],
+      "depth_map": {
+        "offset": 0.4,
+        "scale": 1.25
+      }
     },
-    "closed": {
-     "image": "mai/closed.webp",
-     "depth": "mai/closed.depth.webp"
+    "pharmacy": {
+      "image": "scenes/pharmacy.webp",
+      "depth": "scenes/pharmacy.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        384,
+        240
+      ],
+      "depth_map": {
+        "offset": 0.4,
+        "scale": 1.25
+      }
     },
-    "turn": {
-     "image": "mai/turn.webp",
-     "depth": "mai/turn.depth.webp"
+    "shop": {
+      "image": "scenes/shop.webp",
+      "depth": "scenes/shop.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        384,
+        240
+      ],
+      "depth_map": {
+        "offset": 0.4,
+        "scale": 1.25
+      }
+    },
+    "soi": {
+      "image": "scenes/soi.webp",
+      "depth": "scenes/soi.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        2048,
+        869
+      ],
+      "depth_map": {
+        "offset": 0.4,
+        "scale": 1.25
+      }
+    },
+    "street": {
+      "image": "scenes/street.webp",
+      "depth": "scenes/street.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        2048,
+        869
+      ],
+      "depth_map": {
+        "offset": 0.4,
+        "scale": 1.25
+      }
+    },
+    "taxi": {
+      "image": "scenes/taxi.webp",
+      "depth": "scenes/taxi.depth.webp",
+      "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
+      "size": [
+        384,
+        240
+      ],
+      "depth_map": {
+        "offset": 0.4,
+        "scale": 1.25
+      }
     }
-   },
-   "depth": {
-    "offset": 0.5,
-    "scale": 1.97439
-   }
   },
-  "nok": {
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "expressions": {
-    "neutral": {
-     "image": "nok/neutral.webp",
-     "depth": "nok/neutral.depth.webp"
-    },
-    "smile": {
-     "image": "nok/smile.webp",
-     "depth": "nok/smile.depth.webp"
-    },
-    "puzzled": {
-     "image": "nok/puzzled.webp",
-     "depth": "nok/puzzled.depth.webp"
-    },
-    "sad": {
-     "image": "nok/sad.webp",
-     "depth": "nok/sad.depth.webp"
-    },
-    "closed": {
-     "image": "nok/closed.webp",
-     "depth": "nok/closed.depth.webp"
-    },
-    "turn": {
-     "image": "nok/turn.webp",
-     "depth": "nok/turn.depth.webp"
-    }
-   },
-   "depth": {
-    "offset": 0.5,
-    "scale": 1.98682
-   }
-  },
-  "pim": {
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "expressions": {
-    "neutral": {
-     "image": "pim/neutral.webp",
-     "depth": "pim/neutral.depth.webp"
-    },
-    "smile": {
-     "image": "pim/smile.webp",
-     "depth": "pim/smile.depth.webp"
-    },
-    "puzzled": {
-     "image": "pim/puzzled.webp",
-     "depth": "pim/puzzled.depth.webp"
-    },
-    "sad": {
-     "image": "pim/sad.webp",
-     "depth": "pim/sad.depth.webp"
-    },
-    "closed": {
-     "image": "pim/closed.webp",
-     "depth": "pim/closed.depth.webp"
-    },
-    "turn": {
-     "image": "pim/turn.webp",
-     "depth": "pim/turn.depth.webp"
-    }
-   },
-   "depth": {
-    "offset": 0.5,
-    "scale": 1.97991
-   }
-  },
-  "ploy": {
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "expressions": {
-    "neutral": {
-     "image": "ploy/neutral.webp",
-     "depth": "ploy/neutral.depth.webp"
-    },
-    "smile": {
-     "image": "ploy/smile.webp",
-     "depth": "ploy/smile.depth.webp"
-    },
-    "puzzled": {
-     "image": "ploy/puzzled.webp",
-     "depth": "ploy/puzzled.depth.webp"
-    },
-    "sad": {
-     "image": "ploy/sad.webp",
-     "depth": "ploy/sad.depth.webp"
-    },
-    "closed": {
-     "image": "ploy/closed.webp",
-     "depth": "ploy/closed.depth.webp"
-    },
-    "turn": {
-     "image": "ploy/turn.webp",
-     "depth": "ploy/turn.depth.webp"
-    }
-   },
-   "depth": {
-    "offset": 0.5,
-    "scale": 2.01881
-   }
-  },
-  "theo": {
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "expressions": {
-    "neutral": {
-     "image": "theo/neutral.webp",
-     "depth": "theo/neutral.depth.webp"
-    },
-    "smile": {
-     "image": "theo/smile.webp",
-     "depth": "theo/smile.depth.webp"
-    },
-    "puzzled": {
-     "image": "theo/puzzled.webp",
-     "depth": "theo/puzzled.depth.webp"
-    },
-    "sad": {
-     "image": "theo/sad.webp",
-     "depth": "theo/sad.depth.webp"
-    },
-    "closed": {
-     "image": "theo/closed.webp",
-     "depth": "theo/closed.depth.webp"
-    },
-    "turn": {
-     "image": "theo/turn.webp",
-     "depth": "theo/turn.depth.webp"
-    }
-   },
-   "depth": {
-    "offset": 0.5,
-    "scale": 1.90788
-   }
-  },
-  "ton": {
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "expressions": {
-    "neutral": {
-     "image": "ton/neutral.webp",
-     "depth": "ton/neutral.depth.webp"
-    },
-    "smile": {
-     "image": "ton/smile.webp",
-     "depth": "ton/smile.depth.webp"
-    },
-    "puzzled": {
-     "image": "ton/puzzled.webp",
-     "depth": "ton/puzzled.depth.webp"
-    },
-    "sad": {
-     "image": "ton/sad.webp",
-     "depth": "ton/sad.depth.webp"
-    },
-    "closed": {
-     "image": "ton/closed.webp",
-     "depth": "ton/closed.depth.webp"
-    },
-    "turn": {
-     "image": "ton/turn.webp",
-     "depth": "ton/turn.depth.webp"
-    }
-   },
-   "depth": {
-    "offset": 0.5,
-    "scale": 1.99869
-   }
-  }
- },
- "sequences": {
-  "handover": {
-   "image": "seq/handover.webp",
-   "depth": "seq/handover.depth.webp",
-   "credit": "AI-generated (image model), depth by MiDaS. Not real people.",
-   "who": "nok",
-   "fps": 12.0,
-   "frames": 49,
-   "cols": 7,
-   "rows": 7,
-   "tile": [
-    192,
-    192
-   ],
-   "depth_map": {
-    "offset": 0.6,
-    "scale": 0.9
-   },
-   "key_frame": 29,
-   "linger": null,
-   "end_fade": 0.3
-  },
-  "palm": {
-   "image": "seq/palm.webp",
-   "depth": "seq/palm.depth.webp",
-   "credit": "AI-generated (image model), depth by MiDaS. Not real people.",
-   "who": "fah",
-   "fps": 12.0,
-   "frames": 59,
-   "cols": 8,
-   "rows": 8,
-   "tile": [
-    192,
-    192
-   ],
-   "depth_map": {
-    "offset": 0.6,
-    "scale": 0.9
-   },
-   "key_frame": 35,
-   "linger": "near",
-   "end_fade": 0.4
-  }
- },
- "objects": {
-  "banknote": {
-   "image": "objects/coins.webp",
-   "depth": "objects/coins.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.54187,
-    "scale": 0.19305
-   }
-  },
-  "bottle": {
-   "image": "objects/bottle.webp",
-   "depth": "objects/bottle.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.49906,
-    "scale": 0.33024
-   }
-  },
-  "chilli": {
-   "image": "objects/chilli.webp",
-   "depth": "objects/chilli.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.6398,
-    "scale": 0.60012
-   }
-  },
-  "coins": {
-   "image": "objects/coins.webp",
-   "depth": "objects/coins.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.59282,
-    "scale": 0.59543
-   }
-  },
-  "dish": {
-   "image": "objects/dish.webp",
-   "depth": "objects/dish.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.53127,
-    "scale": 0.60469
-   }
-  },
-  "garland": {
-   "image": "objects/garland.webp",
-   "depth": "objects/garland.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.478,
-    "scale": 0.43027
-   }
-  },
-  "ice": {
-   "image": "objects/ice.webp",
-   "depth": "objects/ice.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.78654,
-    "scale": 1.10576
-   }
-  },
-  "mango": {
-   "image": "objects/mango.webp",
-   "depth": "objects/mango.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.62906,
-    "scale": 0.62935
-   }
-  },
-  "noodles": {
-   "image": "objects/noodles.webp",
-   "depth": "objects/noodles.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.40812,
-    "scale": 0.8569
-   }
-  },
-  "padthai": {
-   "image": "objects/padthai.webp",
-   "depth": "objects/padthai.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.59481,
-    "scale": 0.59486
-   }
-  },
-  "somtam": {
-   "image": "objects/somtam.webp",
-   "depth": "objects/somtam.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.64465,
-    "scale": 0.61125
-   }
-  },
-  "spirithouse": {
-   "image": "objects/spirithouse.webp",
-   "depth": "objects/spirithouse.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.60985,
-    "scale": 0.57295
-   }
-  },
-  "stall": {
-   "image": "objects/stall.webp",
-   "depth": "objects/stall.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.56369,
-    "scale": 1.36882
-   }
-  },
-  "temple": {
-   "image": "objects/temple.webp",
-   "depth": "objects/temple.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.59751,
-    "scale": 1.04486
-   }
-  },
-  "thaitea": {
-   "image": "objects/thaitea.webp",
-   "depth": "objects/thaitea.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.54706,
-    "scale": 0.59482
-   }
-  },
-  "tuktuk": {
-   "image": "objects/tuktuk.webp",
-   "depth": "objects/tuktuk.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    256,
-    256
-   ],
-   "depth_map": {
-    "offset": 0.64278,
-    "scale": 1.61421
-   }
-  }
- },
- "scenes": {
-  "bar": {
-   "image": "scenes/bar.webp",
-   "depth": "scenes/bar.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    384,
-    240
-   ],
-   "depth_map": {
-    "offset": 0.4,
-    "scale": 1.25
-   }
-  },
-  "food": {
-   "image": "scenes/food.webp",
-   "depth": "scenes/food.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    384,
-    240
-   ],
-   "depth_map": {
-    "offset": 0.4,
-    "scale": 1.25
-   }
-  },
-  "hotel": {
-   "image": "scenes/hotel.webp",
-   "depth": "scenes/hotel.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    384,
-    240
-   ],
-   "depth_map": {
-    "offset": 0.4,
-    "scale": 1.25
-   }
-  },
-  "market": {
-   "image": "scenes/market.webp",
-   "depth": "scenes/market.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    384,
-    240
-   ],
-   "depth_map": {
-    "offset": 0.4,
-    "scale": 1.25
-   }
-  },
-  "pharmacy": {
-   "image": "scenes/pharmacy.webp",
-   "depth": "scenes/pharmacy.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    384,
-    240
-   ],
-   "depth_map": {
-    "offset": 0.4,
-    "scale": 1.25
-   }
-  },
-  "shop": {
-   "image": "scenes/shop.webp",
-   "depth": "scenes/shop.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    384,
-    240
-   ],
-   "depth_map": {
-    "offset": 0.4,
-    "scale": 1.25
-   }
-  },
-  "street": {
-   "image": "scenes/street.webp",
-   "depth": "scenes/street.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    2048,
-    869
-   ],
-   "depth_map": {
-    "offset": 0.4,
-    "scale": 1.25
-   }
-  },
-  "taxi": {
-   "image": "scenes/taxi.webp",
-   "depth": "scenes/taxi.depth.webp",
-   "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-   "size": [
-    384,
-    240
-   ],
-   "depth_map": {
-    "offset": 0.4,
-    "scale": 1.25
-   }
-  }
- },
- "filler": false
+  "filler": false
 }

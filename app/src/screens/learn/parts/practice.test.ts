@@ -47,22 +47,22 @@ function pattern(id: string, examples: string[][], day = 2): Pattern {
 
 const hello = item('hello', 'สวัสดี', 'sà-wàt-dii', ['low', 'low', 'mid'], 'hello', { polite: 'statement' });
 const goodbye = item('goodbye', 'สวัสดี', 'sà-wàt-dii', ['low', 'low', 'mid'], 'goodbye', { polite: 'statement', contrasts: ['hello'] });
-const thanks = item('thank-you', 'ขอบคุณ', 'khàwp-khun', ['low', 'mid'], 'thank you', { polite: 'statement' });
-const you = item('you', 'คุณ', 'khun', ['mid'], 'you');
+const thanks = item('thank-you', 'ขอบคุณ', 'kɔ̀ɔp-kun', ['low', 'mid'], 'thank you', { polite: 'statement' });
+const you = item('you', 'คุณ', 'kun', ['mid'], 'you');
 const be = item('be', 'เป็น', 'bpen', ['mid'], 'be');
-const khrap = item('khrap', 'ครับ', 'khráp', ['high'], 'male polite ending', { speaker: 'm' });
-const kha = item('kha-statement', 'ค่ะ', 'khâ', ['falling'], 'female polite ending', { speaker: 'f' });
-const iMale = item('i-male', 'ผม', 'phǒm', ['rising'], 'I (male)', { speaker: 'm' });
+const khrap = item('khrap', 'ครับ', 'kráp', ['high'], 'male polite ending', { speaker: 'm' });
+const kha = item('kha-statement', 'ค่ะ', 'kâ', ['falling'], 'female polite ending', { speaker: 'f' });
+const iMale = item('i-male', 'ผม', 'pǒm', ['rising'], 'I (male)', { speaker: 'm' });
 const come = item('come', 'มา', 'maa', ['mid'], 'come');
 const dog = item('dog', 'หมา', 'mǎa', ['rising'], 'dog', { contrasts: ['come'] });
 const horse = item('horse', 'ม้า', 'máa', ['high'], 'horse');
 const not = item('mai-not', 'ไม่', 'mâi', ['falling'], 'not');
 const yes = item('yes', 'ใช่', 'châi', ['falling'], 'yes', { contrasts: ['mai-not'] });
 const notYes = item('mai-chai', 'ไม่ใช่', 'mâi-châi', ['falling', 'falling'], 'no', { contrasts: ['yes'] });
-const rice = item('rice', 'ข้าว', 'khâao', ['falling'], 'rice');
-const white = item('white', 'ขาว', 'khǎao', ['rising'], 'white');
+const rice = item('rice', 'ข้าว', 'kâao', ['falling'], 'rice');
+const white = item('white', 'ขาว', 'kǎao', ['rising'], 'white');
 const chicken = item('chicken', 'ไก่', 'gài', ['low'], 'chicken');
-const egg = item('egg', 'ไข่', 'khài', ['low'], 'egg', { contrasts: ['chicken'] });
+const egg = item('egg', 'ไข่', 'kài', ['low'], 'egg', { contrasts: ['chicken'] });
 
 const gor = letter('l-gor', 'ก', 'gor gài');
 const jor = letter('l-jor', 'จ', 'jor jaan');
@@ -167,7 +167,7 @@ describe('tone lab material', () => {
   it('strips tone marks only', () => {
     expect(stripTones('sà-wàt-dii')).toBe('sa-wat-dii');
     expect(stripTones('nʉ̀ng')).toBe('nʉng');
-    expect(stripTones('khâao')).toBe(stripTones('khǎao'));
+    expect(stripTones('kâao')).toBe(stripTones('kǎao'));
     expect(stripTones('maa')).toBe('maa');
   });
   it('knows a true tone pair from a same-word or a different-sound pair', () => {
@@ -349,10 +349,10 @@ describe('after the answer', () => {
 // ---- sentence builder ----
 
 describe('sentence builder exercises', () => {
-  const khaw = item('khaw', 'ขอ', 'khǎw', ['rising'], 'can I have');
-  const friedRice = item('fried-rice', 'ข้าวผัด', 'khâao-phàt', ['falling', 'low'], 'fried rice');
-  const padThai = item('pad-thai', 'ผัดไทย', 'phàt-thai', ['low', 'mid'], 'pad thai');
-  const iAm = item('i', 'ฉัน', 'chǎn', ['rising'], 'I', { forms: { m: { thai: 'ผม', roman: 'phǒm' }, f: { thai: 'ฉัน', roman: 'chǎn' } } });
+  const khaw = item('khaw', 'ขอ', 'kɔ̌ɔ', ['rising'], 'can I have');
+  const friedRice = item('fried-rice', 'ข้าวผัด', 'kâao-pàt', ['falling', 'low'], 'fried rice');
+  const padThai = item('pad-thai', 'ผัดไทย', 'pàt-tai', ['low', 'mid'], 'pad thai');
+  const iAm = item('i', 'ฉัน', 'chǎn', ['rising'], 'I', { forms: { m: { thai: 'ผม', roman: 'pǒm' }, f: { thai: 'ฉัน', roman: 'chǎn' } } });
   const p1 = pattern('p-khaw', [['ขอ', 'ข้าวผัด'], ['ขอ', 'ผัดไทย']]);
   const p2 = pattern('p-i', [['ผม', 'ขอ', 'ข้าวผัด'], ['ขอ']]);
   const items = [khaw, friedRice, padThai, iAm];

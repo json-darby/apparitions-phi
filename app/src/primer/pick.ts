@@ -57,8 +57,8 @@ export function contrastPair(items: Item[]): [Item, Item] | null {
 
 // ---------- reading the romanisation ----------
 
-export type RomanPointId = 'long' | 'aspirated' | 'plain' | 'ng' | 'ue' | 'aw' | 'er' | 'final';
-export const ROMAN_POINTS: RomanPointId[] = ['long', 'aspirated', 'plain', 'ng', 'ue', 'aw', 'er', 'final'];
+export type RomanPointId = 'long' | 'aspirated' | 'plain' | 'ng' | 'ue' | 'aw' | 'ae' | 'er' | 'final';
+export const ROMAN_POINTS: RomanPointId[] = ['long', 'aspirated', 'plain', 'ng', 'ue', 'aw', 'ae', 'er', 'final'];
 
 interface Syllable {
   onset: string;
@@ -68,18 +68,22 @@ interface Syllable {
 
 /** Onset, vowel and coda of a toneless syllable, or null when it does not parse. */
 export function syllable(s: string): Syllable | null {
-  const m = /^([^aeiouʉə]*)([aeiouʉə]+)(.*)$/.exec(s);
+  const m = /^([^aeiouʉəɛɔ]*)([aeiouʉəɛɔ]+)(.*)$/.exec(s);
   return m ? { onset: m[1], vowel: m[2], coda: m[3] } : null;
 }
 
 const FITS: Record<RomanPointId, (s: Syllable) => boolean> = {
+  // ɛɛ and ɔɔ are long too, but have their own points
   long: (s) => /(aa|ii|uu|ee|oo|ʉʉ|əə)/.test(s.vowel),
-  aspirated: (s) => /^(kh|ph|th)/.test(s.onset),
+  // the flashcard spelling: k, p, t are the breathy ones; g, bp, dt the plain ones
+  aspirated: (s) => /^[kpt]/.test(s.onset),
   plain: (s) => /^(g|bp|dt)/.test(s.onset),
   ng: (s) => s.onset === 'ng',
   ue: (s) => s.vowel.includes('ʉ'),
-  // "aw" as in law: an a-vowel closed by w (khǎw, sǎwng, ráawn)
-  aw: (s) => s.vowel.endsWith('a') && s.coda.startsWith('w'),
+  // ɔ as in law (kɔ̌ɔ, sɔ̌ɔng, rɔ́ɔn)
+  aw: (s) => s.vowel.includes('ɔ'),
+  // ɛ as in bed (bpɛ̀ɛt, gɛ̂ɛo)
+  ae: (s) => s.vowel.includes('ɛ'),
   er: (s) => s.vowel.includes('ə'),
   final: (s) => /[ptk]$/.test(s.coda),
 };

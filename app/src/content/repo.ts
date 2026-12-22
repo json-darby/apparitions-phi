@@ -7,6 +7,7 @@
 // from the stored one, reseeds from it (applyCourse). Without a course file
 // the seed set stays. loadContent stays synchronous after boot.
 
+import { addBreaks } from './breaks';
 import type { Store } from '../db/store';
 import { CAST, PLACES, SEED_CULTURE, SEED_ITEMS, SEED_LETTERS, SEED_PATTERNS } from './seed';
 import { emptyMedia, type CastMember, type ContentKind, type CultureNote, type Item, type Letter, type MediaSlots, type Pattern, type Place, type Skill, type StreetTask } from './types';
@@ -167,7 +168,9 @@ export async function fetchCourse(url = 'content/course.json', timeoutMs = 8000)
     const type = res.headers.get('content-type') ?? '';
     if (type.includes('text/html')) return null; // a navigation fallback, not the file
     const data = (await res.json()) as CourseFile;
-    return data && typeof data.version === 'string' && Array.isArray(data.items) ? data : null;
+    if (!(data && typeof data.version === 'string' && Array.isArray(data.items))) return null;
+    addBreaks(data);
+    return data;
   } catch {
     return null;
   } finally {
@@ -223,11 +226,11 @@ export type Identity = 'm' | 'f';
 export function sayForm(it: Item, identity: Identity): { thai: string; roman: string } {
   const base = it.forms ? it.forms[identity] : { thai: it.thai, roman: it.roman };
   if (!it.polite) return base;
-  if (identity === 'm') return { thai: base.thai + 'ครับ', roman: `${base.roman} khráp` };
+  if (identity === 'm') return { thai: base.thai + 'ครับ', roman: `${base.roman} kráp` };
   // a woman says คะ after นะ (นะคะ, never นะค่ะ)
   return it.polite === 'question' || base.thai.endsWith('นะ')
-    ? { thai: base.thai + 'คะ', roman: `${base.roman} khá` }
-    : { thai: base.thai + 'ค่ะ', roman: `${base.roman} khâ` };
+    ? { thai: base.thai + 'คะ', roman: `${base.roman} ká` }
+    : { thai: base.thai + 'ค่ะ', roman: `${base.roman} kâ` };
 }
 
 /**

@@ -1,4 +1,5 @@
-// Today: Pim and the day's focus, one "Next up" card with one button, then
+// The day plan (/today): the first version's day-by-day course, kept for anyone following it. Home is the path (phi2/Path).
+// Pim and the day's focus, one "Next up" card with one button, then
 // everything as a free menu: Learn, then The Street and Drills (beside it in
 // the panel on a tablet or desktop).
 
@@ -6,7 +7,7 @@ import { useEffect, useMemo } from 'react';
 import { useApp, useStoreVersion } from '../app/context';
 import { useDevice } from '../app/device';
 import { Apparition } from '../anim/Apparition';
-import { addDays, localDate } from '../core/dates';
+import { localDate } from '../core/dates';
 import { DRILLS, STREET, checkpointDays, dayBlocks, spineFor, type ChapterId, type Unlock } from '../path/pathway';
 import { addMark, dayGuide, guideLine, marksOn, type Guide } from '../path/guide';
 import { useForecast } from '../engine/useForecast';
@@ -15,12 +16,9 @@ import { Label, ListHead, Row, TopBar } from '../ui/kit';
 import { FitText } from '../ui/FitText';
 import { Link, navigate } from '../app/router';
 import { chapterReady, streetProgress } from '../street/state';
-import { clipsPlayable } from '../audio/AudioSound';
-import { downloadSave, lastSave, shareSave, canShareFiles } from '../db/saveDevice';
-import { saveDue } from '../db/saveFile';
-import { savedAgo } from './settings/SaveFiles';
+import { InstallCard, NoClips, SaveReminder } from './HomeCards';
+import { planLink } from '../path/planLink';
 import { lessonFor } from '../content/lessons';
-import { promptInstall, useInstall } from '../app/install';
 import { SCHOOL } from '../school/names';
 import { schoolDueCount } from '../school/reviews';
 import { PLACE_COLOURS } from '../content/types';
@@ -88,7 +86,7 @@ export default function Today() {
   // a keyboard starts the next step with Enter
   useKeys((a) => {
     if (a.type === 'confirm' && guide.next) {
-      navigate(guide.next.to);
+      navigate(planLink(guide.next.to));
       return true;
     }
   }, device === 'desktop');
@@ -196,12 +194,7 @@ export default function Today() {
             </div>
           </div>
           <NextUp guide={guide} minutes={minsToday} budget={settings.minutes} wide={wide} keyed={device === 'desktop'} peekDay={day < lastDay ? day + 1 : null} onSkip={(id) => addMark(store, today, `skip:${id}`)} />
-          {!clipsPlayable() && (
-            <p className="card small" role="status" style={{ margin: '0 0 16px' }}>
-              This device cannot play the app’s recordings, so the Thai shows as text only. Update to iOS or iPadOS 18.4 or
-              later (or open the app in a current Chrome, Edge or Firefox) to hear every word.
-            </p>
-          )}
+          <NoClips />
           <InstallCard />
           <SaveReminder day={day} />
           {forecast && (
@@ -286,7 +279,7 @@ function NextUp({ guide, minutes, budget, wide, keyed, peekDay, onSkip }: { guid
       <div className="nextup-btns">
         {next ? (
           <>
-            <Link to={next.to} className="pill solid big nextup-go">
+            <Link to={planLink(next.to)} className="pill solid big nextup-go">
               Start{keyed && <span className="kbd dark">Enter</span>}
             </Link>
             {wide && next.id !== 'primer' && (
@@ -311,54 +304,5 @@ function SchoolRow() {
       <span style={{ display: 'block' }}>{SCHOOL.name}</span>
       <span className="small thai" lang="th" style={{ display: 'block' }}>{SCHOOL.thai}</span>
     </Row>
-  );
-}
-
-/** After a week without a save file (once there is something worth keeping), one line and one button. */
-function SaveReminder({ day }: { day: number }) {
-  const { store } = useApp();
-  useStoreVersion();
-  const today = localDate(Date.now());
-  const last = lastSave(store);
-  const studied = store.activity().filter((a) => a.ms > 0).length;
-  if (!saveDue(last, today, studied)) return null;
-  const ago = savedAgo(last, today);
-  const save = () => void (canShareFiles() ? shareSave(store, day) : downloadSave(store, day));
-  return (
-    <section className="card" style={{ margin: '4px 0 16px' }} aria-label="Save your progress">
-      <div className="hrow between wrap" style={{ gap: 10 }}>
-        <p className="small" style={{ margin: 0, color: 'var(--fg-2)', maxWidth: '46ch' }}>
-          {ago ? `Your last save file was ${ago}.` : 'Your progress lives only on this device.'} A save file keeps a copy you can load anywhere.
-        </p>
-        <button type="button" className="pill small" onClick={save}>Save a file</button>
-      </div>
-    </section>
-  );
-}
-
-/**
- * The browser's install offer, as one line and one button (taking the offer
- * hides the browser's own banner, so this is where it lives). "Not now" hides
- * it for two weeks.
- */
-function InstallCard() {
-  const { store } = useApp();
-  useStoreVersion();
-  const st = useInstall();
-  const today = localDate(Date.now());
-  const until = store.get<string | null>('install_hidden_until', null);
-  if (st !== 'ready' || (until && until > today)) return null;
-  return (
-    <section className="card" style={{ margin: '4px 0 16px' }} aria-label="Install the app">
-      <div className="hrow between wrap" style={{ gap: 10 }}>
-        <p className="small" style={{ margin: 0, color: 'var(--fg-2)', maxWidth: '46ch' }}>
-          Put APPARITIONS: PHI on your home screen: full screen, no address bar, and it works offline.
-        </p>
-        <span className="hrow" style={{ gap: 8 }}>
-          <button type="button" className="pill small" onClick={() => store.set('install_hidden_until', addDays(today, 14))}>Not now</button>
-          <button type="button" className="pill small solid" onClick={() => void promptInstall()}>Install</button>
-        </span>
-      </div>
-    </section>
   );
 }

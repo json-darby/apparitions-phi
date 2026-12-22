@@ -4,12 +4,16 @@
 // example and a memory hook follow. Moving on introduces the item to the
 // memory engine. This is the only screen that introduces anything.
 
+import { ThaiLine } from '../../ui/ThaiLine';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { knownChars, readable } from '../../phi2/script';
+import { MEET_SET, stepHref, topicStepFrom } from '../../phi2/session';
+import { StepDone } from '../../phi2/StepDone';
 import { useApp } from '../../app/context';
 import { useDevice } from '../../app/device';
 import { Link, useRoute } from '../../app/router';
 import { genderOfText, pitchCurve } from '../../audio/sound';
-import { PlayIcon } from '../../audio/SoundLayer';
+import { PlayIcon, useSoundState } from '../../audio/SoundLayer';
 import { Apparition, FaceToWord, LetterFromDots } from '../../anim';
 import { bothForms } from '../../content/repo';
 import type { Item, Letter, Pattern, VoiceId } from '../../content/types';
@@ -63,23 +67,33 @@ function ownVoice(s: Shown, mine: VoiceId): VoiceId {
 export default function NewItems() {
   const { engine, content, sound, settings, store, reducedMotion } = useApp();
   const { device, w, h } = useDevice();
+  const playing = useSoundState().caption?.voice;
   const { query } = useRoute();
   // ?ref= replays one met item's card: nothing is introduced, today's queue is untouched
   const replayRef = query.get('ref');
+  // ?topic=&step=meet: a Phi 2 topic's Meet step, every word and pattern in the topic
+  const topicStep = topicStepFrom(query);
+  const topicMeet = topicStep?.step === 'meet' ? topicStep : null;
   const replay = !!replayRef;
   // ?peek=N is a sneak peek at day N's words (?ahead=1, the old link, peeks at tomorrow): the cards
   // and their checks, but nothing is introduced and no date moves, so day N still brings them as new
   const today = engine.day();
   const peekParam = query.get('peek') ?? (query.get('ahead') === '1' ? String(today + 1) : null);
   const peekDay = peekParam == null ? null : Math.min(settings.courseDays, Math.max(today + 1, Number(peekParam) || today + 1));
-  const peek = peekDay != null && !replay;
-  const refsFor = () => (replayRef ? [replayRef] : peek ? peekRefs(engine, peekDay!) : engine.planDay().newRefs);
+  const peek = peekDay != null && !replay && !topicMeet;
+  const topicAll = topicMeet ? topicMeet.topic.refs.filter((r) => { const e = content.entry(r); return !!e && (settings.adult || !e.adult); }) : [];
+  // a topic comes in short sets; once every word is met, Meet replays them all
+  const topicLeft = topicAll.filter((r) => !engine.isIntroduced(r));
+  const refsFor = () =>
+    topicMeet
+      ? topicLeft.length ? topicLeft.slice(0, MEET_SET) : topicAll
+      : replayRef ? [replayRef] : peek ? peekRefs(engine, peekDay!) : engine.planDay().newRefs;
   // today's set is fixed when the screen opens: introducing changes the plan
   const [refs, setRefs] = useState(refsFor);
   // a new ?ref= or ?peek= on the same screen swaps the set
-  const lastKey = useRef(`${replayRef}|${peekDay}`);
+  const lastKey = useRef(`${replayRef}|${peekDay}|${topicMeet?.topic.id}`);
   useEffect(() => {
-    const key = `${replayRef}|${peekDay}`;
+    const key = `${replayRef}|${peekDay}|${topicMeet?.topic.id}`;
     if (lastKey.current === key) return;
     lastKey.current = key;
     setRefs(refsFor());
@@ -87,7 +101,7 @@ export default function NewItems() {
     setChecked(new Set());
     setMet(new Set());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [replayRef, peekDay, engine]);
+  }, [replayRef, peekDay, topicMeet?.topic.id, engine]);
   // remember what was peeked at, so the real day can say so
   useEffect(() => {
     if (peek && refs.length) addPeeked(store, refs);
@@ -127,7 +141,11 @@ export default function NewItems() {
       setMet((m) => new Set(m).add(cur.ref));
       return;
     }
-    if (!engine.isIntroduced(cur.ref)) engine.introduce(cur.ref);
+    if (!engine.isIntroduced(cur.ref)) {
+      // on the path, a word's reading card waits until its letters have been taught
+      const early = topicMeet && cur.item && !readable(cur.thai, knownChars(engine, content));
+      engine.introduce(cur.ref, early ? ['hear'] : undefined);
+    }
     setMet((m) => new Set(m).add(cur.ref));
   };
   /** Move to a step. Forward moves stop at a check not yet done; a check is left only by finishing or skipping it, or by going back. */
@@ -236,6 +254,27 @@ export default function NewItems() {
     );
   }
 
+  if (finished && topicMeet && topicLeft.length) {
+    const more = () => { setRefs(refsFor()); setPos(0); setChecked(new Set()); setMet(new Set()); };
+    const got = topicAll.length - topicLeft.length;
+    return (
+      <Screen top={<TopBar mid={topicMeet.topic.title} parent={`/topic/${topicMeet.topic.id}`} />} narrow>
+        <div className="prompt">
+          <Label>{`${topicMeet.topic.title} · Meet`}</Label>
+          <h1 className="h-l" style={{ marginTop: 12 }}>{got} of {topicAll.length} met.</h1>
+          <p className="body">That is enough to go and play with. The rest can wait, or carry on with the next {Math.min(MEET_SET, topicLeft.length)}.</p>
+        </div>
+        <div className="learn-foot">
+          <div className="btn-row">
+            <button className="pill" type="button" onClick={more}>Next {Math.min(MEET_SET, topicLeft.length)}</button>
+            <Link to={stepHref(topicMeet.topic, 'hear')} className="pill solid" style={{ textDecoration: 'none' }}>Hear them now</Link>
+          </div>
+        </div>
+      </Screen>
+    );
+  }
+  if (finished && topicMeet) return <StepDone ts={topicMeet} score={1} answered={Math.max(1, met.size)} />;
+
   if (finished && peek) {
     return (
       <Screen top={<TopBar mid="Sneak peek" parent="/" />} narrow>
@@ -259,7 +298,7 @@ export default function NewItems() {
           <div className={`btn-row ${peekLink ? 'three' : ''}`}>
             <button className="pill" type="button" onClick={() => setPos(landing(steps, checked, steps.length, steps.length - 1))}>Back</button>
             {peekLink}
-            <Link to="/" className="pill solid" style={{ textDecoration: 'none' }}>Today</Link>
+            <Link to="/" className="pill solid" style={{ textDecoration: 'none' }}>Home</Link>
           </div>
         </div>
       </Screen>
@@ -342,11 +381,11 @@ export default function NewItems() {
   );
 
   const voices = (
-    <div className="stack gap-2">
+    <div className="stack gap-2 np-voices">
       <Label>{offered.length === 4 ? 'Hear it · 4 voices' : `Hear it · ${offered.length} ${isFemale(offered[0]) ? 'women' : 'men'}`}</Label>
       <div className={offered.length === 4 ? 'voices four' : 'voices'}>
         {offered.map((v) => (
-          <button key={v} className="pill small" type="button" onClick={() => void hear(v)} aria-label={`Hear it, ${VOICE_NAME[v]}`}>
+          <button key={v} className={`pill small ${playing === v ? 'live' : ''}`} type="button" onClick={() => void hear(v)} aria-label={`Hear it, ${VOICE_NAME[v]}`}>
             <PlayIcon size={12} /> {isFemale(v) ? 'F' : 'M'}
             {(VOICE_ORDER.indexOf(v) % 2) + 1}
           </button>
@@ -357,11 +396,13 @@ export default function NewItems() {
 
   const hookBlock = <HookBlock shown={cur} />;
   // a landscape tablet has the width for a side panel with the hook; portrait keeps it on the card, as phones do
-  const hookInPanel = device === 'tablet' && w > h;
+  const hookInPanel = (device === 'tablet' && w > h) || (device === 'desktop' && !replay);
+  // on a phone a word's hook comes before the polite forms, so it is seen without scrolling
+  const hookInFace = device === 'phone' && !!cur.item;
 
   const main = (
     <div
-      className="stack gap-4 fade-in"
+      className="stack gap-4 fade-in np-card"
       key={cur.ref}
       onPointerDown={(e) => {
         if (e.pointerType === 'touch') swipe.current = { x: e.clientX, y: e.clientY };
@@ -375,10 +416,10 @@ export default function NewItems() {
       }}
     >
       {artNode}
-      {cur.item && <ItemFace item={cur.item} other={otherSpeaker(cur, settings.identity)} voices={voices} />}
+      {cur.item && <ItemFace item={cur.item} other={otherSpeaker(cur, settings.identity)} voices={voices} hook={hookInFace ? hookBlock : null} />}
       {cur.letter && <LetterFace letter={cur.letter} voices={voices} />}
       {cur.pattern && <PatternFace pattern={cur.pattern} voices={voices} />}
-      {!hookInPanel && hookBlock}
+      {!hookInPanel && !hookInFace && hookBlock}
     </div>
   );
 
@@ -409,12 +450,12 @@ export default function NewItems() {
 
   const list = (
     <div className="stack gap-2" style={{ paddingTop: 8 }}>
-      <Label>Today’s new set · {shown.length}</Label>
+      <Label>{topicMeet ? 'This set' : 'Today’s new set'} · {shown.length}</Label>
       <div className="np-list">
         {shown.map((s, i) => (
           <button key={s.ref} type="button" aria-current={i === at} onClick={() => goCard(i)}>
             <span className="thai np-list-thai">{s.thai.length > 14 ? s.pattern?.frame ?? s.thai : s.thai}</span>
-            <span className="row-right">{met.has(s.ref) || engine.isIntroduced(s.ref) ? 'Met' : s.kind}</span>
+            <span className="row-right">{met.has(s.ref) || engine.isIntroduced(s.ref) ? 'Met' : s.kind === 'item' ? 'New' : s.kind}</span>
           </button>
         ))}
       </div>
@@ -425,13 +466,12 @@ export default function NewItems() {
     hookInPanel ? (
       <div className="stack gap-6" style={{ paddingTop: 8 }}>
         {hookBlock}
+        {device === 'desktop' && list}
       </div>
-    ) : device === 'desktop' && !replay ? (
-      <div className="stack gap-6">{list}</div>
     ) : undefined;
 
   return (
-    <Screen top={<TopBar mid={replay ? 'Replay' : peek ? 'Sneak peek' : 'New items'} parent={replay ? '/library' : '/'} />} panel={panel} narrow={device === 'desktop'}>
+    <Screen top={<TopBar mid={topicMeet ? topicMeet.topic.title : replay ? 'Replay' : peek ? 'Sneak peek' : 'New items'} parent={topicMeet ? `/topic/${topicMeet.topic.id}` : replay ? '/library' : '/'} />} panel={panel} narrow={device === 'desktop'}>
       <RunRail
         n={replay ? 1 : at}
         total={shown.length}
@@ -457,7 +497,7 @@ function nextLabel(next: Step | undefined, checked: ReadonlySet<number>): string
 // under them, stay where they are from card to card. Patterns alone may run
 // longer: their worked examples are what they are for.
 
-function ItemFace({ item, other, voices }: { item: Item; other: boolean; voices: ReactNode }) {
+function ItemFace({ item, other, voices, hook }: { item: Item; other: boolean; voices: ReactNode; hook: ReactNode }) {
   const { settings } = useApp();
   const both = bothForms(item);
   const mine = both[settings.identity];
@@ -467,7 +507,7 @@ function ItemFace({ item, other, voices }: { item: Item; other: boolean; voices:
     <div className="np-face">
       <FitText as="h1" className="h-l" lines={2} min={18}>{item.en}</FitText>
       <div className="np-script">
-        <FitText className="thai-xl" lang="th" min={22}>{item.thai}</FitText>
+        <FitText className="thai-xl" lang="th" min={22}><ThaiLine thai={item.thai} refId={`item:${item.id}`} /></FitText>
         <FitText className="roman" min={11}>{item.roman}</FitText>
       </div>
       {voices}
@@ -475,12 +515,13 @@ function ItemFace({ item, other, voices }: { item: Item; other: boolean; voices:
         <div className="np-shape">
           <ToneRow tones={item.tones} sylls={syllables(item.roman)} size={56} />
         </div>
+        {hook}
         <div className="np-detail">
           {other && <FitText className="small" min={10}>{`Said by ${item.speaker === 'f' ? 'women' : 'men'}. Learn to recognise it.`}</FitText>}
           {sayBoth && (
             <div className="np-forms">
               <Label>{other ? 'Said in full' : 'You say'}</Label>
-              <FitText className="thai-m" lang="th" min={14}>{mine.thai}</FitText>
+              <FitText className="thai-m" lang="th" min={14}><ThaiLine thai={mine.thai} refId={`item:${item.id}`} /></FitText>
               <FitText className="small" min={10}>{mine.roman}</FitText>
               {mine.thai !== theirs.thai && (
                 <FitText className="small" min={10}>
@@ -491,7 +532,7 @@ function ItemFace({ item, other, voices }: { item: Item; other: boolean; voices:
           )}
           {item.example && (
             <FitText as="p" className="small np-example" lines={2} min={10} valign="top">
-              <span className="thai fg2" lang="th">{item.example.thai}</span> · {item.example.roman} · {item.example.en}
+              <ThaiLine className="thai fg2" thai={item.example.thai} strength={0} /> · {item.example.roman} · {item.example.en}
             </FitText>
           )}
         </div>

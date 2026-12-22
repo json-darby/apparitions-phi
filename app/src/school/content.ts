@@ -14,6 +14,7 @@
 //
 // Imports are types only, so the content scripts can run this file in Node.
 
+import { addBreaks } from '../content/breaks';
 import type { Item, Tone } from '../content/types';
 
 export type Sex = 'm' | 'f';
@@ -382,7 +383,9 @@ export async function fetchSchool(url = SCHOOL_URL, timeoutMs = 8000): Promise<S
     if (!res.ok) return null;
     if ((res.headers.get('content-type') ?? '').includes('text/html')) return null;
     const data = (await res.json()) as SchoolFile;
-    return data && typeof data.version === 'string' && Array.isArray(data.sections) && Array.isArray(data.groups) ? data : null;
+    if (!(data && typeof data.version === 'string' && Array.isArray(data.sections) && Array.isArray(data.groups))) return null;
+    addBreaks(data);
+    return data;
   } catch {
     return null;
   } finally {

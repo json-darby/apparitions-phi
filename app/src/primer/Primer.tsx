@@ -24,7 +24,7 @@ import { StepShell, ToneLines } from '../ui/StepShell';
 import { contrastPair, earRounds, politeForms, primerVoice, romanExamples, toneExamples, type EarRound, type RomanPointId, type SpeakerForms } from './pick';
 import './primer.css';
 
-const SECTIONS = ['Tones', 'Romanisation', 'Polite endings', 'Ear check', 'Each day'];
+const SECTIONS = ['Tones', 'Romanisation', 'Polite endings', 'Ear check', 'The path'];
 /** romanisation points on one page */
 const POINTS_PER_PAGE = 2;
 
@@ -68,8 +68,8 @@ export default function Primer() {
     { s: 2, el: <PoliteSay k={k(2)} polite={polite} identity={settings.identity} hello={content.item('hello')} play={play} playing={playing} /> },
     { s: 2, el: <PoliteHear k={k(2)} polite={polite} identity={settings.identity} play={play} playing={playing} /> },
     { s: 3, ear: true, el: <EarPage k={k(3)} examples={examples} play={play} canHear={sound.mode === 'audio'} onNext={() => next()} /> },
-    { s: 4, el: <DayPage k={k(4)} minutes={settings.minutes} part={0} /> },
-    { s: 4, el: <DayPage k={k(4)} minutes={settings.minutes} part={1} /> },
+    { s: 4, el: <PathPage k={k(4)} part={0} /> },
+    { s: 4, el: <PathPage k={k(4)} part={1} /> },
   ];
   const last = pages.length - 1;
   const at = Math.min(page, last);
@@ -96,17 +96,17 @@ export default function Primer() {
     }
   });
 
-  // a first run: the fifth step of set-up, filling as the pages go; opened again: one segment a section, filling as its pages go
+  // a first run: the fourth step of set-up, filling as the pages go; opened again: one segment a section, filling as its pages go
   const split = device !== 'phone';
   const inSection = pages.filter((p) => p.s === here.s);
   const sectionPart = (inSection.indexOf(here) + 1) / inSection.length;
   return (
     <StepShell
-      step={firstRun ? 'Step 5 of 5' : null}
+      step={firstRun ? 'Step 4 of 4' : null}
       page={at}
       rail={
         firstRun
-          ? { n: 5, at: 4, part: (at + 1) / pages.length, label: `Step 5 of 5, page ${at + 1} of ${pages.length}` }
+          ? { n: 4, at: 3, part: (at + 1) / pages.length, label: `Step 4 of 4, page ${at + 1} of ${pages.length}` }
           : { n: SECTIONS.length, at: here.s, part: sectionPart, label: `Section ${here.s + 1} of ${SECTIONS.length}, page ${at + 1} of ${pages.length}` }
       }
       art={
@@ -138,7 +138,7 @@ export default function Primer() {
           <div className="steps-btns">
             <button type="button" className="pill big" onClick={back} disabled={at === 0}>Back</button>
             <button type="button" className="pill solid big" onClick={next}>
-              {at < last ? 'Next' : firstRun ? 'Start day 1' : 'Done'}
+              {at < last ? 'Next' : firstRun ? 'Start walking' : 'Done'}
             </button>
           </div>
         </>
@@ -246,11 +246,12 @@ const MARK: Record<Tone, string> = { mid: 'a', low: 'à', falling: 'â', high: '
 
 const POINTS: { id: RomanPointId; title: string; body: string }[] = [
   { id: 'long', title: 'A doubled vowel is long', body: 'a is short; aa is held about twice as long. Length changes the word, as tone does.' },
-  { id: 'aspirated', title: 'kh, ph, th have a puff of air', body: 'Like the k, p, t at the start of kit, pit, tip. ph is never f, and th is never the English th.' },
+  { id: 'aspirated', title: 'k, p, t have a puff of air', body: 'Like the k, p, t at the start of kit, pit, tip: a small breath after the sound. p is never f, and t is never the English th.' },
   { id: 'plain', title: 'g, bp, dt have no puff', body: 'Hard, with no breath behind them: the k in skin, the p in spin, the t in stop.' },
   { id: 'ng', title: 'ng can start a word', body: 'The sound at the end of sing, but at the front. Start with the back of the tongue up.' },
   { id: 'ue', title: 'ʉ is oo with the lips spread', body: 'Say oo, then flatten the lips into a smile without moving the tongue.' },
-  { id: 'aw', title: 'aw as in law', body: 'An open o, as in law or saw. Not the ow in cow.' },
+  { id: 'aw', title: 'ɔ as in law', body: 'An open o, as in law or saw, never the ow in cow. Doubled, ɔɔ, it is held longer.' },
+  { id: 'ae', title: 'ɛ as in bed', body: 'An open e, like the e in bed, a little wider. Doubled, ɛɛ, it is held longer.' },
   { id: 'er', title: 'ə as in her, without the r', body: 'The vowel of her or bird, with the tongue kept still and no r at the end.' },
   { id: 'final', title: 'A final p, t or k is cut short', body: 'The mouth closes on it and no air comes out. It sounds swallowed; that is right.' },
 ];
@@ -260,7 +261,7 @@ function RomanMarks({ k, examples, play }: { k: string; examples: Partial<Record
     <>
       <PageHead k={k} title="Reading the romanisation" />
       <p className="body" style={{ margin: 0, maxWidth: '52ch' }}>
-        Under every Thai word you will see it spelt in Latin letters, with the tone marked over the vowel. The romanisation is a crutch: use it to get the sound right, and read the Thai script beside it. The script is taught alongside from day 1, and the romanisation fades as a word gets stronger.
+        Under every Thai word you will see it spelt in Latin letters, with the tone marked over the vowel. The romanisation is a crutch: use it to get the sound right, and read the Thai script beside it. The script is there from the first word, and the romanisation fades as a word gets stronger.
       </p>
       <div className="stack gap-2">
         <Label>The five marks, over the vowel</Label>
@@ -469,25 +470,20 @@ function EarPage({ k, examples, play, canHear, onNext }: { k: string; examples: 
   );
 }
 
-const DAY: { title: string; body: string }[] = [
-  { title: 'New words', body: 'Meet the day’s words and letters, with their sound and a memory hook.' },
-  { title: 'Practise', body: 'The tone lab for your ear, and the sentence builder for word order.' },
-  { title: 'A real conversation on the street', body: 'Use the words with one of the eight people on the street.' },
-  { title: 'Writing', body: 'A few letters a day, stroke by stroke, so the script stops being a wall.' },
-  { title: 'Review', body: 'Review brings back what you are about to forget, just before you forget it. It is what makes the words stay, so it comes every day.' },
+const WALK: { title: string; body: string }[] = [
+  { title: 'Pick a footprint', body: 'Each one is something you can do in Thai. One is always suggested, but you can start anywhere.' },
+  { title: 'Four short steps', body: 'Meet the words, hear them, say them, use them. Each one passed makes the print stronger.' },
+  { title: 'Then a real conversation', body: 'Someone on the street, start to finish. That is the proof you can do it.' },
+  { title: 'One long scene ends a level', body: 'Walk every footprint and the scene opens. Pass it and the next level appears.' },
+  { title: 'Keep what you know', body: 'Words fade when you leave them. Review brings each one back just before you would forget it.' },
 ];
 
-/** The day in two pages: the first three steps, then writing and review. */
-function DayPage({ k, minutes, part }: { k: string; minutes: number; part: 0 | 1 }) {
-  const steps = part === 0 ? DAY.slice(0, 3) : DAY.slice(3);
+/** The path in two pages: a footprint, then levels and review. */
+function PathPage({ k, part }: { k: string; part: 0 | 1 }) {
+  const steps = part === 0 ? WALK.slice(0, 3) : WALK.slice(3);
   return (
     <>
-      <PageHead k={k} title="How a day works" />
-      {part === 0 && (
-        <p className="body" style={{ margin: 0, maxWidth: '52ch' }}>
-          About {minutes} minutes, in this order. Today shows the next step with one button; everything else stays open below it.
-        </p>
-      )}
+      <PageHead k={k} title="How the path works" />
       <ol className="primer-day" start={part === 0 ? 1 : 4}>
         {steps.map((d) => (
           <li key={d.title}>
@@ -496,7 +492,7 @@ function DayPage({ k, minutes, part }: { k: string; minutes: number; part: 0 | 1
           </li>
         ))}
       </ol>
-      {part === 1 && <p className="small" style={{ margin: 0 }}>On day 1 the words come first and review last, because there is nothing to review yet.</p>}
+      {part === 1 && <p className="small" style={{ margin: 0 }}>There is no timetable. Stop when you like; it waits where you left it.</p>}
     </>
   );
 }

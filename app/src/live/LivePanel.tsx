@@ -51,7 +51,8 @@ export function useLiveHealth(): Health | null | undefined {
 
 /** Live may be offered for this task: the server answers, and an 18+ task needs the 18+ setting. */
 export function liveOffered(h: Health | null | undefined, task: StreetTaskBuilt, adult: boolean): boolean {
-  return liveUsable(h ?? null) && (!task.adult || adult);
+  // a scene set off the street has no live persona for its setting
+  return liveUsable(h ?? null) && !task.where && (!task.adult || adult);
 }
 
 interface Bubble {

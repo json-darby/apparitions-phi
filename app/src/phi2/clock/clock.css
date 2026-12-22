@@ -1,0 +1,113 @@
+/* Time: the day dial takes the face's place in the shared game frame */
+.dial { position: absolute; inset: 0; display: grid; place-items: center; }
+.dial-in { position: relative; border-radius: 50%; outline-offset: 2px; }
+.dial.live .dial-in { touch-action: none; cursor: grab; }
+.dial.live .dial-in:active { cursor: grabbing; }
+.dial canvas { width: 100%; height: 100%; display: block; }
+.dial-time { position: absolute; left: 0; right: 0; top: 54%; display: flex; flex-direction: column; align-items: center; line-height: 1; pointer-events: none; text-shadow: 0 0 14px #050505, 0 0 4px #050505; }
+.dial-time b { font-weight: 600; letter-spacing: -0.04em; }
+.dial-time span { font-size: max(12px, 0.36em); color: var(--fg-2); margin-top: 0.35em; }
+.dial-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-size: 13px; }
+.dial-key li { display: flex; align-items: center; gap: 6px; }
+.dial-key i { width: 8px; height: 8px; border-radius: 50%; }
+.dial-key .roman { font-size: 13px; }
+
+.clock-screen .stall-face { height: min(43dvh, 84vw, 380px); }
+.clock-step { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.clock-step .pill { min-width: 60px; }
+.clock-rule { margin: 0; text-align: center; text-wrap: balance; }
+.clock-word { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; min-width: 0; }
+.clock-word .fit { width: 100%; }
+/* room under the line for vowels that hang below, as in ทุ่ม */
+.clock-word .thai-xl { line-height: 1.32; padding-bottom: 0.06em; }
+.clock-word .count { color: var(--amber); }
+.clock-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.clock-opts .stall-opt { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.clock-opts .stall-opt b { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
+.clock-plan { border: 1px solid var(--rule); border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; min-width: 0; }
+.clock-plan .fit { width: 100%; }
+.clock-plan.right { border-color: var(--good); }
+.clock-plan.wrong { border-color: var(--bad); }
+.clock-now { text-align: center; margin: 0; font-size: 17px; font-weight: 600; }
+.device-tablet .clock-screen .stall-face, .device-desktop .clock-screen .stall-face { height: min(62dvh, 480px); }
+@media (max-height: 740px) { .device-phone .clock-screen .stall-face { height: min(38dvh, 80vw); } }
+@media (max-height: 680px) {
+  .device-phone .clock-screen .stall-face { height: 36dvh; }
+  .device-phone .clock-screen:has(.clock-word .clock-rule) .stall-face { height: 32.5dvh; }
+  .device-phone .clock-opts .stall-opt { min-height: 46px; padding-block: 2px; }
+  .device-phone .clock-screen .stall-face:has(.stall-lek) { height: 20.5dvh; }
+  .device-phone .clock-plan { padding: 6px 12px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .app .clock-screen .stall-face { flex: 0 0 40%; height: 68dvh; }
+  .app .clock-word .thai-xl { font-size: 48px; }
+  .app .clock-plan { padding: 4px 12px; }
+}
+.clock-rule { max-width: 34ch; margin-inline: auto; }
+
+/* the pattern: hour, number, naa-tii side by side */
+.clock-parts { display: flex; justify-content: center; gap: 8px; min-width: 0; }
+.clock-part { position: relative; flex: 1 1 0; min-width: 0; max-width: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 8px 6px; border: 1px solid var(--rule); border-radius: 14px; background: none; color: inherit; font: inherit; text-align: center; }
+.clock-part.hour { flex-grow: 1.7; }
+.clock-part .fit { width: 100%; }
+.clock-part .thai { font-size: 26px; line-height: 1.4; }
+.clock-part .roman { font-size: 15px; }
+.clock-part.number { border-color: rgba(255, 176, 58, 0.55); }
+.clock-part.number .thai { color: var(--amber); }
+.clock-part i { position: absolute; top: 6px; right: 8px; opacity: 0.6; line-height: 0; }
+button.clock-part { cursor: pointer; }
+@media (max-height: 680px) { .device-phone .clock-screen:has(.clock-parts) .stall-face { height: 31.5dvh; } }
+
+/* the rule pages: words and a table, no dial */
+.app .clock-sheet .stall-face { display: none; }
+.clock-h { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; margin: 4px 0 0; text-wrap: balance; }
+.clock-lead { margin: 0; color: var(--fg-2); }
+.clock-table, .clock-notes, .clock-off { list-style: none; margin: 0; padding: 0; }
+.clock-table li { display: grid; grid-template-columns: 88px 1fr auto; align-items: center; gap: 8px; border-top: 1px solid var(--rule); padding: 5px 0; min-height: 38px; }
+.clock-table li:last-child { border-bottom: 1px solid var(--rule); }
+.clock-table .shape { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
+.clock-table .shape b { font-weight: 600; }
+.clock-table .roman { font-size: 17px; }
+.clock-table .thai { font-size: 19px; line-height: 1.4; }
+.clock-notes { display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.4; color: var(--fg-2); }
+.clock-notes b { color: var(--fg); font-weight: 600; }
+.clock-off li { display: grid; grid-template-columns: 1fr 20px 1.15fr; gap: 0 8px; border-top: 1px solid var(--rule); padding: 8px 0; align-items: center; }
+.clock-off li:last-child { border-bottom: 1px solid var(--rule); }
+.clock-off .was, .clock-off .now { display: flex; flex-direction: column; min-width: 0; }
+.clock-off b { font-size: 13px; font-weight: 500; color: var(--fg-2); }
+.clock-off .thai { font-size: 21px; line-height: 1.4; }
+.clock-off .roman { font-size: 13px; }
+.clock-off .was { opacity: 0.75; }
+.clock-off button.now { position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.clock-off button.now i { position: absolute; top: 0; right: 4px; color: var(--amber); line-height: 0; }
+.clock-off .now .thai { color: var(--amber); }
+.clock-off .arrow { color: var(--fg-2); }
+.clock-off .why { grid-column: 1 / -1; margin-top: 3px; }
+@media (max-height: 680px) {
+  .clock-h { font-size: 21px; }
+  .clock-table li { min-height: 30px; padding: 1px 0; }
+  .clock-table .thai { font-size: 17px; }
+  .clock-notes { font-size: 13px; gap: 3px; }
+  .clock-off li { padding: 4px 0; }
+  .clock-off .thai { font-size: 18px; line-height: 1.32; }
+  .clock-off .roman { font-size: 12px; }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  .clock-off li { padding: 3px 0; }
+  .clock-off b { line-height: 1.2; }
+  .clock-sheet:has(.clock-off) .clock-lead { display: none; }
+}
+.device-tablet .clock-sheet .stall-work, .device-desktop .clock-sheet .stall-work { max-width: 620px; margin-inline: auto; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .app .clock-sheet .stall-work { max-width: none; }
+  .clock-sheet .clock-h { font-size: 19px; margin: 0; }
+  .clock-sheet .clock-lead { display: none; }
+  .clock-table, .clock-off { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  .clock-table li { min-height: 28px; padding: 0; }
+  .clock-table li:last-child, .clock-off li:last-child { border-bottom: 0; }
+  .clock-notes { flex-direction: row; gap: 28px; font-size: 12px; }
+  .clock-notes li { flex: 1; }
+  .clock-off li { padding: 3px 0; }
+  .clock-off .thai { font-size: 17px; line-height: 1.3; }
+  .clock-off .why { font-size: 12px; margin: 0; }
+}

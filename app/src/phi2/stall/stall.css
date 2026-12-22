@@ -1,0 +1,181 @@
+/* Lek's stall: his face above and the work below on a phone; side by side on a tablet or a desktop. */
+.stall { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.stall-screen .run-rail { margin-bottom: 8px; }
+.stall-face { position: relative; height: clamp(150px, 27dvh, 260px); flex: none; }
+.stall-lek { position: absolute !important; inset: 0; }
+.stall-work { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.stall-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.stall-foot { padding-top: 16px; }
+
+.stall-bubble { height: 124px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; text-align: center; min-width: 0; }
+.stall-bubble > * { max-width: 100%; }
+.stall-bubble .fit { width: 100%; }
+.stall-hidden { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-top: 8px; }
+.stall-bubble .label { transition: color 0.2s; }
+.stall-bubble.live .label { color: var(--amber); }
+.app:has(.stall-screen) .caption-layer.audio { display: none; }
+.stall-amount .none { color: var(--mut-2); }
+.stall-replay { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+.stall-look { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding-top: 6px; min-width: 0; }
+.stall-look .fit { width: 100%; }
+.stall-look .stall-replay { margin-top: 10px; }
+
+.stall-fruits { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.stall-fruit {
+  width: calc((100% - 16px) / 3); max-width: 150px; min-height: 104px; padding: 8px 4px; border-radius: 16px; background: none;
+  border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.stall-fruit:not(:disabled):hover { border-color: var(--rule-strong); }
+.stall-fruit.on { border-color: var(--fg); }
+.stall-fruit:disabled { cursor: default; }
+.stall-fruit:disabled:not(.right):not(.wrong) { opacity: 0.4; }
+.stall-fruit.right, .stall-opt.right { border-color: var(--good); }
+.stall-fruit.wrong, .stall-opt.wrong { border-color: var(--bad); }
+
+.stall-opt.order { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.stall-opt.order b { font-size: 18px; }
+.stall-opt.on, .stall-line.on { border-color: var(--fg); }
+.stall-line.right { border-color: var(--good); }
+.stall-line.wrong { border-color: var(--bad); }
+.stall-opts { display: grid; gap: 8px; }
+.stall-opt, .stall-line {
+  min-height: 54px; padding: 8px 16px; border-radius: 14px; border: 1px solid var(--rule); background: none; color: var(--fg);
+  text-align: left; font-size: 16px;
+}
+.stall-opt:not(:disabled):hover, .stall-line:not(:disabled):hover { border-color: var(--rule-strong); }
+.stall-opt:disabled:not(.right):not(.wrong) { opacity: 0.45; }
+.stall-lines { display: grid; gap: 8px; }
+.stall-line { display: flex; flex-direction: column; gap: 1px; }
+.stall-line .thai { font-size: 20px; }
+.stall-line:disabled:not(.right):not(.wrong) { opacity: 0.55; }
+
+.stall-amount { position: relative; display: flex; justify-content: center; align-items: baseline; gap: 8px; font-size: 48px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; }
+.stall-amount small { font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--mut); }
+.stall-amount.right { color: var(--good); }
+.stall-amount.wrong > span { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 2px; }
+.stall-amount em { font-style: normal; font-size: 18px; letter-spacing: -0.01em; color: var(--fg); }
+.stall-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 340px; margin: 0 auto; }
+.stall-pad button { height: 48px; border-radius: 14px; border: 1px solid var(--rule); background: none; font-size: 20px; font-weight: 500; }
+.stall-pad button.ok { background: var(--fg); color: #050505; border-color: var(--fg); font-size: 16px; font-weight: 600; }
+.stall-pad button:disabled { opacity: 0.35; }
+
+.stall-rate { display: grid; gap: 8px; }
+.stall-rate .pill { padding: 0 6px; min-width: 0; height: 56px; }
+
+.stall-cue { text-align: center; padding-top: 6px; }
+.stall-cue .body { margin: 0 0 6px; }
+.stall-goal { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border: 1px solid var(--rule); border-radius: 16px; }
+.stall-goal strong { display: block; font-size: 16px; font-weight: 600; margin-top: 2px; }
+.stall-note { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; min-height: 48px; display: flex; align-items: center; justify-content: center; text-align: center; text-wrap: balance; }
+.stall-note.miss { color: var(--amber); }
+
+/* Thai notes and coins, by their real colours */
+.cash { border: 0; border-radius: 6px; font-weight: 700; font-size: 17px; color: #fff; height: 46px; min-width: 0; font-variant-numeric: tabular-nums; }
+.cash.b100 { background: #a8323a; }
+.cash.b50 { background: #2f5fa8; }
+.cash.b20 { background: #3c7d49; }
+.cash.b10 { background: radial-gradient(circle, #c9a24a 0 46%, #b9bcc2 48%); color: #17130a; border-radius: 50%; }
+.cash.b5 { background: #a9adb4; color: #15171a; border-radius: 50%; }
+.stall-wallet { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.stall-wallet .cash, .stall-tray .cash { flex: 0 1 76px; }
+.stall-wallet .cash.b10, .stall-tray .cash.b10 { flex: none; width: 48px; height: 48px; }
+.stall-wallet .cash.b5, .stall-tray .cash.b5 { flex: none; width: 44px; height: 44px; }
+.stall-tray { min-height: 68px; border: 1px dashed var(--rule-strong); border-radius: 16px; padding: 10px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.stall-tray .cash.b100, .stall-tray .cash.b50, .stall-tray .cash.b20 { flex: none; width: 64px; }
+
+/* face and work share one height, and sit in the middle of whatever room is left */
+.device-tablet .stall, .device-desktop .stall { flex-direction: row; gap: 32px; align-items: center; padding-top: 12px; }
+.device-tablet .stall-face, .device-desktop .stall-face { flex: 0 0 42%; height: min(62dvh, 560px); }
+.device-tablet .stall-work, .device-desktop .stall-work { min-height: min(62dvh, 560px); justify-content: center; }
+.device-tablet .stall-foot, .device-desktop .stall-foot { margin-top: 0; padding-top: 24px; }
+.device-desktop .screen.stall-screen:not(.full) .stage { padding-left: max(40px, calc((100% - 960px) / 2)); padding-right: max(40px, calc((100% - 960px) / 2)); }
+
+/* close calls: script and romanisation on one line, so four answers and the rating fit a phone */
+.stall-lines.close .stall-line { flex-direction: row; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; min-height: 52px; align-content: center; }
+.stall-hidden { text-wrap: balance; }
+
+/* short phones: the face gives way first, and once answered only the answers that matter stay */
+@media (max-height: 740px) {
+  .device-phone .stall-face { height: 112px; }
+  .device-phone .stall-pad button { height: 42px; }
+  .device-phone .stall-bubble { height: 104px; }
+  .device-phone .stall-fruit { min-height: 84px; }
+}
+@media (max-height: 850px) {
+  .device-phone .stall-fruit:disabled:not(.right):not(.wrong),
+  .device-phone .stall-line:disabled:not(.right):not(.wrong):not(.saying),
+  .device-phone .stall-opt:disabled:not(.right):not(.wrong) { display: none; }
+}
+@media (max-height: 680px) {
+  .device-phone .stall-face { height: 88px; }
+  .device-phone .stall-main { gap: 10px; }
+  .device-phone .stall-bubble { height: 96px; }
+  .device-phone .stall-pad { gap: 6px; }
+  .device-phone .stall-pad button { height: 40px; }
+  .device-phone .stall-amount { font-size: 40px; }
+  .device-phone .stall-opt, .device-phone .stall-line { min-height: 48px; padding: 5px 14px; }
+}
+
+/* a phone on its side (it counts as a tablet there): the same two columns, tighter */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app .stall-screen .run-rail { margin-bottom: 0; }
+  .app .stall { flex-direction: row; gap: 24px; align-items: center; padding-top: 0; }
+  .app .stall-face { flex: 0 0 30%; height: 66dvh; }
+  .app .stall-work { min-height: 0; }
+  .app .stall-main { gap: 8px; }
+  .app .stall-foot { margin-top: 0; padding-top: 8px; }
+  .app .stall-bubble { height: 74px; }
+  .app .stall-hidden { font-size: 20px; margin-top: 4px; }
+  .app .stall-amount { font-size: 34px; }
+  .app .stall-pad { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: none; gap: 6px; }
+  .app .stall-pad button { height: 40px; }
+  .app .stall-opts, .app .stall-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .stall-opt, .app .stall-line { min-height: 46px; padding: 4px 12px; font-size: 15px; }
+  .app .stall-fruits { flex-wrap: nowrap; gap: 4px; }
+  .app .stall-fruit { min-height: 84px; }
+  .app .stall-goal { padding: 2px 12px; }
+  .app .stall-goal svg { width: 34px; height: 34px; }
+  .app .stall-note { min-height: 24px; font-size: 15px; }
+  .app .stall-tray { min-height: 54px; padding: 4px; }
+  .app .stall-look .thai-xl { font-size: 40px; }
+  .app .stall-screen .pill.big, .app .stall-rate .pill { height: 46px; min-height: 46px; }
+  .app .stall-screen .stage { padding-bottom: 8px; }
+}
+
+/* Use: whole sentences */
+.use-cue { min-height: 96px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.use-cue h1 { margin: 0; text-wrap: balance; }
+.use-fit { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 16px; }
+.use-fit.live { border-color: var(--amber); }
+.use-fit.right { border-color: var(--good); }
+.use-fit.wrong { border-color: var(--bad); }
+.use-play { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule-strong); background: none; display: grid; place-items: center; }
+.use-fit.live .use-play { border-color: var(--amber); color: var(--amber); }
+.use-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.use-wave { flex: 1; display: flex; align-items: center; gap: 4px; height: 24px; overflow: hidden; }
+.use-wave i { width: 3px; height: 3px; border-radius: 2px; background: var(--mut-2); }
+.use-fit.live .use-wave i { background: var(--amber); animation: use-wave 0.7s ease-in-out infinite alternate; }
+@keyframes use-wave { to { height: 18px; } }
+@media (prefers-reduced-motion: reduce) { .use-fit.live .use-wave i { animation: none; } }
+.use-row { min-height: 74px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.use-slot { width: 44px; height: 2px; background: var(--rule-strong); align-self: flex-end; margin-bottom: 14px; }
+.use-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 122px; align-content: flex-start; }
+.use-tile { min-height: 56px; padding: 6px 14px; border-radius: 14px; border: 1px solid var(--rule-strong); background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.use-tile .thai { font-size: 20px; line-height: 1.35; }
+.use-tile .roman { font-size: 13px; }
+.use-tile:disabled { opacity: 0.18; }
+.use-yours { text-align: center; margin: 0; }
+@media (max-height: 680px) {
+  .device-phone .use-cue { min-height: 70px; }
+  .device-phone .use-row { min-height: 64px; }
+  .device-phone .use-tiles { min-height: 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .app .use-cue { min-height: 0; gap: 2px; }
+  .app .use-row { min-height: 58px; padding: 2px 0; }
+  .app .use-tiles { min-height: 0; }
+  .app .use-tile { min-height: 46px; padding: 2px 12px; }
+  .app .use-fit { min-height: 50px; padding: 2px 8px; }
+}
+.stall-foot .btn-row > :only-child { flex: 1; width: 100%; }

@@ -3,7 +3,7 @@
 export const SCHOOL = {
   name: 'School of the Night',
   thai: 'โรงเรียนกลางคืน',
-  roman: 'roong-rian klaang-khʉʉn',
+  roman: 'roong-rian klaang-kʉʉn',
 } as const;
 
 /** The tutor: a new character, separate from the street cast (Nok is the food-stall vendor). */

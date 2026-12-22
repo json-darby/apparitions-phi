@@ -50,6 +50,14 @@
    "license": "Motion data only",
    "licensed": true,
    "changes": "drawn as a dot body by the app"
+  },
+  {
+   "what": "The street of things: nine shopfronts and the nine things in front of them, and the things in the gaps of the path",
+   "ai_generated": true,
+   "creator": "Google Gemini image model (Nano Banana 3) on Vertex AI, prompted for this app",
+   "license": "Model output generated for this app (Google Generative AI terms)",
+   "licensed": true,
+   "changes": "made-up writing removed, shopfronts evened, things cut out with BiRefNet (MIT), toned, depth by Depth Anything V2 Small (Apache-2.0)"
   }
  ]
 }

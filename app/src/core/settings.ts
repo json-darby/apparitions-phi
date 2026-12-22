@@ -23,6 +23,8 @@ export interface Settings {
   reducedMotion: 'auto' | 'on' | 'off';
   /** romanisation fades per item as it gets stronger */
   romanFade: boolean;
+  /** faint gaps between words in the Thai script: fading as the words strengthen, always, or never */
+  wordBreaks: 'fade' | 'on' | 'off';
   /** review ratings: three plain buttons, all six, or three for the first 14 days and six after ('auto') */
   ratings: 'auto' | 'simple' | 'detailed';
   /** drills on desktop, or Learn and The Street only */
@@ -62,6 +64,7 @@ export function defaultSettings(today: string): Settings {
     adult: false,
     reducedMotion: 'auto',
     romanFade: true,
+    wordBreaks: 'fade',
     ratings: 'auto',
     desktopDrills: true,
     name: '',

@@ -1,0 +1,41 @@
+/* Letters: five sets on one page, then a go at one of them in the shared game frame */
+.letter-sets { display: grid; gap: 12px; margin-top: 20px; }
+.letter-set { border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; padding: 14px 14px 12px; min-width: 0; }
+.letter-set.next { border-color: rgba(242, 192, 138, 0.35); }
+.letter-set-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.letter-set h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin: 3px 0 0; }
+.letter-set .path-start { flex: none; white-space: nowrap; }
+.letter-set > p { margin: 6px 0 10px; }
+.letter-tiles { display: flex; flex-wrap: wrap; gap: 0 2px; margin: 0 -6px; }
+.letter-tiles button { min-width: 44px; height: 46px; padding: 0 4px; border: 0; border-radius: 10px; background: none; font-size: 24px; line-height: 1.5; color: var(--mut); }
+.letter-tiles button.met { color: var(--fg); text-shadow: 0 0 14px rgba(242, 192, 138, 0.55); }
+.letter-tiles button:hover { background: rgba(255, 255, 255, 0.05); color: var(--fg); }
+.letters-more { margin: 18px 0 8px; }
+.device-tablet .letter-sets, .device-desktop .letter-sets { display: block; columns: 2; column-gap: 12px; }
+.device-tablet .letter-set, .device-desktop .letter-set { break-inside: avoid; margin-bottom: 12px; }
+
+/* the letter is drawn to the room there is: a taller canvas would spill over the words below */
+.letter-face { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
+.letter-face.word { padding: 0 8px; }
+.letter-face.word .fit { width: 100%; text-align: center; font-size: 84px; line-height: 1.5; text-shadow: 0 0 30px rgba(242, 192, 138, 0.3); }
+.letter-face canvas { max-width: 100%; }
+.letter-hint { margin: 0; max-width: 32ch; text-wrap: balance; }
+.letter-ask { margin: 0; min-height: 48px; display: grid; place-items: center; text-align: center; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.letter-ask.told { font-weight: 500; font-size: 16px; }
+.letter-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.letter-opts .stall-opt { min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; line-height: 1.25; }
+.letter-opts .stall-opt { position: relative; }
+.letter-mark { position: absolute; top: 6px; right: 10px; font-style: normal; font-size: 13px; line-height: 1; color: var(--good); }
+.stall-opt.wrong .letter-mark { color: var(--bad); }
+.letter-opts b { font-size: 22px; font-weight: 600; }
+.letter-opts.hear b { font-size: 36px; line-height: 1.35; font-weight: 500; }
+.letter-opts.mark b { text-transform: capitalize; }
+.letter-opts .thai { font-size: 20px; }
+.letter-opts .roman:not(b) { font-size: 14px; }
+@media (max-height: 740px) { .device-phone .letter-face.word .fit { font-size: 54px; } }
+@media (max-height: 700px) { .device-phone .letter-opts .stall-opt { min-height: 66px; } .device-phone .letter-opts.hear b { font-size: 30px; } }
+@media (orientation: landscape) and (max-height: 500px) { .app .letter-opts .stall-opt { min-height: 56px; } .app .letter-opts.hear b { font-size: 26px; } .app .letter-ask { min-height: 28px; } .app .letter-hint { max-width: 60ch; } }
+/* every choice stays on screen after the answer: comparing the four is the lesson */
+.app .letters-run .letter-opts .stall-opt { display: flex !important; }
+/* a short phone has room to spare here: the letter is the lesson, so it gets it */
+@media (max-height: 700px) and (orientation: portrait) { .device-phone .letters-run .stall-face { height: 150px; } }

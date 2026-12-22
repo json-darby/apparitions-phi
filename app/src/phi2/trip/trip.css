@@ -1,0 +1,42 @@
+/* Trip mode: big targets, big Thai, used with one hand on a pavement */
+.pb-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+.pb-place { display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; min-height: 92px; padding: 12px 14px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 18px; text-decoration: none; background: linear-gradient(160deg, rgba(255, 255, 255, 0.035), transparent 60%); }
+.pb-place b { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; }
+.pb-place:hover { border-color: var(--rule-strong); }
+.pb-place.help { border-color: rgba(255, 107, 94, 0.45); }
+.pb-chips { display: flex; gap: 8px; overflow-x: auto; margin: 16px -20px 4px; padding: 2px 20px 8px; scrollbar-width: none; }
+.pb-chips::-webkit-scrollbar { display: none; }
+.pb-chips .pill { flex: none; }
+.pb-lines { display: grid; gap: 0; }
+.pb-line { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 10px 2px; border: 0; border-top: 1px solid var(--rule); background: none; color: var(--fg); text-align: left; }
+.pb-play { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule-strong); display: grid; place-items: center; }
+.pb-line:hover .pb-play, .pb-line:active .pb-play { border-color: var(--amber); color: var(--amber); }
+.pb-words { display: flex; flex-direction: column; min-width: 0; }
+.pb-words b { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.pb-words .thai { font-size: 18px; line-height: 1.5; }
+.pb-words .roman { font-size: 13px; }
+.pb-show { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 8px 0 4px; }
+.pb-show > * { max-width: 100%; margin: 0; }
+.pb-show .fit { width: 100%; }
+.pb-big { font-size: clamp(34px, 11vmin, 64px); line-height: 1.5; text-wrap: balance; }
+.pb-show .btn-row { width: 100%; margin-top: 8px; }
+.pb-show > .pill.text { margin-bottom: -8px; }
+.pb-notes { display: grid; gap: 22px; margin-top: 20px; }
+.pb-notes h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 4px; }
+.pb-notes p { margin: 0 0 8px; color: var(--fg-2); max-width: 62ch; }
+.device-tablet .pb-places, .device-desktop .pb-places { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.device-tablet .pb-places .pb-place, .device-desktop .pb-places .pb-place { min-height: 116px; }
+.device-tablet .pb-screen > .pb-lines, .device-desktop .pb-lines, .device-tablet .pb-notes, .device-desktop .pb-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.device-tablet .pb-notes .pb-lines, .device-desktop .pb-notes .pb-lines { grid-template-columns: 1fr; }
+/* the line is already on screen in full: no chip, and never a caption box over the Thai */
+.app:has(.pb-screen) .caption-layer { display: none; }
+/* a line breaks between words, never inside one */
+.pb-big span span { display: inline-block; max-width: 100%; }
+.pb-saved { margin: 6px 0 0; }
+.pb-saved .link { position: relative; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.pb-saved .link::after { content: ''; position: absolute; inset: -14px -8px; }
+.pb-calls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; max-width: 480px; }
+.pb-calls .pill { position: relative; flex-direction: column; min-height: 56px; padding: 0 4px; border-radius: 18px; text-decoration: none; gap: 1px; border-color: rgba(255, 107, 94, 0.45); }
+.pb-show .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (orientation: landscape) and (max-height: 500px) { .pb-big { font-size: 40px; line-height: 1.4; } .pb-show { gap: 4px; } }
+.pb-calls b { font-size: 17px; }

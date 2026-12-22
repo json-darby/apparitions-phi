@@ -1,0 +1,12 @@
+/* Soi Khong: The Street's own layout, with nine things on the rail */
+.device-phone .soi-rail button { min-width: 0; padding-inline: 0; }
+.soi-open { display: flex; flex-direction: column; }
+.soi-open-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.soi-open-head p { margin: 2px 0 0; }
+.soi-open-head .thai { font-size: 34px; line-height: 1.45; }
+.sheet:has(.soi-open) { max-height: calc(100dvh - 16px); overflow-y: auto; }
+
+/* a phone on its side (the layout is in street.css): no task here, the lit thing and the line by the buttons say where you are */
+@media (max-height: 500px) and (orientation: landscape) {
+  .soi .task-card.task-card { display: none; }
+}

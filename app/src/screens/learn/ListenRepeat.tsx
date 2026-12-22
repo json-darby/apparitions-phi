@@ -2,7 +2,11 @@
 // the comparison shows the target pitch line and says what will arrive with
 // sound. The learner rates their own attempt; it is logged as a 'say' answer.
 
+import { ThaiLine } from '../../ui/ThaiLine';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { topicStepFrom } from '../../phi2/session';
+import { StepDone } from '../../phi2/StepDone';
+import { useRoute } from '../../app/router';
 import { useApp } from '../../app/context';
 import { useDevice } from '../../app/device';
 import { Link } from '../../app/router';
@@ -23,13 +27,17 @@ type Phase = 'ready' | 'playing' | 'pause' | 'recording' | 'compare' | 'done';
 export default function ListenRepeat() {
   const { engine, content, sound, settings } = useApp();
   const { device } = useDevice();
+  // ?topic=&step=say: a Phi 2 topic's Say step, on the topic's own words and phrases
+  const ts = topicStepFrom(useRoute().query);
+  const topicSay = ts?.step === 'say' ? ts : null;
   const { recording } = useSoundState();
 
   // met items only; phrases first, due first
   const [lines] = useState<Item[]>(() => {
     const seen = new Set<string>();
     const out: Item[] = [];
-    for (const g of engine.forGame({ skills: ['say', 'hear'], kinds: ['item'], count: 80 })) {
+    const own = topicSay ? new Set(topicSay.topic.refs) : null;
+    for (const g of engine.forGame({ skills: ['say', 'hear'], kinds: ['item'], count: own ? 400 : 80, filter: own ? (e) => own.has(e.ref) : undefined })) {
       if (seen.has(g.ref)) continue;
       seen.add(g.ref);
       const it = content.item(g.ref);
@@ -155,7 +163,7 @@ export default function ListenRepeat() {
         </div>
         <div className="learn-foot">
           <div className="btn-row">
-            <Link to="/" className="pill" style={{ textDecoration: 'none' }}>Today</Link>
+            <Link to="/" className="pill" style={{ textDecoration: 'none' }}>Home</Link>
             <Link to="/new" className="pill solid" style={{ textDecoration: 'none' }}>New items</Link>
           </div>
         </div>
@@ -163,6 +171,10 @@ export default function ListenRepeat() {
     );
   }
 
+  if ((!line || !target) && topicSay) {
+    const scores = Object.values(rated);
+    return <StepDone ts={topicSay} score={scores.length ? scores.filter((s) => s >= 4).length / scores.length : 0} answered={scores.length} />;
+  }
   if (!line || !target) {
     const n = Object.keys(rated).length;
     return (
@@ -230,7 +242,7 @@ export default function ListenRepeat() {
         <div className="lr-said">
           {showLine ? (
             <>
-              <FitText className="thai-xl" lang="th" min={22}>{target.thai}</FitText>
+              <FitText className="thai-xl" lang="th" min={22}><ThaiLine thai={target.thai} /></FitText>
               <FitText className="roman" min={11}>{target.roman}</FitText>
             </>
           ) : (

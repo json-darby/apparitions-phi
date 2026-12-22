@@ -60,7 +60,7 @@ export function updateStreet(store: Store, fn: (s: StreetState) => StreetState |
  */
 export function streetProgress(store: Store, day: number, adult = false): { done: number; total: number; today: number; next: StreetTask | null } {
   const s = loadStreet(store);
-  const open = STREET_TASKS.filter((t) => !t.chapter && t.day <= day && (!t.adult || adult));
+  const open = STREET_TASKS.filter((t) => !t.chapter && !t.where && t.day <= day && (!t.adult || adult));
   const left = open.filter((t) => !s.done.includes(t.id));
   return { done: open.length - left.length, total: open.length, today: open.filter((t) => t.day === day).length, next: left[0] ?? null };
 }

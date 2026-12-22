@@ -321,3 +321,32 @@ a.logo { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* rows in a side panel are a step smaller */
 .panel .row { font-size: 16px; min-height: 52px; }
+
+/* Library letters: both shapes, sorted */
+.letters-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.letters-controls .seg:first-child { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
+.letters-controls .seg:first-child button { padding-left: 2px; padding-right: 2px; min-width: 0; }
+@media (min-width: 720px) { .letters-controls .seg:first-child { width: auto; flex: 1; } }
+.letters-group-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.letters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.letter-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; padding: 12px 6px 10px; gap: 2px; }
+.letter-card.unmet { opacity: 0.5; border-style: dashed; }
+.letter-char { font-size: 40px; line-height: 1.25; }
+.letter-alt { position: absolute; top: 6px; right: 8px; font-size: 15px; line-height: 1; color: var(--mut); }
+.letter-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.letter-meta { margin-top: 2px; text-transform: none; letter-spacing: 0.04em; }
+
+/* Number tool */
+.num-input { display: flex; align-items: center; gap: 12px; border: 1px solid var(--rule); border-radius: 16px; padding: 0 16px; min-height: 56px; flex: 1; min-width: 0; }
+.num-input input { flex: 1; min-width: 0; background: none; border: 0; color: var(--fg); font: inherit; font-size: 22px; font-variant-numeric: tabular-nums; outline: none; }
+.num-input:focus-within { border-color: var(--fg-2); }
+.num-out { margin-top: 18px; }
+.num-thai { font-size: clamp(32px, 9vw, 48px); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.num-roman { font-size: 18px; color: var(--fg-2); margin-top: 4px; overflow-wrap: anywhere; }
+.num-parts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.num-part { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 14px; }
+.num-part-v { font-size: 12px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.num-part .thai { font-size: 22px; }
+.num-guess { display: flex; gap: 10px; align-items: stretch; margin-top: 18px; }
+.num-guess .pill { min-height: 56px; }
+.num-thai > span { display: inline-block; }

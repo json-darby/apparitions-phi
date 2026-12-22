@@ -19,24 +19,25 @@ function word(id: string, thai: string, roman: string, tone: Tone, day: number, 
 
 const COURSE: Item[] = [
   word('be', 'เป็น', 'bpen', 'mid', 1),
-  word('you', 'คุณ', 'khun', 'mid', 1),
-  word('khrap', 'ครับ', 'khráp', 'high', 1, { speaker: 'm' }),
-  word('kha-statement', 'ค่ะ', 'khâ', 'falling', 1, { speaker: 'f' }),
-  word('kha-question', 'คะ', 'khá', 'high', 1, { speaker: 'f' }),
-  word('i-male', 'ผม', 'phǒm', 'rising', 1, { speaker: 'm' }),
+  word('you', 'คุณ', 'kun', 'mid', 1),
+  word('khrap', 'ครับ', 'kráp', 'high', 1, { speaker: 'm' }),
+  word('kha-statement', 'ค่ะ', 'kâ', 'falling', 1, { speaker: 'f' }),
+  word('kha-question', 'คะ', 'ká', 'high', 1, { speaker: 'f' }),
+  word('i-male', 'ผม', 'pǒm', 'rising', 1, { speaker: 'm' }),
   word('i-female', 'ฉัน', 'chǎn', 'rising', 1, { speaker: 'f' }),
   word('hello', 'สวัสดี', 'sà-wàt-dii', 'low', 1, { polite: 'statement', tones: ['low', 'low', 'mid'] }),
   word('chicken', 'ไก่', 'gài', 'low', 2),
   word('mai-not', 'ไม่', 'mâi', 'falling', 2),
-  word('rice', 'ข้าว', 'khâao', 'falling', 2),
-  word('khaw', 'ขอ', 'khǎw', 'rising', 2),
+  word('rice', 'ข้าว', 'kâao', 'falling', 2),
+  word('khaw', 'ขอ', 'kɔ̌ɔ', 'rising', 2),
   word('silent', 'เงียบ', 'ngîap', 'falling', 2, {}, []), // no clip: never picked
   word('baht', 'บาท', 'bàat', 'low', 3),
+  word('n8', 'แปด', 'bpɛ̀ɛt', 'low', 3),
   word('n1', 'หนึ่ง', 'nʉ̀ng', 'low', 3),
-  word('hot', 'ร้อน', 'ráawn', 'high', 4),
+  word('hot', 'ร้อน', 'rɔ́ɔn', 'high', 4),
   word('beer', 'เบียร์', 'bia', 'mid', 4, { adult: true }),
   word('mai-q', 'ไหม', 'mǎi', 'rising', 8, {}, ['f2']),
-  word('white', 'ขาว', 'khǎao', 'rising', 8),
+  word('white', 'ขาว', 'kǎao', 'rising', 8),
   word('walk', 'เดิน', 'dəən', 'mid', 11),
   word('cash', 'เงินสด', 'ngən-sòt', 'mid', 11, { tones: ['mid', 'low'] }),
   word('so-then', 'งั้น', 'ngán', 'high', 34),
@@ -72,16 +73,16 @@ describe('tone examples', () => {
 
 describe('romanisation examples', () => {
   it('reads a syllable as onset, vowel and coda', () => {
-    expect(syllable('khǎw'.normalize('NFD').replace(/[̀-̌]/g, ''))).toEqual({ onset: 'kh', vowel: 'a', coda: 'w' });
+    expect(syllable('kɔ̌ɔ'.normalize('NFD').replace(/[̀-̌]/g, ''))).toEqual({ onset: 'k', vowel: 'ɔɔ', coda: '' });
     expect(syllable('ngən')).toEqual({ onset: 'ng', vowel: 'ə', coda: 'n' });
-    expect(syllable('bpaet')).toEqual({ onset: 'bp', vowel: 'ae', coda: 't' });
+    expect(syllable('bpɛɛt')).toEqual({ onset: 'bp', vowel: 'ɛɛ', coda: 't' });
     expect(syllable('xyz')).toBeNull();
   });
 
   it('gives each point a fitting word, earliest first, without reusing one', () => {
     const ex = romanExamples(COURSE);
     expect(Object.fromEntries(Object.entries(ex).map(([k, it]) => [k, it?.id ?? null]))).toEqual({
-      long: 'rice', aspirated: 'you', plain: 'be', ng: 'so-then', ue: 'n1', aw: 'khaw', er: 'walk', final: 'baht',
+      long: 'rice', aspirated: 'you', plain: 'be', ng: 'so-then', ue: 'n1', aw: 'khaw', ae: 'n8', er: 'walk', final: 'baht',
     });
     for (const [id, it] of Object.entries(ex)) if (it) expect(showsPoint(id as never, it)).toBe(true);
   });

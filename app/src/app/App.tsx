@@ -15,14 +15,17 @@ import { AppProvider, useApp, useBlockTimer, useStoreVersion } from './context';
 import { useDevice } from './device';
 import { Link, match, navigate, useRoute } from './router';
 import { ROUTES } from './routes';
-import { DRILLS } from '../path/pathway';
+import { GRID } from '../phi2/grid.data';
+import { readProgress } from '../phi2/progress';
+import { currentLevel } from '../phi2/rules';
+import { emptyProgress } from '../phi2/types';
 import { addMark, markForRoute } from '../path/guide';
 import { RowTearWipe } from '../anim';
 import { useOpenFullscreen } from './fullscreen';
 import { useAutoUpdate } from './update';
 import { FullscreenButton } from '../ui/kit';
 import { TAB_ROUTES, TabBar } from './Nav';
-import { SCHOOL } from '../school/names';
+import { Guard } from './Guard';
 
 export function App() {
   const [boot, setBoot] = useState<{ store: Store; content: Content } | { error: string } | null>(null);
@@ -99,6 +102,7 @@ function Shell() {
       {rail && <Rail path={route.path} />}
       <main className="main">
         <RowTearWipe routeKey={route.path}>
+          <Guard key={`${route.path}?${query}`}>
           <Suspense fallback={<div className="boot label">Loading</div>}>
             {Screen ? (
               found!.screen.extra ? (
@@ -113,6 +117,7 @@ function Shell() {
               <NotFound />
             )}
           </Suspense>
+          </Guard>
         </RowTearWipe>
       </main>
       {tabs && <TabBar path={route.path} />}
@@ -126,56 +131,25 @@ function Timed({ block, children }: { block?: string; children: ReactNode }) {
   return <>{children}</>;
 }
 
-const STATUS: Record<string, { word: string; tone: string }> = {
-  ahead: { word: 'Ahead', tone: 'var(--good)' },
-  'on-track': { word: 'On track', tone: 'var(--good)' },
-  'at-risk': { word: 'At risk', tone: 'var(--amber)' },
-  behind: { word: 'Behind', tone: 'var(--bad)' },
-};
+/** Everything reached through Explore lights its row in the rail. */
+const EXPLORES = ['/explore', '/street', '/soi', '/drill', '/school', '/cast', '/today', ...EXTRAS.map((x) => x.to)];
 
 function Rail({ path }: { path: string }) {
-  const { engine, settings, store } = useApp();
+  const { store } = useApp();
   useStoreVersion();
-  const day = engine.day();
   const cur = (p: string) => (path === p ? 'page' : undefined);
-  // the last forecast worked out (Today and Readiness keep it fresh); the rail never starts one
-  const status = STATUS[store.get<{ forecast?: { status?: string } } | null>('forecast', null)?.forecast?.status ?? ''];
+  const level = currentLevel(GRID, readProgress(store) ?? emptyProgress());
   return (
     <nav className="rail" aria-label="Main">
       <Link to="/" className="logo" aria-label="APPARITIONS: PHI, home">
         APPARITIONS: PHI
       </Link>
-      <Link to="/" aria-current={cur('/')}>
-        Today <span className="meta">Day {Math.min(day, settings.courseDays)}</span>
+      <Link to="/" aria-current={path === '/' || path === '/path' || path.startsWith('/topic/') ? 'page' : undefined}>
+        Path <span className="meta">Level {level}</span>
       </Link>
+      <Link to="/explore" aria-current={EXPLORES.some((p) => path === p || path.startsWith(`${p}/`)) ? 'page' : undefined}>Explore</Link>
       <Link to="/library" aria-current={cur('/library')}>Library</Link>
-      <Link to="/progress" aria-current={cur('/progress')}>Progress</Link>
-      <Link to="/readiness" aria-current={cur('/readiness')}>
-        Readiness {status && <span className="meta" style={{ color: status.tone }}>{status.word}</span>}
-      </Link>
-      {settings.desktopDrills && (
-        <>
-          <div className="rail-section label">Drills</div>
-          {DRILLS.map((d) => (
-            <Link key={d.id} to={`/drill/${d.id}`} aria-current={cur(`/drill/${d.id}`)}>
-              {d.title}
-            </Link>
-          ))}
-        </>
-      )}
-      <div className="rail-section label">The Street</div>
-      <Link to="/street" aria-current={cur('/street')}>Walk</Link>
-      <Link to="/cast" aria-current={cur('/cast')}>Cast</Link>
-      <Link to="/school" aria-current={path.startsWith('/school') ? 'page' : undefined}>
-        <span>
-          {SCHOOL.name}
-          <span className="small thai" lang="th" style={{ display: 'block' }}>{SCHOOL.thai}</span>
-        </span>
-      </Link>
-      <div className="rail-section label">Extras</div>
-      {EXTRAS.map((x) => (
-        <Link key={x.to} to={x.to} aria-current={path === x.to || path.startsWith(`${x.to}/`) ? 'page' : undefined}>{x.title}</Link>
-      ))}
+      <Link to="/progress" aria-current={path === '/progress' || path === '/readiness' ? 'page' : undefined}>Progress</Link>
       <div className="rail-foot stack gap-1">
         <Link to="/settings" aria-current={cur('/settings')}>Settings</Link>
         <FullscreenButton wide />
@@ -189,7 +163,7 @@ function NotFound() {
     <div className="boot">
       <div className="stack gap-3 center">
         <div className="label">Not here</div>
-        <Link to="/" className="pill">Today</Link>
+        <Link to="/" className="pill">Home</Link>
       </div>
     </div>
   );

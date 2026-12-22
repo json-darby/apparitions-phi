@@ -6,7 +6,9 @@
 
 import { useMemo, useState } from 'react';
 import { useApp } from '../app/context';
-import { Link, navigate } from '../app/router';
+import { Link, navigate, useRoute } from '../app/router';
+import { GRID } from '../phi2/grid.data';
+import { finishScenePart, finishStep, partHref, scenePartsOf, topicStepFrom } from '../phi2/session';
 import { PLACES } from '../content/seed';
 import { taskById, type StreetNode } from '../content/street-seed';
 import type { Expression } from '../anim';
@@ -23,8 +25,20 @@ import type { SequenceName } from '../anim';
 import './street.css';
 
 export default function Talk({ params }: { params: Record<string, string> }) {
-  const { engine, settings, content } = useApp();
+  const { engine, settings, content, store } = useApp();
+  // ?topic=&step=scene (a Phi 2 topic's scene) or ?level=N (a level scene): passing the conversation records it
+  const { query } = useRoute();
+  const topicScene = (() => { const t = topicStepFrom(query); return t?.step === 'scene' ? t : null; })();
   const task = useMemo(() => taskById(params.task, settings.identity), [params.task, settings.identity]);
+  const levelScene = (() => {
+    const n = Number(query.get('level'));
+    const level = GRID.levels.find((l) => l.num === n);
+    if (!level) return null;
+    const parts = scenePartsOf(n, settings.adult, (id) => !!taskById(id, settings.identity)?.adult);
+    const at = parts.indexOf(params.task);
+    return at < 0 ? null : { n, title: level.scene.title, parts, at, last: at === parts.length - 1 };
+  })();
+  const home = topicScene ? `/topic/${topicScene.topic.id}` : levelScene ? '/' : '/street';
   const [street, update] = useStreet();
   const [run, setRun] = useState(() => (task ? new DialogueRun(task, engine) : null));
   const [firstMeeting] = useState(() => !!task && !street.met?.includes(task.person));
@@ -74,7 +88,11 @@ export default function Talk({ params }: { params: Record<string, string> }) {
       return res.state;
     });
     setEnd({ outcome, paid, replay });
-    if (outcome === 'done' && (task.place === 'food' || task.place === 'market')) setSeq({ name: 'handover', then: 'end' });
+    if (outcome === 'done') {
+      if (topicScene) finishStep(store, engine, settings.adult, topicScene, 1);
+      if (levelScene) finishScenePart(store, engine, settings.adult, levelScene.n, levelScene.at, levelScene.parts.length);
+    }
+    if (outcome === 'done' && !task.where && (task.place === 'food' || task.place === 'market')) setSeq({ name: 'handover', then: 'end' });
     else if (outcome === 'failed') setSeq({ name: 'walkaway', then: 'end' });
   };
 
@@ -98,8 +116,8 @@ export default function Talk({ params }: { params: Record<string, string> }) {
   const started = !(seq && seq.then === 'start');
 
   return (
-    <Screen top={<TopBar mid={place.name} parent="/street" />}>
-      <div className="street-talk">
+    <Screen top={<TopBar mid={task.where ?? place.name} parent={home} />}>
+      <div className="street-talk" data-rows={Math.max(...Object.values(task.nodes).map((n) => n.options.length))}>
         <div className="talk-face">
           <Face
             who={task.person}
@@ -115,15 +133,15 @@ export default function Talk({ params }: { params: Record<string, string> }) {
           <RepStars rep={rep} name={person.name} colour={colour} style={{ top: '14%', right: '22%' }} />
           <div className="talk-name">
             <Label>
-              The Street · <span lang="th">{place.thaiSign}</span>
+              {task.where ?? <>The Street · <span lang="th">{place.thaiSign}</span></>}
             </Label>
             <h1 className="h-l">{person.name}</h1>
           </div>
         </div>
         <div className="talk-main">
-          <div className="hrow between wrap">
-            <Label fg>{task.title}</Label>
-            {replay && <span className="label">Replay · no reward</span>}
+          <div className="hrow between wrap talk-title">
+            <Label fg>{levelScene ? `${levelScene.title} · ${levelScene.at + 1} of ${levelScene.parts.length}` : task.title}</Label>
+            {replay && !levelScene && <span className="label">Replay · no reward</span>}
           </div>
           <StepRail steps={task.steps} at={end ? task.steps.length : active.step} />
           {showMode && (
@@ -143,6 +161,10 @@ export default function Talk({ params }: { params: Record<string, string> }) {
               replay={end.replay}
               accuracy={active.accuracy()}
               onAgain={() => again()}
+              scene={levelScene && { title: levelScene.title, last: levelScene.last, level: levelScene.n }}
+              back={levelScene && !levelScene.last && end.outcome === 'done'
+                ? { to: partHref(levelScene.parts[levelScene.at + 1], levelScene.n), label: `Next: ${PLACES.find((p) => p.id === taskById(levelScene.parts[levelScene.at + 1], settings.identity)?.place)?.name ?? 'carry on'}` }
+                : { to: home, label: topicScene ? 'Back to the topic' : levelScene ? 'Back to the path' : 'Back to the street' }}
             />
           ) : started && live ? (
             <LivePanel key={runKey} run={live} onEnd={finish} onFallback={() => again('scripted')} onChange={() => bump((n) => n + 1)} onSpeaking={setSpeaking} />
@@ -161,11 +183,11 @@ export default function Talk({ params }: { params: Record<string, string> }) {
           ) : null}
           <div className="talk-foot">
             <span className="small num">
-              ฿ {street.baht} · Reputation with {person.name} {rep} of {REP_MAX}
-              {!live && run.patience < run.startPatience && !end ? ` · patience ${run.patience} of ${run.startPatience}` : ''}
+              ฿{street.baht} · rep {rep}/{REP_MAX}
+              {!live && run.patience < run.startPatience && !end ? ` · patience ${run.patience}/${run.startPatience}` : ''}
             </span>
             {!end && (
-              <button type="button" className="pill small" onClick={() => (active.history.length ? finish('quit') : navigate('/street'))}>
+              <button type="button" className="pill small" onClick={() => (active.history.length ? finish('quit') : navigate(home))}>
                 Walk away
               </button>
             )}
@@ -179,12 +201,13 @@ export default function Talk({ params }: { params: Record<string, string> }) {
   );
 }
 
-function TalkEnd({ outcome, name, paid, replay, accuracy, onAgain }: { outcome: Outcome | 'quit'; name: string; paid: { baht: number; rep: number }; replay: boolean; accuracy: number; onAgain: () => void }) {
+function TalkEnd({ outcome, name, paid, replay, accuracy, onAgain, back, scene }: { scene?: { title: string; last: boolean; level: number } | null; outcome: Outcome | 'quit'; name: string; paid: { baht: number; rep: number }; replay: boolean; accuracy: number; onAgain: () => void; back: { to: string; label: string } }) {
   const head =
-    outcome === 'done' ? 'Done.' : outcome === 'failed' ? `${name} has stopped listening.` : outcome === 'left' ? `${name} left.` : 'You walked away.';
+    outcome === 'done' ? (scene?.last ? `${scene.title}. Done.` : 'Done.') : outcome === 'failed' ? `${name} has stopped listening.` : outcome === 'left' ? `${name} left.` : 'You walked away.';
   const sub =
     outcome === 'done'
-      ? replay
+      ? scene ? (scene.last ? (scene.level < GRID.levels.length ? `All of it, in Thai. Level ${scene.level + 1} is open.` : 'All of it, in Thai. That was the last level.') : 'On to the next. You can stop here and pick it up later.')
+        : replay
         ? 'A replay. Every answer was logged; baht and reputation stay as they were.'
         : `${paid.baht >= 0 ? '+' : '−'}฿${Math.abs(paid.baht)} · ${paid.rep >= 0 ? '+' : '−'}${Math.abs(paid.rep)} rep with ${name}.`
       : outcome === 'quit'
@@ -196,7 +219,7 @@ function TalkEnd({ outcome, name, paid, replay, accuracy, onAgain }: { outcome: 
       <p className="body" style={{ margin: 0 }}>{sub}</p>
       {outcome !== 'quit' && <p className="small" style={{ margin: 0 }}>First-try accuracy {Math.round(accuracy * 100)}%.</p>}
       <div className="hrow wrap">
-        <Link to="/street" className="pill solid">Back to the street</Link>
+        <Link to={back.to} className="pill solid">{back.label}</Link>
         <button type="button" className="pill" onClick={onAgain}>Play it again</button>
       </div>
     </div>

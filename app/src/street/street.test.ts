@@ -329,7 +329,7 @@ describe('with a course loaded, only its own scripts are offered', () => {
     const base = SEED_ITEMS.filter((i) => i.id !== 'turn-left' && i.id !== 'turn-right');
     const words = [...base,
       { ...base[0], id: 'left', thai: 'ซ้าย', roman: 'sáai', en: 'left', tones: ['high' as const] },
-      { ...base[0], id: 'right', thai: 'ขวา', roman: 'khwǎa', en: 'right', tones: ['rising' as const] }];
+      { ...base[0], id: 'right', thai: 'ขวา', roman: 'kwǎa', en: 'right', tones: ['rising' as const] }];
     const lookup = { item: (id: string) => words.find((i) => i.id === id) };
     setCourseTasks([...course, seed.mr1], words);
     expect(meterItem(lookup, 'turn-left')?.thai).toBe('ซ้าย');

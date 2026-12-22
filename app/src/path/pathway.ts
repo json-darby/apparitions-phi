@@ -66,7 +66,7 @@ export const SPINE_EXTENSION: DaySpine[] = [
   { day: 44, script: 'Checkpoint 6: running text, tones on new voices', focus: 'Review', situation: 'Short task', culture: 'Festivals through the year', checkpoint: 'week' },
   { day: 45, script: 'Thai numerals ๑ ๒ ๓', focus: 'Banks, cash machines, exchange', situation: 'Change money', culture: 'Fees and card scams' },
   { day: 46, script: 'Reading transport signs', focus: 'Landmarks, sides, floors', situation: 'Find a place from a description', culture: 'Getting around Bangkok' },
-  { day: 47, script: 'Formal and royal words, recognition only', focus: 'Register up and down', situation: 'Talk to someone older', culture: 'Elder and younger: phîi and náwng' },
+  { day: 47, script: 'Formal and royal words, recognition only', focus: 'Register up and down', situation: 'Talk to someone older', culture: 'Elder and younger: pîi and nɔ́ɔng' },
   { day: 48, script: 'Writing a short message', focus: 'Invitations and replies', situation: 'Plan a night out', culture: 'Nightlife districts' },
   { day: 49, script: 'Reading a short story', focus: 'Describing people and places', situation: 'Describe your home town', culture: 'The regions of Thailand' },
   { day: 50, script: 'Fast-speech tone changes in practice', focus: 'Humour and teasing', situation: 'Banter at the market', culture: 'Sanùk' },

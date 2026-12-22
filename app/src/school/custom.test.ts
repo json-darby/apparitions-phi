@@ -21,8 +21,8 @@ const course = JSON.parse(readFileSync(resolve(__dirname, '../../public/content/
 const lex = courseLexicon(course.items);
 
 const W = (s: string): DraftWord[] => s.split(' ').map((p) => ({ thai: p.split('|')[0], roman: p.split('|')[1] }));
-const M = (s: string) => W(`${s} ครับ|khráp`);
-const F = (s: string, q = false) => W(`${s} ${q ? 'คะ|khá' : 'ค่ะ|khâ'}`);
+const M = (s: string) => W(`${s} ครับ|kráp`);
+const F = (s: string, q = false) => W(`${s} ${q ? 'คะ|ká' : 'ค่ะ|kâ'}`);
 
 const DRAFT: CustomDraft = {
   title: 'Renting a scooter', scenario: 'renting a scooter', adult: false, door: 'l1', dropped: 1, mock: true,
@@ -38,7 +38,7 @@ const DRAFT: CustomDraft = {
   ],
   frames: [
     {
-      id: 'f1', en: 'Do you have ___?', m: { thai: 'มี ___ ไหมครับ', roman: 'mii ___ mǎi khráp' }, f: { thai: 'มี ___ ไหมคะ', roman: 'mii ___ mǎi khá' },
+      id: 'f1', en: 'Do you have ___?', m: { thai: 'มี ___ ไหมครับ', roman: 'mii ___ mǎi kráp' }, f: { thai: 'มี ___ ไหมคะ', roman: 'mii ___ mǎi ká' },
       words: [
         { id: 'w1', en: 'a helmet', word: W('หมวกกันน็อก|mùak-gan-náwk'), m: M('มี|mii หมวกกันน็อก|mùak-gan-náwk ไหม|mǎi'), f: F('มี|mii หมวกกันน็อก|mùak-gan-náwk ไหม|mǎi', true) },
         { id: 'w2', en: 'insurance', word: W('ประกัน|bprà-gan'), m: M('มี|mii ประกัน|bprà-gan ไหม|mǎi'), f: F('มี|mii ประกัน|bprà-gan ไหม|mǎi', true) },
@@ -55,14 +55,14 @@ function kv() {
 
 describe('a server draft on the device', () => {
   it('takes tones from the romanisation marks', () => {
-    expect(romanTones('sà-wàt-dii khráp')).toEqual(['low', 'low', 'mid', 'high']);
+    expect(romanTones('sà-wàt-dii kráp')).toEqual(['low', 'low', 'mid', 'high']);
     expect(romanTones('mǎi thâo-rài')).toEqual(['rising', 'falling', 'low']);
     expect(romanTones('rʉ̌ʉ')).toEqual(['rising']);
   });
 
   it('gives course words the course’s romanisation, tones and item id; counts the rest as new', () => {
     const f = draftForm(W('มี|mee ไหม|mai ครับ|krap'), lex);
-    expect(f.roman).toBe('mii mǎi khráp');
+    expect(f.roman).toBe('mii mǎi kráp');
     expect(f.tones).toEqual(['mid', 'rising', 'high']);
     expect(f.items).toEqual(['have-or-there-is', 'mai-q', 'khrap']);
     const r = draftToRecord(DRAFT, lex, { id: 'mine-x', now: 1 });
@@ -107,7 +107,7 @@ describe('a server draft on the device', () => {
     const door = dropLine(r, 'mine.mine-x.l1');
     expect(door.section.door).toBe('mine.mine-x.l2');
 
-    const rw = replaceLine(r, 'mine.mine-x.l2', { id: 'x', en: 'Can I look first?', m: M('ขอ|khǎw ดู|duu ก่อน|gàawn ได้|dâai ไหม|mǎi'), f: F('ขอ|khǎw ดู|duu ก่อน|gàawn ได้|dâai ไหม|mǎi', true), replies: [] }, lex);
+    const rw = replaceLine(r, 'mine.mine-x.l2', { id: 'x', en: 'Can I look first?', m: M('ขอ|kɔ̌ɔ ดู|duu ก่อน|gàawn ได้|dâai ไหม|mǎi'), f: F('ขอ|kɔ̌ɔ ดู|duu ก่อน|gàawn ได้|dâai ไหม|mǎi', true), replies: [] }, lex);
     const l2 = rw.section.lines[1];
     expect(l2).toMatchObject({ id: 'mine.mine-x.l2', en: 'Can I look first?', replies: [] });
     expect(l2.f.thai).toBe('ขอดูก่อนได้ไหมคะ');

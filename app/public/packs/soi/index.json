@@ -1,0 +1,60 @@
+{
+ "frames": 4,
+ "credit": "AI-generated (image model); matte by BiRefNet (MIT)",
+ "things": {
+  "shrine": {
+   "x": 135.5,
+   "foot": 713.6,
+   "h": 244.2,
+   "aspect": 1.0
+  },
+  "clock": {
+   "x": 346.2,
+   "foot": 720.3,
+   "h": 374.7,
+   "aspect": 0.277
+  },
+  "calendar": {
+   "x": 570.4,
+   "foot": 716.9,
+   "h": 227.5,
+   "aspect": 0.5147
+  },
+  "money": {
+   "x": 799.5,
+   "foot": 710.2,
+   "h": 204.1,
+   "aspect": 0.851
+  },
+  "scales": {
+   "x": 1032.0,
+   "foot": 710.2,
+   "h": 224.1,
+   "aspect": 1.1784
+  },
+  "clothes": {
+   "x": 1251.1,
+   "foot": 700.2,
+   "h": 214.1,
+   "aspect": 0.9689
+  },
+  "radio": {
+   "x": 1487.0,
+   "foot": 716.9,
+   "h": 174.0,
+   "aspect": 0.8273
+  },
+  "phone": {
+   "x": 1704.4,
+   "foot": 680.1,
+   "h": 163.9,
+   "aspect": 0.9593
+  },
+  "map": {
+   "x": 1940.6,
+   "foot": 750.4,
+   "h": 204.1,
+   "aspect": 1.051
+  }
+ }
+}
