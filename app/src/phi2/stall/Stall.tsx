@@ -212,7 +212,7 @@ function SayStep({ ts, again }: { ts: TopicStep; again: () => void }) {
     const line = c.line?.[settings.identity === 'f' ? 'f' : 'm'];
     const target = line ? { thai: line[0], roman: line[1], en: c.cue } : { ...sayTarget(it, settings.identity), en: c.cue };
     return {
-      scene: c.scene, cue: c.cue, ref: `item:${c.item}`, fresh: !engine.isIntroduced(`item:${c.item}`), target,
+      toSomeone: true, scene: c.scene, cue: c.cue, ref: `item:${c.item}`, fresh: !engine.isIntroduced(`item:${c.item}`), target,
       model: { ref: 'ref' in target ? target.ref : undefined, thai: target.thai, roman: target.roman, tones: 'tones' in target ? target.tones : undefined, voice: myVoiceFor(settings), speaker: 'You, modelled' },
     };
   }));

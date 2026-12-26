@@ -7,6 +7,7 @@ import { useApp } from '../../app/context';
 import { Link, useRoute } from '../../app/router';
 import type { PlayRequest } from '../../audio/sound';
 import { PlayIcon } from '../../audio/SoundLayer';
+import { SAY_TO } from '../../content/polite';
 import type { Item, VoiceId } from '../../content/types';
 import { myVoiceFor } from '../../core/settings';
 import { Six } from '../../engine/grade';
@@ -16,7 +17,7 @@ import { Face } from '../../street/parts/Face';
 import { FitText } from '../../ui/FitText';
 import { Label, Screen, TopBar } from '../../ui/kit';
 import { ThaiLine } from '../../ui/ThaiLine';
-import { sayRound } from '../say/cues';
+import { CUES, sayRound } from '../say/cues';
 import { SayRun, type SpokenCue } from '../say/SayRun';
 import { earlierRefs, topicById, type TopicStep } from '../session';
 import { Bubble, Next, Rate, Replay, Shell, useMeet, useVoice, type Mark } from '../stall/parts';
@@ -66,13 +67,15 @@ function SayStep({ ts, again }: { ts: TopicStep; again: () => void }) {
       const it = content.item(`item:${c.id}`)!;
       const ref = `item:${it.id}`;
       const fresh = !engine.isIntroduced(ref);
+      // a written situation or a whole sentence is said to somebody; a word on its own only when it is that kind of phrase
+      const toSomeone = c.say === 'example' || SAY_TO.has(it.id) || !!CUES[ts.topic.id]?.some((x) => x.id === c.id && x.scene === c.scene);
       if (c.say === 'example' && it.example) {
         const s = it.example.forms?.[f ? 'f' : 'm'] ?? it.example;
         const target = { ref: `line:example.${it.id}`, thai: s.thai, roman: s.roman, en: c.cue };
-        return { scene: c.scene, cue: c.cue, ref, fresh, target, model: { ref: target.ref, thai: s.thai, roman: s.roman, voice: mine, speaker: 'You, modelled' } };
+        return { toSomeone, scene: c.scene, cue: c.cue, ref, fresh, target, model: { ref: target.ref, thai: s.thai, roman: s.roman, voice: mine, speaker: 'You, modelled' } };
       }
       const target = { ...sayTarget(it, settings.identity), en: c.cue };
-      return { scene: c.scene, cue: c.cue, ref, fresh, target, model: { ref, thai: target.thai, roman: target.roman, tones: target.tones, voice: voiceFor(it, mine), speaker: 'You, modelled' } };
+      return { toSomeone, scene: c.scene, cue: c.cue, ref, fresh, target, model: { ref, thai: target.thai, roman: target.roman, tones: target.tones, voice: voiceFor(it, mine), speaker: 'You, modelled' } };
     });
   });
   const who = ts.topic.id.length % 2 ? 'nok' : 'ton';

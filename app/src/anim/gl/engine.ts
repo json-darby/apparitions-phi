@@ -16,7 +16,7 @@
 //  - reduced motion (app setting or OS) renders one still frame
 //  - context loss: everything is rebuilt lazily on restore
 
-import { allocateGrids, densityFull, DENSITY_DESKTOP, DENSITY_PHONE, hash1, QualityMonitor, springStep, type QualityLevel } from '../core/math';
+import { allocateGrids, densityFull, DENSITY_DESKTOP, DENSITY_PHONE, FACE_ROWS, hash1, QualityMonitor, springStep, type QualityLevel } from '../core/math';
 import { CLOUD_VS, DOT_FS, FULL_VS, PART_VS } from './glsl';
 
 export type GL = WebGLRenderingContext;
@@ -76,6 +76,8 @@ export interface DotScene {
   paint2D?(ctx: CanvasRenderingContext2D, w: number, h: number): void;
   /** false to opt out of touch scatter */
   scatter?: boolean;
+  /** a portrait drawn in rows: finer on ordinary computer screens */
+  portrait?: boolean;
   /** a scene that fills the screen for a few seconds: drawn at the phone's own sharpness while it keeps up */
   fine?: boolean;
   /** true when the scene turns toward the pointer or tilt */
@@ -214,7 +216,8 @@ export class Engine {
     this.capable = (mem == null || mem >= 6) && (navigator.hardwareConcurrency || 4) >= (this.phone ? 6 : 4);
     try {
       const q = Number(localStorage.getItem(QKEY));
-      if (q === 1 || q === 2) this.quality = q;
+      // only a phone starts low because it was slow before: a computer or tablet that stuttered once gets full quality next time
+      if (this.phone && (q === 1 || q === 2)) this.quality = q;
     } catch {
       /* storage blocked */
     }
@@ -698,9 +701,12 @@ export class Engine {
 
     // dot budget across everything drawn this frame
     const full = this.quality >= 2 && this.capable;
-    const dens = full ? densityFull(devicePixelRatio || 1, this.phone) : this.phone ? DENSITY_PHONE : DENSITY_DESKTOP;
-    const scale = this.densityScale * (this.quality >= 2 ? 1 : 0.72);
-    const ns = allocateGrids(todo.map((i) => ({ side: Math.min(i.cssW, i.cssH), aspect: Math.max(i.cssW, i.cssH) / Math.max(1, Math.min(i.cssW, i.cssH)) })), dens, scale);
+    // an ordinary computer screen keeps its rows when it is slow, and gives up the finer drawing instead
+    const plain = !this.phone && (devicePixelRatio || 1) < 2;
+    const dens = full || (plain && this.capable) ? densityFull(devicePixelRatio || 1, this.phone) : this.phone ? DENSITY_PHONE : DENSITY_DESKTOP;
+    const scale = this.densityScale * (this.quality >= 2 || plain ? 1 : 0.72);
+    const closer = (i: Inst) => (full && plain && i.scene.portrait ? FACE_ROWS.closer : 1);
+    const ns = allocateGrids(todo.map((i) => ({ side: Math.min(i.cssW, i.cssH) * closer(i), aspect: Math.max(i.cssW, i.cssH) / Math.max(1, Math.min(i.cssW, i.cssH)) })), dens, scale);
 
     // device px per canvas
     const dprCap = full ? 3 : this.phone ? 2 : this.quality >= 2 ? 2 : 1.5;
@@ -709,7 +715,7 @@ export class Engine {
     let needH = 0;
     for (const i of todo) {
       const fine = !!i.scene.fine && this.quality >= 2;
-      const dpr = Math.min(devicePixelRatio || 1, fine ? 3 : dprCap, (fine ? 1600 : maxSide) / Math.max(i.cssW, i.cssH));
+      const dpr = Math.min((devicePixelRatio || 1) * (closer(i) > 1 ? FACE_ROWS.drawn : 1), fine ? 3 : dprCap, (fine ? 1600 : maxSide) / Math.max(i.cssW, i.cssH));
       i.pw = Math.max(1, Math.round(i.cssW * dpr));
       i.ph = Math.max(1, Math.round(i.cssH * dpr));
       needW = Math.max(needW, i.pw);

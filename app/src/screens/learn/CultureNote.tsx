@@ -8,7 +8,10 @@ import { PlayIcon } from '../../audio/SoundLayer';
 import { Apparition, ObjectTurn, Sequence, type SequenceName } from '../../anim';
 import type { CultureNote as Note_, Item } from '../../content/types';
 import { KeyHints, Label, Note, Screen, TopBar } from '../../ui/kit';
+import { myVoiceFor } from '../../core/settings';
 import { useKeys } from '../../input/keys';
+import { listenForm } from './parts/common';
+import { SaidRoman, SaidThai } from './parts/Said';
 import './learn.css';
 import { ContinueLink } from '../../ui/NextStep';
 
@@ -22,7 +25,7 @@ const ART: Record<string, { object?: string; who?: string; moment?: SequenceName
 };
 
 export default function CultureNote() {
-  const { engine, content, sound, reducedMotion } = useApp();
+  const { engine, content, sound, settings, reducedMotion } = useApp();
   const { device } = useDevice();
   const { query } = useRoute();
   const today = engine.day();
@@ -84,13 +87,13 @@ export default function CultureNote() {
                       className="iconbtn ghost"
                       style={{ width: 36, height: 36 }}
                       aria-label={`Hear ${it.en}`}
-                      onClick={() => sound.play({ ref: `item:${it.id}`, thai: it.thai, roman: it.roman, en: it.en, tones: it.tones })}
+                      onClick={() => sound.play(listenForm(it, myVoiceFor(settings)))}
                     >
                       <PlayIcon size={14} />
                     </button>
                     <span>
-                      <span className="thai-m" lang="th">{it.thai}</span>
-                      <span className="small" style={{ display: 'block' }}>{it.roman}</span>
+                      <span className="thai-m" lang="th"><SaidThai it={it} /></span>
+                      <span className="small" style={{ display: 'block' }}><SaidRoman it={it} /></span>
                     </span>
                   </span>
                   <span className="row-right">{it.en}</span>

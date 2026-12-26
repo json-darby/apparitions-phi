@@ -6,6 +6,7 @@ import { useApp, useStoreVersion } from '../app/context';
 import { Link } from '../app/router';
 import { Label, Screen, TopBar } from '../ui/kit';
 import { describe } from '../screens/learn/parts/common';
+import { SaidRoman, SaidThai } from '../screens/learn/parts/Said';
 import { fundamentalOf, knownNow, reachOf } from './fundamentals';
 import { GRID } from './grid.data';
 import { computePhi2, writeProgress } from './progress';
@@ -123,7 +124,7 @@ export default function Topic({ params }: { params: Record<string, string> }) {
           {words.map((w) => (
             <div key={w.ref} className="row" style={{ cursor: 'default' }}>
               <span>
-                <span className="thai" lang="th">{w.thai}</span> <span className="small">{w.roman}</span>
+                <span className="thai" lang="th">{w.item ? <SaidThai it={w.item} /> : w.thai}</span> <span className="small">{w.item ? <SaidRoman it={w.item} /> : w.roman}</span>
               </span>
               <span className="row-right small">{w.en}</span>
             </div>

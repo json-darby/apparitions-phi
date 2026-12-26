@@ -9,7 +9,8 @@ import type { PlayRequest } from '../../audio/sound';
 import type { Item, VoiceId } from '../../content/types';
 import type { Six } from '../../engine/grade';
 import { useKeys } from '../../input/keys';
-import { clipVoices, listenForm, VOICE_WHO } from '../../screens/learn/parts/common';
+import { clipVoices, isFemale, listenForm, VOICE_WHO } from '../../screens/learn/parts/common';
+import { SaidRoman, SaidThai } from '../../screens/learn/parts/Said';
 import { Face } from '../../street/parts/Face';
 import { FitText } from '../../ui/FitText';
 import { Label, Screen, TopBar } from '../../ui/kit';
@@ -175,7 +176,7 @@ function Run({ ts, again }: { ts: TopicStep | null; again: () => void }) {
   const mark = (id: string): Mark => (!ans ? '' : ids[0] === id ? 'right' : ans.picks[0] === id ? 'wrong' : '');
   const HINT = { mean: 'What does it mean?', which: 'Which one was it?', number: 'Which number?', price: 'How much is it?', order: 'Three in a row. Tap them in order.' };
   const said = q.kind === 'order'
-    ? { who: 'In order', thai: lines.map((l) => l.it.thai).join(' · '), roman: lines.map((l) => l.it.roman).join(' · '), en: lines.map((l) => l.it.en).join(' · ') }
+    ? { who: 'In order', thai: lines.map((l) => l.req.thai).join(' · '), roman: lines.map((l) => l.req.roman ?? '').join(' · '), en: lines.map((l) => l.it.en).join(' · ') }
     : { who: cap(l0.who), thai: l0.req.thai, roman: l0.req.roman ?? '', en: q.kind === 'price' ? `${q.baht.toLocaleString('en-GB')} baht` : l0.it.en };
 
   return (
@@ -184,7 +185,7 @@ function Run({ ts, again }: { ts: TopicStep | null; again: () => void }) {
         : <Next onNext={go} note={step.retry ? 'It comes back in your next review.' : 'Not quite. It comes round again before the end.'} />}>
       <Bubble say={ans || q.kind !== 'order' ? said : { ...said, who: 'Listen' }} open={!!ans} hidden={HINT[q.kind]} />
       {q.kind === 'mean' && <Meanings options={q.options} mark={mark} disabled={!!ans} onPick={(id) => answer(id === q.id, [id])} />}
-      {q.kind === 'which' && <Close options={q.options} mark={mark} disabled={!!ans} onPick={(id) => answer(id === q.id, [id])} />}
+      {q.kind === 'which' && <Close sex={l0.req.voice && isFemale(l0.req.voice) ? 'f' : 'm'} options={q.options} mark={mark} disabled={!!ans} onPick={(id) => answer(id === q.id, [id])} />}
       {(q.kind === 'number' || q.kind === 'price') && (
         <>
           <Amount value={typed} was={q.kind === 'price' ? q.baht : q.value} unit={q.kind === 'price' ? 'baht' : ''} state={!ans ? 'typing' : ans.ok ? 'right' : 'wrong'} />
@@ -208,7 +209,8 @@ function Run({ ts, again }: { ts: TopicStep | null; again: () => void }) {
   );
 }
 
-function Close({ options, onPick, mark, disabled }: { options: string[]; onPick: (id: string) => void; mark: (id: string) => Mark; disabled: boolean }) {
+/** The endings come with the answer: before it, one word with ครับ among three without would give it away. */
+function Close({ options, onPick, mark, disabled, sex }: { sex?: 'm' | 'f'; options: string[]; onPick: (id: string) => void; mark: (id: string) => Mark; disabled: boolean }) {
   const { content } = useApp();
   useKeys((a) => { if (a.type === 'rate' && a.n <= options.length) { onPick(options[a.n - 1]); return true; } }, !disabled);
   return (
@@ -217,8 +219,8 @@ function Close({ options, onPick, mark, disabled }: { options: string[]; onPick:
         const it = content.item(`item:${id}`)!;
         return (
           <button key={id} type="button" className={`stall-line ${mark(id)}`} disabled={disabled} onClick={() => onPick(id)}>
-            <span className="thai" lang="th"><ThaiLine thai={it.thai} /></span>
-            <span className="roman">{it.roman}{disabled ? ` · ${it.en}` : ''}</span>
+            <span className="thai" lang="th">{disabled ? <SaidThai it={it} sex={sex} /> : <ThaiLine thai={it.thai} />}</span>
+            <span className="roman">{disabled ? <SaidRoman it={it} sex={sex} /> : it.roman}{disabled ? ` · ${it.en}` : ''}</span>
           </button>
         );
       })}

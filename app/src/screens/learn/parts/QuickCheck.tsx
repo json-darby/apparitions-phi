@@ -14,14 +14,16 @@ import { useKeys } from '../../../input/keys';
 import { FitText } from '../../../ui/FitText';
 import { KeyHints, Label, RunRail } from '../../../ui/kit';
 import { Choices, type Choice } from './Choices';
-import { VOICE_ORDER, clipVoices, letterPlay, listenForm, pick, type Shown } from './common';
+import { sayForm } from '../../../content/repo';
+import { SaidRoman, SaidThai } from './Said';
+import { VOICE_ORDER, clipVoices, isFemale, letterPlay, listenForm, pick, type Shown } from './common';
 import { buildCheck, withRetry, type CheckQ } from './lesson';
 
 /** A right answer moves on by itself after this long (and after its clip ends). */
 const RIGHT_MS = 700;
 
 export function QuickCheck({ group, earlier, onDone, onBack }: { group: Shown[]; earlier: Shown[]; onDone: () => void; onBack: () => void }) {
-  const { sound } = useApp();
+  const { sound, settings } = useApp();
   const { device } = useDevice();
   const [queue, setQueue] = useState<CheckQ[]>(() => buildCheck(group, earlier));
   const [at, setAt] = useState(0);
@@ -56,7 +58,10 @@ export function QuickCheck({ group, earlier, onDone, onBack }: { group: Shown[];
     if (!q) return;
     // a voice with a clean clip of this word, where there is one
     const clean = target?.item ? clipVoices(target.item) : [];
-    voice.current = pick(clean.length ? clean : VOICE_ORDER);
+    // picking the Thai by eye: your own kind of voice says it, so its ending is the one you picked
+    const all = clean.length ? clean : VOICE_ORDER;
+    const own = q.kind === 'meaning' ? all.filter((v) => isFemale(v) === (settings.identity === 'f')) : all;
+    voice.current = pick(own.length ? own : all);
     if (q.kind !== 'meaning') void play();
     return () => sound.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -104,16 +109,18 @@ export function QuickCheck({ group, earlier, onDone, onBack }: { group: Shown[];
     if (q.kind === 'hear') return { id: ref, label: s.en };
     // a letter's sound shows once answered; its line is kept from the start
     if (q.kind === 'letter') return { id: ref, label: s.thai, thai: true, sub: chosen != null ? s.roman : undefined };
-    return { id: ref, label: s.thai, thai: true, sub: s.roman };
+    const f = s.item ? sayForm(s.item, settings.identity) : s;
+    return { id: ref, label: f.thai, thai: true, sub: f.roman };
   });
   const ok = chosen === q.ref;
+  const heardBy = isFemale(voice.current) ? 'f' as const : 'm' as const;
   const answer = target.letter ? (
     <>
       <span className="thai" lang="th">{target.thai}</span> is {target.roman}.
     </>
   ) : (
     <>
-      <span className="thai" lang="th">{target.thai}</span> · {target.roman} · {target.en}.
+      <span className="thai" lang="th">{target.item ? <SaidThai it={target.item} sex={heardBy} /> : target.thai}</span> · {target.item ? <SaidRoman it={target.item} sex={heardBy} /> : target.roman} · {target.en}.
     </>
   );
 

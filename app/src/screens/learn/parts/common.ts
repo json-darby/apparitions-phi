@@ -26,10 +26,10 @@ export function pick<T>(a: T[], rand = Math.random): T {
 }
 
 /** Tone of the polite ending added by sayForm. */
-function politeTone(it: Item, identity: Identity): Tone | null {
+function politeTone(it: Item, me: Identity): Tone | null {
   if (!it.polite) return null;
-  if (identity === 'm') return 'high';
-  return it.polite === 'question' ? 'high' : 'falling';
+  if ((it.speaker ?? me) === 'm') return 'high';
+  return it.polite === 'question' || it.thai.endsWith('นะ') ? 'high' : 'falling';
 }
 
 /** What the learner says, with tones for the pitch line. */

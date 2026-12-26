@@ -9,7 +9,9 @@ import type { PlayRequest } from '../../audio/sound';
 import type { Content } from '../../content/repo';
 import { myVoiceFor, type Settings } from '../../core/settings';
 import type { VoiceId } from '../../content/types';
+import { endingToAdd } from '../../content/polite';
 import { clipVoices, isFemale, listenForm } from '../../screens/learn/parts/common';
+import { Ending } from '../../screens/learn/parts/Said';
 import { FitText } from '../../ui/FitText';
 import { Label, ListHead, Row, Screen, Sheet, TopBar } from '../../ui/kit';
 import { ThaiLine } from '../../ui/ThaiLine';
@@ -17,7 +19,7 @@ import { clipUrls, useSavedClips } from './offline';
 import { CITIES, englishOf, PLACES } from './phrases';
 import './trip.css';
 
-export interface Phrase { ref: string; thai: string; roman: string; en: string; req: PlayRequest }
+export interface Phrase { ref: string; thai: string; roman: string; en: string; req: PlayRequest; /** the polite ending the recording leaves out */ add: { thai: string; roman: string } | null }
 
 const EVERY = [...new Set([...PLACES.flatMap((p) => p.refs), ...CITIES.flatMap((c) => c.notes.flatMap((n) => n.say ?? []))])];
 
@@ -36,13 +38,13 @@ export function phraseOf(content: Content, ref: string, voice: VoiceId): Phrase 
     // a word one sex says is still said by you: your own voice first, then the other of your sex
     const own = clipVoices(it).find((v) => v === voice) ?? clipVoices(it).find((v) => isFemale(v) === isFemale(voice)) ?? voice;
     const req = listenForm(it, own);
-    return { ref, thai: req.thai, roman: req.roman ?? '', en: englishOf(ref, it.en), req };
+    return { ref, thai: req.thai, roman: req.roman ?? '', en: englishOf(ref, it.en), req, add: ref === 'item:thief' ? null : endingToAdd(req.thai, it.speaker ?? g) };
   }
   const l = content.lines.get(ref.slice(5));
   if (!l) return null;
   const f = l.forms?.[g] ?? l;
   const roman = f.roman ?? l.roman ?? '';
-  return { ref, thai: f.thai, roman, en: l.en ?? '', req: { ref, thai: f.thai, roman, en: l.en, voice } };
+  return { ref, thai: f.thai, roman, en: l.en ?? '', req: { ref, thai: f.thai, roman, en: l.en, voice }, add: endingToAdd(f.thai, g) };
 }
 
 const KEY = 'phi.trip.used';
@@ -74,7 +76,7 @@ export default function Trip() {
   const line = (x: Phrase) => (
     <button key={x.ref} type="button" className="pb-line" onClick={() => show(x)}>
       <span className="pb-play" aria-hidden="true"><PlayIcon size={14} /></span>
-      <span className="pb-words"><b>{x.en}</b><span className="thai" lang="th"><ThaiLine thai={x.thai} /></span><span className="roman">{x.roman}</span></span>
+      <span className="pb-words"><b>{x.en}</b><span className="thai" lang="th"><ThaiLine thai={x.thai} />{x.add && <Ending text={x.add.thai} thai />}</span><span className="roman">{x.roman}{x.add && <Ending text={x.add.roman} />}</span></span>
     </button>
   );
   const close = () => { sound.stop(); setOpen(null); };
@@ -82,8 +84,8 @@ export default function Trip() {
     <Sheet label={open.en} onClose={close}>
       <div className="pb-show">
         <div role="status"><Label>{!silent ? 'Hold it up, or say it with the voice' : sound.mode === 'captions' ? 'Sound is off in Settings' : navigator.onLine ? 'The voice could not play just now' : 'No signal, voice not saved yet'}</Label></div>
-        <p className="thai pb-big" lang="th"><ThaiLine thai={open.thai} /></p>
-        <FitText className="roman" min={12} lines={2}>{open.roman}</FitText>
+        <p className="thai pb-big" lang="th"><ThaiLine thai={open.thai} />{open.add && <Ending text={open.add.thai} thai />}</p>
+        <FitText className="roman" min={12} lines={2}>{open.roman}{open.add && <Ending text={open.add.roman} />}</FitText>
         <p className="body">{open.en}</p>
         <div className="btn-row">
           <button type="button" className="pill" onClick={() => play(open, true)}>Slow</button>

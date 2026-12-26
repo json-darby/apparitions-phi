@@ -11,6 +11,7 @@ import { SaveFiles } from './settings/SaveFiles';
 import { ResetProgress } from './settings/ResetProgress';
 import { formatSim, simulate } from '../engine/simulator';
 import { planWords } from '../path/pathway';
+import { checkNow, type Checked } from '../app/update';
 import { Line, Label, Screen, SectionHead, Seg, Toggle, TopBar } from '../ui/kit';
 import { fullscreenSupported, isStandalone } from '../app/fullscreen';
 import { SoundSettings } from '../audio/SoundSettings';
@@ -110,6 +111,25 @@ function InstallLine() {
   return (
     <Line title="Install as an app" note={note}>
       {st === 'ready' && <button className="pill small" onClick={() => void promptInstall()}>Install</button>}
+    </Line>
+  );
+}
+
+/** The version you have, and a way to ask for a newer one without touching anything you have learnt. */
+function UpdateLine() {
+  const [at, setAt] = useState<Checked | 'asking' | null>(null);
+  const built = new Date(`${__BUILD__.replace(' ', 'T')}Z`).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const note = {
+    asking: 'Checking…',
+    fetching: 'Getting the new version. The app restarts by itself.',
+    newest: 'You have the newest version.',
+    offline: 'No connection. Try again when you are online.',
+    failed: 'That did not finish. Try again.',
+  };
+  const busy = at === 'asking' || at === 'fetching';
+  return (
+    <Line title="Updates" note={<span role="status">{at ? note[at] : `Yours is from ${built}. Updating keeps your progress.`}</span>}>
+      <button className="pill small" disabled={busy} onClick={() => { setAt('asking'); void checkNow(setAt); }}>Check for updates</button>
     </Line>
   );
 }
@@ -241,7 +261,8 @@ export default function Settings() {
       </Line>
 
       <SectionHead title="About" />
-      <div className="stack gap-3 small" style={{ paddingBottom: 40 }}>
+      <UpdateLine />
+      <div className="stack gap-3 small" style={{ paddingTop: 16, paddingBottom: 40 }}>
         <p style={{ margin: 0 }}>
           The Thai text and audio are made and checked by machine: rule checks on spelling, tones and taught words, a
           second AI model, and every clip transcribed back. No native speaker has reviewed them yet, and the letter stroke

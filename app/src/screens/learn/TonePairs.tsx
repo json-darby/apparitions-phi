@@ -18,6 +18,7 @@ import { useKeys } from '../../input/keys';
 import { FitText } from '../../ui/FitText';
 import { KeyHints, Label, RunRail, Screen, TopBar } from '../../ui/kit';
 import { TONE_VERB, VOICE_NAME, VOICE_WHO, listenForm } from './parts/common';
+import { SaidThai } from './parts/Said';
 import { PairPitch, PitchLine, ToneRow, ToneShape } from './parts/ToneShape';
 import { MIN_WORDS, SESSION_ROUNDS, buildSession, labMaterial, makePair, measuredCurve, tallyConfusions, toneDifference, usableWords, type Pair, type Round } from './parts/toneLab';
 import './learn.css';
@@ -282,7 +283,7 @@ export default function TonePairs() {
           >
             <span className="kbd">{i + 1}</span>
             {/* one card size for every pair: a longer word gets smaller type */}
-            <FitText as="span" className="thai-xl pair-thai" lang="th" min={20}>{it.thai}</FitText>
+            <FitText as="span" className="thai-xl pair-thai" lang="th" min={20}><SaidThai it={it} /></FitText>
             <FitText as="span" className="small" lines={2} min={10} valign="top">{`${it.roman} · ${it.en}`}</FitText>
             {pairRound.tonal && (
               <>

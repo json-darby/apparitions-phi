@@ -8,6 +8,7 @@ import { PlayIcon, useSoundState } from '../../audio/SoundLayer';
 import type { Tone } from '../../content/types';
 import { Six } from '../../engine/grade';
 import { useKeys } from '../../input/keys';
+import { Ending } from '../../screens/learn/parts/Said';
 import { FitText } from '../../ui/FitText';
 import { Label, RunRail, Screen, TopBar } from '../../ui/kit';
 import { ThaiLine } from '../../ui/ThaiLine';
@@ -65,7 +66,7 @@ export function Shell({ title, parent, n, total, right, face, children, foot, cl
 }
 
 /** What was said: hidden while it is a listening question, then the script with its romanisation and meaning. */
-export function Bubble({ say, open, hidden = 'Listen' }: { say: Say; open: boolean; hidden?: string }) {
+export function Bubble({ say, open, hidden = 'Listen', add }: { say: Say; open: boolean; hidden?: string; /** a polite ending the recording leaves out, yours to add */ add?: { thai: string; roman: string } | null }) {
   // the name lights up while the clip plays (the usual sound chip would sit on the fruit)
   const { caption } = useSoundState();
   return (
@@ -73,8 +74,8 @@ export function Bubble({ say, open, hidden = 'Listen' }: { say: Say; open: boole
       <Label>{say.who}</Label>
       {open ? (
         <>
-          <FitText className="thai-l" lang="th" min={18}><ThaiLine thai={say.thai} /></FitText>
-          <FitText className="roman" min={11}>{say.roman}</FitText>
+          <FitText className="thai-l" lang="th" min={18}><ThaiLine thai={say.thai} />{add && <Ending text={add.thai} thai />}</FitText>
+          <FitText className="roman" min={11}>{say.roman}{add && <Ending text={add.roman} />}</FitText>
           <FitText className="small" min={10}>{say.en ?? ''}</FitText>
         </>
       ) : (

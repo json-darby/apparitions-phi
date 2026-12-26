@@ -236,7 +236,9 @@ export function loadContent(store: Store): Content {
 export type Identity = 'm' | 'f';
 
 /** The Thai the learner says, with the polite ending for their speaking identity. */
-export function sayForm(it: Item, identity: Identity): { thai: string; roman: string } {
+export function sayForm(it: Item, me: Identity): { thai: string; roman: string } {
+  // a word only women (or only men) say keeps their ending, whoever is learning it: ดิฉันค่ะ, never ดิฉันครับ
+  const identity = it.speaker ?? me;
   const base = it.forms ? it.forms[identity] : { thai: it.thai, roman: it.roman };
   if (!it.polite) return base;
   if (identity === 'm') return { thai: base.thai + 'ครับ', roman: `${base.roman} ${sp('kráp')}` };

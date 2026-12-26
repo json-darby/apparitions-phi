@@ -69,6 +69,12 @@
 .nr-hud button { pointer-events: auto; }
 .nr-top { position: absolute; top: var(--in-t); left: var(--in-l); right: var(--in-r); display: flex; justify-content: space-between; align-items: flex-start; }
 .nr-left { display: flex; gap: 12px; align-items: flex-start; }
+.nr-pair { display: grid; gap: 10px; }
+/* the microphone: quiet while it waits, a ring that moves with your voice while what you say counts, faint and struck through when off */
+.nr-ear { --lv: 0; position: relative; } .nr-ear svg { width: 21px; height: 21px; transition: opacity 0.2s; }
+.nr-ear[data-mic="on"] svg { opacity: 0.8; } .nr-ear[data-mic="off"] svg { opacity: 0.58; } .nr-ear[data-mic="wait"] svg { opacity: 0.7; }
+.nr-ear::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid #ff5a4f; opacity: 0; box-shadow: 0 0 0 calc(var(--lv) * 7px) rgba(255, 90, 79, 0.28); transition: opacity 0.25s; pointer-events: none; }
+.nr-ear[data-mic="now"]::after { opacity: 0.9; }
 .nr-time { display: grid; justify-items: start; text-shadow: 0 0 3px #000, 0 1px 10px rgba(0, 0, 0, 0.9); }
 .nr-time b { font-size: 38px; line-height: 1; letter-spacing: -0.045em; font-weight: 650; font-variant-numeric: tabular-nums; }
 .nr-time em { font-style: normal; color: #b4b4b4; font-size: 22px; }

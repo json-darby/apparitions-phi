@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { DotCanvas } from '../anim/DotCanvas';
 import { dotPx, type DotScene, type Engine, type FrameCtx, type GL } from '../anim/gl/engine';
 import { drawCloud, FINE, PLAIN } from '../anim/gl/draw';
-import { blinkAmount, fitScale, hashStr, hexToRgb, smooth } from '../anim/core/math';
+import { FACE_ROWS, blinkAmount, fitScale, hashStr, hexToRgb, smooth } from '../anim/core/math';
 import { loadManifest, loadPair } from '../anim/packs';
 import { PortraitSet } from '../anim/sources/faceScene';
 import { tinted, useFaceTint } from '../anim/tint';
@@ -53,6 +53,7 @@ const GATHER_S = 2.4;
 const LOOSE = 0.3;
 
 class GapScene implements DotScene {
+  readonly portrait = true;
   art: GapArt = GAP_ART[1][0]!;
   colour = MOON;
   private eng: Engine | null = null;
@@ -100,7 +101,9 @@ class GapScene implements DotScene {
     const yaw = c.still ? 0.04 : 0.1 * Math.sin(t * 0.29 + seed * 6) + 0.05 * Math.sin(t * 0.17);
     const aspect = A.person ? 1 : A.aspect!;
     const fit = fitScale(c.w / c.h, aspect, 'contain');
-    const ny = Math.max(48, Math.min(A.person ? 170 : 220, Math.round((c.h * fit[1]) / Math.max(A.person ? PITCH_PX : THING_PITCH_PX, ((A.person ? PITCH : THING_PITCH) * c.h) / c.cssH) / (c.quality >= 2 ? 1 : 1.25))));
+    // on an ordinary computer screen it is drawn at twice the size and scaled down: the spacing is still in screen pixels
+    const over = Math.max(1, c.h / c.cssH / (devicePixelRatio || 1));
+    const ny = Math.max(48, Math.min(A.person ? 170 : 220, Math.round((c.h * fit[1]) / Math.max((A.person ? (over > 1.5 ? 3 / FACE_ROWS.closer : PITCH_PX) : THING_PITCH_PX) * over, ((A.person ? PITCH : THING_PITCH) * c.h) / c.cssH) / (c.quality >= 2 ? 1 : 1.25))));
     const common = {
       a: tex.tex, ra: PLAIN, floor: 0.14, nx: Math.round(ny * 2 * aspect), ny, aspect, fit, pt: dotPx(ny, fit[1], c.h) * 0.62, colour: hexToRgb(this.colour), t, gat, near: LOOSE,
       clarity: 0.96 - 0.42 * slip, tear: 0.02 + 0.2 * (1 - gat) + 0.35 * slip, ...FINE,

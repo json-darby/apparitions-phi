@@ -143,6 +143,7 @@ export class PortraitSet {
 export class FaceScene implements DotScene {
   props: FaceProps = { who: 'you', mode: 'idle', expression: 'neutral', colour: '#2E9BFF', clarity: 1, pitch: null };
   wantsFollow = false;
+  readonly portrait = true;
   get fine() {
     return this.props.mode === 'glance' || this.props.mode === 'walkaway';
   }

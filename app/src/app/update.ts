@@ -32,6 +32,40 @@ function check() {
   void navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {});
 }
 
+export type Checked = 'newest' | 'fetching' | 'offline' | 'failed';
+
+/**
+ * Settings, "Check for updates": ask now, and if there is a newer version, fetch it and restart in it. Only the app's own files change.
+ * Progress lives in its own store, which nothing here touches. `tell` hears how it is going; after 'fetching' comes a restart, or 'failed'.
+ */
+export async function checkNow(tell: (s: Checked) => void, restart: () => void = () => location.reload()): Promise<void> {
+  // a newer version is already in place, and only this screen is the old one
+  if (ready) return restart();
+  const sw = navigator.serviceWorker;
+  let reg: ServiceWorkerRegistration | undefined;
+  try {
+    reg = await sw?.getRegistration();
+    // no kept copy (a private window, say): what is on the screen came from the server
+    if (!reg) return tell(navigator.onLine ? 'newest' : 'offline');
+    await reg.update();
+  } catch {
+    return tell('offline');
+  }
+  if (ready) return restart();
+  const next = reg.installing ?? reg.waiting;
+  if (!next) return tell(navigator.onLine ? 'newest' : 'offline');
+  tell('fetching');
+  let over = false;
+  const look = () => {
+    if (over || (next.state !== 'activated' && next.state !== 'redundant')) return;
+    over = true;
+    if (next.state === 'activated') restart();
+    else tell('failed');
+  };
+  next.addEventListener('statechange', look);
+  look();
+}
+
 /** Call once, in the app shell, with the current route. */
 export function useAutoUpdate(path: string): void {
   useEffect(() => {

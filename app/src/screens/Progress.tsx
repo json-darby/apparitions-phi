@@ -9,6 +9,7 @@ import { checkpointDays, spineFor } from '../path/pathway';
 import { Label, ListHead, Meter, Screen, Stat, TopBar } from '../ui/kit';
 import { GRID } from '../phi2/grid.data';
 import { computePhi2 } from '../phi2/progress';
+import { SaidThai } from './learn/parts/Said';
 import { FitText } from '../ui/FitText';
 import { Link } from '../app/router';
 
@@ -60,7 +61,7 @@ export default function Progress() {
           return (
             <div key={r} className="row" style={{ cursor: 'default' }}>
               <span className="hrow" style={{ gap: 10 }}>
-                <span className="thai">{it?.thai ?? l?.char ?? p?.frame}</span>
+                <span className="thai">{it ? <SaidThai it={it} /> : l?.char ?? p?.frame}</span>
                 <span className="small">{it?.en ?? l?.name ?? p?.en}</span>
               </span>
               <span className="row-right num">{Math.round(s * 100)}%</span>

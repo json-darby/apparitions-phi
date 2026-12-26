@@ -8,6 +8,7 @@ import type { PlayRequest, RecordTarget, SpeechScore } from '../../audio/sound';
 import { VERDICT } from '../../audio/verdict';
 import { MicIcon, PlayIcon, useSoundState } from '../../audio/SoundLayer';
 import { hasClip } from '../../audio/clip';
+import { endingToAdd } from '../../content/polite';
 import type { Tone } from '../../content/types';
 import { Six } from '../../engine/grade';
 import { Bubble, Rate, Shell, useVoice } from '../stall/parts';
@@ -24,6 +25,8 @@ export interface SpokenCue {
   model: PlayRequest;
   /** not met yet: heard first, so nobody is asked for a word they were never given */
   fresh?: boolean;
+  /** said to a person: where the recording has no polite ending, the one to add is shown */
+  toSomeone?: boolean;
   /** something to look at (a clock, say) */
   sight?: ReactNode;
 }
@@ -37,7 +40,7 @@ export function SayRun({ ts, title = 'Say', parent, cues, source, again, onMet, 
   still?: boolean;
   className?: string;
 }) {
-  const { engine, sound } = useApp();
+  const { engine, sound, settings } = useApp();
   const { recording } = useSoundState();
   const [at, setAt] = useState(0);
   const [phase, setPhase] = useState<'cue' | 'busy' | 'shown'>('cue');
@@ -98,7 +101,7 @@ export function SayRun({ ts, title = 'Say', parent, cues, source, again, onMet, 
         <p className="body">{cue.scene}</p>
         <h1 className="h-m">{cue.cue}</h1>
       </div>
-      <Bubble say={{ who: 'You', thai: cue.target.thai, roman: cue.target.roman ?? '', en: score?.word ? VERDICT[score.word].say : said || phase !== 'shown' ? '' : 'Nothing recorded. Say it now, then rate it.' }} open={open} hidden="Say it before you look" />
+      <Bubble add={cue.toSomeone ? endingToAdd(cue.target.thai, settings.identity) : null} say={{ who: 'You', thai: cue.target.thai, roman: cue.target.roman ?? '', en: score?.word ? VERDICT[score.word].say : said || phase !== 'shown' ? '' : 'Nothing recorded. Say it now, then rate it.' }} open={open} hidden="Say it before you look" />
       {phase === 'shown' && (
         <div className="stall-replay">
           {voiced && <button type="button" className="pill small" onClick={() => model()}><PlayIcon size={13} /> Hear it</button>}

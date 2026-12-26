@@ -87,12 +87,12 @@ export function LetterFromDots({ char, strokes = null, colour = '#E8E8E8', size 
 }
 
 /** A face dissolves and its dots re-form as the word just said. Replays when `cue` changes. */
-export function FaceToWord({ who, thai, colour, cue, onDone, style }: { who: string; thai: string; colour?: string; cue?: number; onDone?: () => void; style?: CSSProperties }) {
+export function FaceToWord({ who, thai, colour, cue, onDone, onFace, style }: { who: string; thai: string; colour?: string; cue?: number; onDone?: () => void; onFace?: () => void; style?: CSSProperties }) {
   const rm = useReducedMotionSafe();
   const [scene] = useState(() => new FaceToWordScene());
   useFaceTint();
-  scene.props = { who, thai, colour: tinted(colour ?? personColour(who)), onDone };
-  return <DotCanvas scene={scene} still={rm} cue={cue} label={`${personName(who)} says ${thai}`} style={{ width: '100%', minHeight: 240, ...style }} />;
+  scene.props = { who, thai, colour: tinted(colour ?? personColour(who)), onDone, onFace };
+  return <DotCanvas scene={scene} still={rm} cue={cue} label={`${personName(who)} says ${thai}`} style={{ width: '100%', ...style }} />;
 }
 
 /** A frame sequence (stop motion) replayed as dots. Replays when `cue` changes. The glance and the walk-away need no clip: they are

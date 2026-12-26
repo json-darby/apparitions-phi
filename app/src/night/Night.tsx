@@ -23,7 +23,7 @@ type Phase = 'load' | 'title' | 'words' | 'mic' | 'hello' | 'where' | 'ride' | '
 interface Pick { id: string; path: Street[]; time: number }
 interface Hud {
   phase: Phase; mode: Mode; /** the ways you can go at the junction ahead, while it is time to choose */ ask: Way[] | null; stop: boolean; /** turning round is the quick way out of this */ turnBack: false | 'behind' | 'quicker'; /** in a free ride: there is room to turn round here */ room: boolean;
-  best: Way | null; /** on the clock, as it is shown */ left: string; you: number; map: number; behind: number; place: Say | null; heard: { say: Say; ok: boolean } | null; note: string; mic: 'off' | 'wait' | 'on' | 'blocked'; paused: boolean; picks: Place[]; met: number; sheet: boolean; pick: Pick | null; calls: number; right: number; hint: boolean; hand: 'right' | 'left'; /** you want to be heard */ ears: boolean; /** the song that has just come on, for a moment */ playing: { thai: string; roman: string; en: string } | null;
+  best: Way | null; /** on the clock, as it is shown */ left: string; you: number; map: number; behind: number; place: Say | null; heard: { say: Say; ok: boolean } | null; note: string; mic: 'off' | 'wait' | 'on' | 'blocked'; paused: boolean; picks: Place[]; met: number; sheet: boolean; pick: Pick | null; calls: number; right: number; hint: boolean; hand: 'right' | 'left'; /** you want to be heard */ ears: boolean; /** what you say this moment counts */ keen: boolean; /** the song that has just come on, for a moment */ playing: { thai: string; roman: string; en: string } | null;
 }
 interface Memory { met: string[]; said: Record<string, number>; best: Record<string, number>; mic?: 'yes' | 'no'; hand?: 'left'; steered?: boolean }
 const KEY = 'phi-night-ride'; const recall = (): Memory => { try { return { met: [], said: {}, best: {}, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return { met: [], said: {}, best: {} }; } };
@@ -33,13 +33,14 @@ const SQUARE = 'M7 7 H17 V17 H7 Z', CROSS = 'M6 6 L18 18 M18 6 L6 18', ROUND = '
 
 /** the radio's own memory: which song, and whether it is on. Never part of the ride's older record */
 const RADIO = 'phi-night-ride-radio'; interface RadioMemory { song: string; on: boolean } const radio = (): RadioMemory => { try { return { song: 'heart', on: true, ...JSON.parse(localStorage.getItem(RADIO) ?? '{}') }; } catch { return { song: 'heart', on: true }; } };
+const MIC = 'M12 3.5 a3 3 0 0 1 3 3 v5 a3 3 0 0 1 -6 0 v-5 a3 3 0 0 1 3 -3 M5.5 11 a6.5 6.5 0 0 0 13 0 M12 17.5 V20.5', NO_MIC = `${MIC} M4.5 3.5 L19.5 20.5`;
 function Glyph({ d }: { d: string }) { return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
 const Line = ({ s, big }: { s: Say; big?: boolean }) => <span className={`nr-line${big ? ' big' : ''}`}><b lang="th">{s.thai}</b><i>{s.roman}</i><small>{s.en}</small></span>;
 
 export default function Night() {
   const { content, settings, reducedMotion } = useApp(), sex = settings.identity === 'f' ? 'f' : 'm';
-  const root = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), mapCv = useRef<HTMLCanvasElement>(null), ring = useRef<HTMLSpanElement>(null), thumb = useRef<HTMLDivElement>(null), big = useRef<CityMapHandle>(null), [err, setErr] = useState('');
-  const [hud, setHud] = useState<Hud>({ phase: 'load', mode: 'map', ask: null, stop: false, turnBack: false, room: false, best: null, left: '', you: 0, map: 0, behind: 0, place: null, heard: null, note: '', mic: 'off', paused: false, picks: [], met: 0, sheet: false, pick: null, calls: 0, right: 0, hint: false, hand: 'right', ears: true, playing: null });
+  const root = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), mapCv = useRef<HTMLCanvasElement>(null), ring = useRef<HTMLSpanElement>(null), micRing = useRef<HTMLButtonElement>(null), thumb = useRef<HTMLDivElement>(null), big = useRef<CityMapHandle>(null), [err, setErr] = useState('');
+  const [hud, setHud] = useState<Hud>({ phase: 'load', mode: 'map', ask: null, stop: false, turnBack: false, room: false, best: null, left: '', you: 0, map: 0, behind: 0, place: null, heard: null, note: '', mic: 'off', paused: false, picks: [], met: 0, sheet: false, pick: null, calls: 0, right: 0, hint: false, hand: 'right', ears: true, keen: false, playing: null });
   const hudRef = useRef(hud); const put = useCallback((p: Partial<Hud>) => { const n = { ...hudRef.current, ...p }; if ((Object.keys(p) as (keyof Hud)[]).every((k) => n[k] === hudRef.current[k])) return; hudRef.current = n; setHud(n); }, []);
   const game = useRef<ReturnType<typeof makeGame> | null>(null);
 
@@ -90,10 +91,15 @@ export default function Night() {
       awake();
     };
     // the microphone: asked for once, on its own page, never while you are riding. It lets go whenever the ride is not on screen
-    const micOff = () => { ear?.close(); ear = null; if (hudRef.current.mic === 'on') put({ mic: 'off' }); };
+    let asked_ = false; const micOff = () => { ear?.close(); ear = null; if (hudRef.current.mic === 'on') put({ mic: 'off' }); };
     const micOn = (answered: () => void = () => {}) => {
       if (ear || opening || !ctx || document.hidden) { answered(); return; } opening = true; put({ mic: 'wait' });
-      Listener.open(ctx, answered).then((l) => { opening = false; if (closed || document.hidden || mem.mic === 'no') { l.close(); if (!closed) put({ mic: 'off' }); return; } ear = l; l.onLost = () => { if (ear === l) micOff(); }; l.onHeard = (h) => { if (h.id && h.sure) order(h.id, true); else if (h.score > 0.3 || h.id) { tell('Say that again'); sound?.moment('huh'); } }; put({ mic: 'on' }); }, (e: unknown) => { opening = false; const no = e instanceof DOMException && ['NotAllowedError', 'NotFoundError', 'SecurityError'].includes(e.name); if (!closed) put({ mic: no || !navigator.mediaDevices ? 'blocked' : 'off' }); answered(); });
+      Listener.open(ctx, answered).then((l) => { opening = false; if (closed || document.hidden || mem.mic === 'no') { l.close(); if (!closed) put({ mic: 'off' }); return; } ear = l; l.onLost = () => { if (ear === l) micOff(); }; l.onHeard = (h) => { if (h.id && h.sure) order(h.id, true); else if (h.score > 0.3 || h.id) { tell('Say that again'); sound?.moment('huh'); } }; put({ mic: 'on' }); if (asked_) tell('Microphone on'); asked_ = false; }, (e: unknown) => { opening = false; if (asked_ && !closed) tell('The browser is blocking the microphone'); asked_ = false; const no = e instanceof DOMException && ['NotAllowedError', 'NotFoundError', 'SecurityError'].includes(e.name); if (!closed) put({ mic: no || !navigator.mediaDevices ? 'blocked' : 'off' }); answered(); });
+    };
+    /** the button under Pause: on or off at any moment. If the browser is going to ask, the ride waits while it does */
+    const tapMic = () => {
+      if (hudRef.current.mic === 'on' || hudRef.current.mic === 'wait') { useMic(false); tell('Microphone off. Tap the turns'); return; }
+      void micState().then((s) => { if (closed) return; if (s === 'prompt') api.pause(); else asked_ = true; useMic(true); });
     };
     const useMic = (yes: boolean) => { mem.mic = yes ? 'yes' : 'no'; keep(); put({ ears: yes }); if (yes) micOn(); else { micOff(); put({ mic: 'off' }); } };
 
@@ -203,9 +209,9 @@ export default function Night() {
       const f = draw ? paint(dt) : null; if (draw) sound?.frame(hear(dt));
       hudT -= dt; if (hudT <= 0) {
         hudT = 0.12; const h2 = hudRef.current; if (h2.phase === 'ride' && !frozen()) { const worth = h2.mode === 'voice' ? false as const : worthTurning(); put({ left: clock(allow - you), behind: Math.round(you + lead.time * 0.82 - allow), best: bestWay(), turnBack: worth, room: h2.mode === 'free' && !dest && ride.canTurnBack, hint: !mem.steered && !h2.ask && !h2.stop && !worth }); }
-        if (ear) { const want = h2.paused ? [] : h2.phase === 'where' ? (h2.heard ? [] : h2.picks.map((q) => q.id)) : h2.phase !== 'ride' ? [] : h2.sheet ? all.map((q) => q.id) : h2.stop ? ['stop'] : h2.mode !== 'voice' && !ride.turn && !ride.late && ride.ahead < 150 ? ride.ways : []; ear.want(want); hearing = want.length > 0 && ear.speaking; sound?.listen(hearing); } else if (hearing) { hearing = false; sound?.listen(false); }
+        if (ear) { const want = h2.paused ? [] : h2.phase === 'where' ? (h2.heard ? [] : h2.picks.map((q) => q.id)) : h2.phase !== 'ride' ? [] : h2.sheet ? all.map((q) => q.id) : h2.stop ? ['stop'] : h2.mode !== 'voice' && !ride.turn && !ride.late && ride.ahead < 150 ? ride.ways : []; ear.want(want); if (h2.keen !== want.length > 0) put({ keen: want.length > 0 }); hearing = want.length > 0 && ear.speaking; sound?.listen(hearing); } else { if (h2.keen) put({ keen: false }); if (hearing) { hearing = false; sound?.listen(false); } }
       }
-      if (ring.current && ear) ring.current.style.setProperty('--lv', String(Math.min(1, ear.level * 9))); return f;
+      if (ear) { const lv = String(Math.min(1, ear.level * 9)); ring.current?.style.setProperty('--lv', lv); micRing.current?.style.setProperty('--lv', lv); } return f;
     };
     let shownW = 0, shownH = 0;
     const loop = (t: number) => {
@@ -241,7 +247,7 @@ export default function Night() {
     const popped = () => { if (!guard) return; const h = hudRef.current; if (h.phase === 'ride' && !h.paused) { history.pushState({ night: 1 }, '', location.href); if (h.sheet) sheet(false); else pause(true); } else { guard = false; title(); } };
     document.addEventListener('visibilitychange', hidden); addEventListener('blur', blur); addEventListener('pagehide', blur); addEventListener('popstate', popped); addEventListener('pointerdown', touched, true);
     const leave = () => { talk++; if (guard) { guard = false; addEventListener('popstate', () => back('/explore'), { once: true }); history.back(); } else back('/explore'); };
-    const api = { world, ride, gl, all, words, hands, mem, start, order, choose, speak, pause, sheet, pick, turnBack, step, hear, afterWords, answer, useMic, greet, micOn, steady, leave, title, now, live,
+    const api = { world, ride, gl, all, words, hands, mem, start, order, choose, speak, pause, sheet, pick, turnBack, step, hear, afterWords, answer, useMic, tapMic, greet, micOn, steady, leave, title, now, live,
       hand: () => { mem.hand = mem.hand ? undefined : 'left'; keep(); put({ hand: mem.hand ?? 'right' }); },
       again: () => { sound?.place(null); talk++; put({ phase: 'where', picks: offer(), place: null, heard: null, note: '' }); setDest(null); void speak(words.ton.where); }, on: () => { sound?.place(null); setDest(null); put({ mode: 'free' }); go(); }, drop: () => { setDest(null); sheet(false); },
       repeat: () => { if (call) void speak(words[call]); }, radio: (step: -1 | 0 | 1) => { const L = sound?.songs ?? []; if (step === 0) tuned.on = !tuned.on; else if (L.length) { tuned.on = true; const k = L.findIndex((c) => c.id === tuned.song); tuned.song = L[(k + step + L.length) % L.length].id; } saveRadio(); sound?.tune(tuned.on ? tuned.song : null); if (hudRef.current.paused) sound?.solo(tuned.on); return tunedTo(); }, tunedTo: () => tunedTo(), film: (v: boolean) => { film = v; pace = 1; }, audioCtx: () => ctx, wire: (r: Sound | null) => { sound = r; }, micShown: () => put({ mic: 'on' }), get dest() { return dest; }, setDest, go, steerable: () => !ride.stopped,
@@ -298,7 +304,8 @@ export default function Night() {
 
       {hud.phase === 'ride' && say && <div className="nr-hud" inert={hud.paused || hud.sheet}>
         <div className="nr-top">
-          <div className="nr-left"><button className="nr-icon" onClick={() => g!.pause()} aria-label="Pause"><Glyph d="M9 6 V18 M15 6 V18" /></button>
+          <div className="nr-left"><div className="nr-pair"><button className="nr-icon" onClick={() => g!.pause()} aria-label="Pause"><Glyph d="M9 6 V18 M15 6 V18" /></button>
+            {hud.mode !== 'voice' && <button ref={micRing} className="nr-icon nr-ear" data-mic={hud.mic === 'on' ? (hud.keen ? 'now' : 'on') : hud.mic === 'wait' ? 'wait' : 'off'} onClick={() => g!.tapMic()} aria-pressed={hud.mic === 'on'} aria-label="Microphone"><Glyph d={hud.mic === 'on' || hud.mic === 'wait' ? MIC : NO_MIC} /></button>}</div>
             {hud.mode === 'map' && <div className="nr-time"><b>{hud.left}</b><span data-bad={hud.behind > 0 || undefined}>{lead}</span></div>}
             {hud.mode === 'voice' && <div className="nr-time"><b>{hud.right}<em>/{CALLS}</em></b><span>correct</span></div>}
             {hud.mode === 'free' && !hud.place && <button className="nr-icon" aria-disabled={!hud.room} onClick={() => g!.turnBack()} aria-label="Turn round"><Glyph d={ROUND} /></button>}</div>

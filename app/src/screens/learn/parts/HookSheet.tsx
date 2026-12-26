@@ -6,6 +6,7 @@ import { useApp } from '../../../app/context';
 import { Link } from '../../../app/router';
 import { Label, Sheet } from '../../../ui/kit';
 import { describe } from './common';
+import { SaidRoman, SaidThai } from './Said';
 
 export function HookSheet({ refId, contrastWith, onClose }: { refId: string; contrastWith?: string | null; onClose: (saved: boolean) => void }) {
   const { engine, content } = useApp();
@@ -30,8 +31,8 @@ export function HookSheet({ refId, contrastWith, onClose }: { refId: string; con
         <div>
           <Label>Missed four times · new memory hook</Label>
           <div className="hrow wrap" style={{ gap: 14, marginTop: 10, alignItems: 'baseline' }}>
-            <span className="thai-l" lang="th">{shown?.thai}</span>
-            <span className="body">{shown?.roman} · {shown?.en}</span>
+            <span className="thai-l" lang="th">{shown?.item ? <SaidThai it={shown.item} /> : shown?.thai}</span>
+            <span className="body">{shown?.item ? <SaidRoman it={shown.item} /> : shown?.roman} · {shown?.en}</span>
           </div>
         </div>
         <p className="body" style={{ margin: 0 }}>

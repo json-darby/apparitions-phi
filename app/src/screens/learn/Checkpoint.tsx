@@ -10,7 +10,7 @@ import { useDevice } from '../../app/device';
 import { Link, useRoute } from '../../app/router';
 import type { Recording } from '../../audio/sound';
 import { MicIcon, PlayIcon, useSoundState } from '../../audio/SoundLayer';
-import { sayForm } from '../../content/repo';
+import { SaidRoman, SaidThai } from './parts/Said';
 import { VOICES, type Item, type Letter, type Skill } from '../../content/types';
 import { Six } from '../../engine/grade';
 import { useKeys } from '../../input/keys';
@@ -19,7 +19,7 @@ import { CHECKPOINT_DAYS } from '../../path/pathway';
 import { FitText } from '../../ui/FitText';
 import { KeyHints, Label, RatingBar, Screen, Seg, TopBar } from '../../ui/kit';
 import { Choices, type Choice } from './parts/Choices';
-import { letterPlay, listenForm, pick, sayTarget, shuffle, syllables } from './parts/common';
+import { isFemale, letterPlay, listenForm, pick, sayTarget, shuffle, syllables } from './parts/common';
 import { ToneQuiz } from './parts/ToneQuiz';
 import './learn.css';
 import { ContinueLink } from '../../ui/NextStep';
@@ -269,9 +269,15 @@ function TaskView({ task, practice, onDone, onNext }: { task: Task; practice: bo
   const skill = KIND_SKILL[task.kind];
   const it = task.item;
 
+  /** whose voice was heard last, so the words are shown as it said them */
+  const [heardBy, setHeardBy] = useState<'m' | 'f' | undefined>();
   const play = (counted = true) => {
     if (counted) setReplays((r) => r + 1);
-    if (it) sound.play(listenForm(it, pick(VOICES), true));
+    if (it) {
+      const line = listenForm(it, pick(VOICES), true);
+      if (line.voice) setHeardBy(isFemale(line.voice) ? 'f' : 'm');
+      sound.play(line);
+    }
     else if (task.letter) sound.play({ ...letterPlay(task.letter), hideRoman: true });
   };
 
@@ -325,7 +331,6 @@ function TaskView({ task, practice, onDone, onNext }: { task: Task; practice: bo
     },
   );
 
-  const say = it ? sayForm(it, settings.identity) : null;
   const playBtn = (ghost: boolean) => (
     <button className={`iconbtn ${ghost ? 'ghost' : ''}`} type="button" onClick={() => play()} aria-label="Play again"><PlayIcon /></button>
   );
@@ -347,7 +352,7 @@ function TaskView({ task, practice, onDone, onNext }: { task: Task; practice: bo
         {task.kind === 'read' && it && (
           <>
             <FitText as="h1" className="h-m" min={16}>What does it mean?</FitText>
-            <FitText className="thai-xl" lang="th" min={22}>{it.thai}</FitText>
+            <FitText className="thai-xl" lang="th" min={22}><SaidThai it={it} /></FitText>
           </>
         )}
         {task.kind === 'letter' && task.letter && (
@@ -360,7 +365,7 @@ function TaskView({ task, practice, onDone, onNext }: { task: Task; practice: bo
           <>
             <FitText as="h1" className="h-m" min={16}>{`Name the tone${it.tones.length > 1 ? ' of each syllable' : ''}`}</FitText>
             <div className="rv-thai-row">
-              <FitText className="thai-xl" lang="th" min={22}>{it.thai}</FitText>
+              <FitText className="thai-xl" lang="th" min={22}><SaidThai it={it} sex={heardBy} /></FitText>
               {playBtn(true)}
             </div>
           </>
@@ -380,15 +385,15 @@ function TaskView({ task, practice, onDone, onNext }: { task: Task; practice: bo
         {task.kind === 'tone' && it && (
           <ToneQuiz tones={it.tones} sylls={syllables(it.roman)} onDone={(ok) => finish(ok)} enabled={done == null} />
         )}
-        {task.kind === 'say' && it && say && (
+        {task.kind === 'say' && it && (
           rec === undefined ? (
             <div className="rv-hidden" style={{ marginTop: 0, height: '100%' }} aria-hidden>
               <span className="label">Your turn</span>
             </div>
           ) : (
             <div className="cp-said">
-              <FitText className="thai-xl" lang="th" min={22}>{say.thai}</FitText>
-              <FitText className="roman" min={11}>{say.roman}</FitText>
+              <FitText className="thai-xl" lang="th" min={22}><SaidThai it={it} /></FitText>
+              <FitText className="roman" min={11}><SaidRoman it={it} /></FitText>
               <FitText className="small" min={10}>{rec ? 'Hear it back and rate it yourself.' : 'Skipped.'}</FitText>
               <Label>Did you have it?</Label>
               <RatingBar
@@ -409,7 +414,7 @@ function TaskView({ task, practice, onDone, onNext }: { task: Task; practice: bo
       <FitText as="p" className="body cp-fb" lines={2} min={11} valign="top">
         {done != null && task.kind !== 'say' && it && (
           <>
-            <span className={done ? 'good' : 'bad'}>{done ? 'Right.' : 'No.'}</span> <span className="thai">{it.thai}</span> · {it.roman} · {it.en}
+            <span className={done ? 'good' : 'bad'}>{done ? 'Right.' : 'No.'}</span> <span className="thai"><SaidThai it={it} sex={heardBy} /></span> · <SaidRoman it={it} sex={heardBy} /> · {it.en}
           </>
         )}
         {done != null && task.letter && (

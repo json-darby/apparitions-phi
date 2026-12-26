@@ -256,12 +256,15 @@ export interface FaceWordProps {
   thai: string;
   colour: string;
   onDone?: () => void;
+  /** the face is on the screen: whatever stood in for it can go */
+  onFace?: () => void;
 }
 
 const HOLD_FACE = 1.4;
 const TRAVEL = 2.2;
 
 export class FaceToWordScene implements DotScene {
+  readonly portrait = true;
   props: FaceWordProps = { who: 'pim', thai: '', colour: '#2E9BFF' };
   private face = new FaceRenderer();
   private ps = new Particles();
@@ -273,6 +276,12 @@ export class FaceToWordScene implements DotScene {
   private packTex: string | null = null;
   private who = '';
   private tok = 0;
+  /** nobody is drawn until the portrait is here (or there is none), and the clock starts then */
+  private ready = false;
+  /** how deep this portrait is, as every other drawing of it has it: any other depth is another size */
+  private depth: [number, number] = [0.6, 0.9];
+  private shown = false;
+  private t0 = 0;
 
   frame(c: FrameCtx): boolean {
     const { eng } = c;
@@ -280,19 +289,28 @@ export class FaceToWordScene implements DotScene {
     const P = this.props;
     if (P.who !== this.who) {
       this.who = P.who;
+      this.ready = this.shown = false;
       this.dropPack(eng);
       const tok = ++this.tok;
       const inst = c.inst;
       loadManifest().then((m) => {
         const r = resolvePortrait(m, P.who, 'neutral');
-        if (!r || tok !== this.tok) return;
+        if (tok !== this.tok) return;
+        const go = () => {
+          this.ready = true;
+          inst.invalidate();
+        };
+        if (!r) return go();
+        const d = m.people[P.who].depth;
+        this.depth = [d.offset, d.scale];
         loadPair(r.ref).then((cmp) => {
-          if (!cmp || tok !== this.tok) return;
+          if (tok !== this.tok) return;
+          if (!cmp) return go();
           eng.acquireTex(cmp.key, () => cmp.canvas, cmp.w, cmp.h);
           this.pack = cmp;
           this.packTex = cmp.key;
           this.built = '';
-          inst.invalidate();
+          go();
         });
       });
       fontReady(P.thai).then(() => {
@@ -301,17 +319,29 @@ export class FaceToWordScene implements DotScene {
         inst.invalidate();
       });
     }
-    if (c.t < this.lastT) this.done = false;
+    if (c.t < this.lastT) {
+      this.done = false;
+      this.t0 = 0;
+    }
     this.lastT = c.t;
+    if (!this.ready) {
+      this.t0 = c.t;
+      return !c.still;
+    }
+    if (!this.shown) {
+      this.shown = true;
+      if (P.onFace) queueMicrotask(P.onFace);
+    }
+    // the same dots as the face on a page has: it takes over from one
     const n = Math.max(48, Math.min(150, c.n));
     const fit = fitScale(c.w / c.h, 1, 'contain');
     const pt = dotPx(n, fit[1], c.h);
     const colour = hexToRgb(P.colour);
     const look = lookFor(P.who);
     const e = exprFor('neutral', look);
-    const t = c.still ? HOLD_FACE + TRAVEL + 1 : c.t;
+    const t = c.still ? HOLD_FACE + TRAVEL + 1 : c.t - this.t0;
     const packTex = this.packTex ? eng.tex(this.packTex) : null;
-    const depth: [number, number] = packTex && this.pack ? [0.6, 0.9] : BUST_DEPTH;
+    const depth: [number, number] = packTex && this.pack ? this.depth : BUST_DEPTH;
     let tgt: Target | null = null;
     if (!packTex) tgt = this.face.render(eng, faceRes(n), look, e, [0, 0]);
 

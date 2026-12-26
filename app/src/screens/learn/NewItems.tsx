@@ -16,13 +16,14 @@ import { Link, useRoute } from '../../app/router';
 import { genderOfText, pitchCurve } from '../../audio/sound';
 import { PlayIcon, useSoundState } from '../../audio/SoundLayer';
 import { Apparition, FaceToWord, LetterFromDots } from '../../anim';
-import { bothForms } from '../../content/repo';
+import { bothForms, sayForm } from '../../content/repo';
+import { SaidRoman, SaidThai, saidParts } from './parts/Said';
 import type { Item, Letter, Pattern, VoiceId } from '../../content/types';
 import { myVoiceFor } from '../../core/settings';
 import { useKeys } from '../../input/keys';
 import { FitText } from '../../ui/FitText';
 import { KeyHints, Label, RunRail, Screen, TopBar } from '../../ui/kit';
-import { VOICE_NAME, VOICE_ORDER, VOICE_WHO, describe, formsDiffer, isFemale, letterPlay, listenForm, patternThai, speakerOf, syllables, voiceFor, type Shown } from './parts/common';
+import { VOICE_NAME, VOICE_ORDER, VOICE_WHO, describe, isFemale, letterPlay, listenForm, patternThai, speakerOf, syllables, voiceFor, type Shown } from './parts/common';
 import { GROUP_SIZE, landing, lessonSteps, otherSpeaker, teachingOrder, type Step } from './parts/lesson';
 import { QuickCheck } from './parts/QuickCheck';
 import { ToneRow } from './parts/ToneShape';
@@ -121,6 +122,14 @@ export default function NewItems() {
   const [art, setArt] = useState<Art>({ mode: 'gather', who: 'pim', pitch: null, cue: 0 });
   const [voiceAt, setVoiceAt] = useState(0);
   const swipe = useRef<{ x: number; y: number } | null>(null);
+  /** the speaking face hands over to the one that turns into the word: on once that is drawn, gone once this has faded */
+  const [handOver, setHandOver] = useState<{ cue: number; at: 'on' | 'gone' }>({ cue: -1, at: 'gone' });
+  const handed = art.mode === 'word' && handOver.cue === art.cue ? handOver.at : null;
+  useEffect(() => {
+    if (handOver.at !== 'on') return;
+    const t = setTimeout(() => setHandOver((h) => ({ ...h, at: 'gone' })), 260);
+    return () => clearTimeout(t);
+  }, [handOver]);
 
   const step: Step | undefined = steps[pos];
   const cur = step?.kind === 'card' ? shown[step.at] : undefined;
@@ -366,17 +375,21 @@ export default function NewItems() {
           cue={art.cue}
           style={fitArt ? { width: 'auto', height: 'min(220px, 100%)', aspectRatio: '1 / 1' } : undefined}
         />
-      ) : art.mode === 'word' && !reducedMotion ? (
-        <FaceToWord who={art.who} thai={cur.item ? cur.item.thai : cur.thai} colour={colour} cue={art.cue} style={{ width: '100%', height: '100%', ...(fitArt ? { minHeight: 0 } : null) }} />
       ) : (
-        <Apparition
-          who={art.who}
-          mode={reducedMotion ? 'still' : art.mode === 'word' ? 'idle' : art.mode}
-          pitch={art.pitch}
-          cue={art.cue}
-          colour={colour}
-          style={{ width: '100%', height: '100%' }}
-        />
+        // one face in one place, one size: it stays until the one that turns into the word is standing exactly where it is
+        <>
+          <Apparition
+            who={art.who}
+            mode={reducedMotion || handed === 'gone' ? 'still' : art.mode === 'word' ? 'idle' : art.mode}
+            pitch={art.pitch}
+            cue={art.mode === 'word' ? art.cue - 1 : art.cue}
+            colour={colour}
+            className={`np-who ${handed ? 'off' : ''}`}
+          />
+          {art.mode === 'word' && !reducedMotion && (
+            <FaceToWord key={art.cue} who={art.who} thai={cur.item ? sayForm(cur.item, settings.identity).thai : cur.thai} colour={colour} onFace={() => setHandOver({ cue: art.cue, at: 'on' })} style={{ position: 'absolute', inset: 0, opacity: handed ? 1 : 0, transition: 'opacity 0.2s linear' }} />
+          )}
+        </>
       )}
     </div>
   );
@@ -503,13 +516,13 @@ function ItemFace({ item, other, voices, hook }: { item: Item; other: boolean; v
   const both = bothForms(item);
   const mine = both[settings.identity];
   const theirs = both[settings.identity === 'm' ? 'f' : 'm'];
-  const sayBoth = item.polite || formsDiffer(item);
+  const said = saidParts(item, settings.identity);
   return (
     <div className="np-face">
       <FitText as="h1" className="h-l" lines={2} min={18}>{item.en}</FitText>
       <div className="np-script">
-        <FitText className="thai-xl" lang="th" min={22}><ThaiLine thai={item.thai} refId={`item:${item.id}`} /></FitText>
-        <FitText className="roman" min={11}>{item.roman}</FitText>
+        <FitText className="thai-xl" lang="th" min={22}><SaidThai it={item} refId={`item:${item.id}`} /></FitText>
+        <FitText className="roman" min={11}><SaidRoman it={item} /></FitText>
       </div>
       {voices}
       <div className="np-rest">
@@ -519,17 +532,15 @@ function ItemFace({ item, other, voices, hook }: { item: Item; other: boolean; v
         {hook}
         <div className="np-detail">
           {other && <FitText className="small" min={10}>{`Said by ${item.speaker === 'f' ? 'women' : 'men'}. Learn to recognise it.`}</FitText>}
-          {sayBoth && (
-            <div className="np-forms">
-              <Label>{other ? 'Said in full' : 'You say'}</Label>
-              <FitText className="thai-m" lang="th" min={14}><ThaiLine thai={mine.thai} refId={`item:${item.id}`} /></FitText>
-              <FitText className="small" min={10}>{mine.roman}</FitText>
-              {mine.thai !== theirs.thai && (
-                <FitText className="small" min={10}>
-                  {settings.identity === 'm' ? 'Women' : 'Men'} say <span className="thai fg2" lang="th">{theirs.thai}</span> · {theirs.roman}
-                </FitText>
-              )}
-            </div>
+          {mine.thai !== theirs.thai && (
+            <FitText className="small" min={10}>
+              {settings.identity === 'm' ? 'Women' : 'Men'} say <span className="thai fg2" lang="th">{theirs.thai}</span> · {theirs.roman}
+            </FitText>
+          )}
+          {said.end && !said.voiced && (
+            <FitText className="small" min={10}>
+              Add <span className="thai fg2" lang="th">{said.end.thai}</span> {said.end.roman} when you say it to someone. The voice leaves it out.
+            </FitText>
           )}
           {item.example && (
             <FitText as="p" className="small np-example" lines={2} min={10} valign="top">

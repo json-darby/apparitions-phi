@@ -206,6 +206,9 @@
 
 /* new items: the same boxes on every card (see NewItems.tsx) */
 :root { --np-rest-h: 242px; }
+/* the speaking face, and the one that turns into the word, in one place */
+.np-art .np-who { position: absolute !important; inset: 0; }
+.np-art .np-who.off { opacity: 0; transition: opacity 0.2s linear; }
 .device-phone .np-art { height: clamp(72px, calc(100dvh - 664px), 180px); }
 /* a phone's card is as tall as its words; the face above it takes what is left */
 .device-phone .np-rest { height: auto; }
@@ -237,8 +240,6 @@
 .np-rest-grow { height: auto; min-height: var(--np-rest-h); }
 .np-shape { height: calc(56px * 0.45 + 40px); flex: none; }
 .np-detail { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-.np-forms { display: flex; flex-direction: column; gap: 2px; }
-.np-forms > .label { margin-bottom: 4px; }
 
 .forms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .voices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -350,3 +351,7 @@
 .cp-tasks i.wrong { background: transparent; border-color: var(--bad); color: var(--bad); }
 
 .big-score { font-size: clamp(64px, 18vw, 120px); font-weight: 700; letter-spacing: -0.05em; line-height: 0.9; }
+
+/* the polite ending on a word: said with it, but not part of it */
+.said-end { color: var(--mut); font-weight: 400; }
+.said-end.rom { opacity: 0.85; }

@@ -9,6 +9,7 @@ import { Link, navigate, useRoute } from '../app/router';
 import { CastFinale, Constellation, Sequence, SEQUENCES, SEQ_INFO, type SequenceName } from '../anim';
 import { LESSONS } from '../content/lessons';
 import { sayForm } from '../content/repo';
+import { SaidRoman, SaidThai } from './learn/parts/Said';
 import { DRILLS } from '../path/pathway';
 import { chapterList, doneTasks } from '../street/state';
 import { GRID } from '../phi2/grid.data';
@@ -96,7 +97,7 @@ export default function Library() {
               return (
                 <div key={it.id} className="word-row">
                   <Link to={`/new?ref=item:${it.id}`} className="word-text">
-                    <span className="word-top"><span className="thai" lang="th">{it.thai}</span> <span className="word-roman">{it.roman}</span></span>
+                    <span className="word-top"><span className="thai" lang="th"><SaidThai it={it} /></span> <span className="word-roman"><SaidRoman it={it} /></span></span>
                     <span className="small">{it.en}</span>
                   </Link>
                   {strength == null ? (

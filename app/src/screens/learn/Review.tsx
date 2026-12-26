@@ -16,7 +16,7 @@ import { Link, useRoute } from '../../app/router';
 import { TONE_LABEL, type Recording } from '../../audio/sound';
 import { MicIcon, PlayIcon, useSoundState } from '../../audio/SoundLayer';
 import { DotWord } from '../../anim';
-import { sayForm, bothForms } from '../../content/repo';
+import { sayForm, bothForms, type Identity } from '../../content/repo';
 import { SKILLS, VOICES, type Skill, type Tone } from '../../content/types';
 import { cardKey, type AnswerResult } from '../../engine/engine';
 import { SIX_LABELS, Six, ratingScale } from '../../engine/grade';
@@ -25,8 +25,9 @@ import { useKeys } from '../../input/keys';
 import { handwritingScore, type Ink } from '../../writing/recognise';
 import { FitText } from '../../ui/FitText';
 import { KeyHints, Label, RatingBar, RunRail, Screen, Stat, TopBar } from '../../ui/kit';
-import { describe, fmtAgo, fmtSecs, formsDiffer, letterPlay, listenForm, patternThai, pick, sayTarget, syllables, type Shown } from './parts/common';
+import { describe, fmtAgo, fmtSecs, formsDiffer, isFemale, letterPlay, listenForm, patternThai, pick, sayTarget, syllables, type Shown } from './parts/common';
 import { HookSheet } from './parts/HookSheet';
+import { SaidRoman, SaidThai } from './parts/Said';
 import { ToneQuiz } from './parts/ToneQuiz';
 import { ToneRow } from './parts/ToneShape';
 import { WritePad } from './parts/WritePad';
@@ -236,13 +237,20 @@ function ReviewCard({ row, n, total, retest, free, onAnswered, paused }: { row: 
   // three buttons in the first weeks, six after (or as set)
   const scale = ratingScale(settings.ratings, engine.day());
 
+  // whose voice was heard last: a listening card shows the words, ending and all, as that voice said them
+  const [heardBy, setHeardBy] = useState<Identity | undefined>();
+
   const play = (slow = false, counted = true) => {
     if (!shown) return;
     if (counted) setReplays((r) => r + 1);
     const voice = pick(VOICES);
     // tone-marked romanisation would give the answer away before the reveal
     const hideRoman = !revealed;
-    if (shown.item) sound.play({ ...listenForm(shown.item, voice, hideRoman), speed: slow ? 'slow' : 'normal' });
+    if (shown.item) {
+      const line = listenForm(shown.item, voice, hideRoman);
+      if (line.voice) setHeardBy(isFemale(line.voice) ? 'f' : 'm');
+      sound.play({ ...line, speed: slow ? 'slow' : 'normal' });
+    }
     else if (shown.letter) sound.play({ ...letterPlay(shown.letter), hideRoman, speed: slow ? 'slow' : 'normal' });
     else sound.play({ ref: shown.ref, thai: shown.thai, roman: shown.roman, hideRoman, speed: slow ? 'slow' : 'normal' });
   };
@@ -365,10 +373,10 @@ function ReviewCard({ row, n, total, retest, free, onAnswered, paused }: { row: 
       {/* one card, one size: the question on the front, the answer on the back */}
       <div className={`rv-card ${revealed ? 'is-back' : 'is-front'}`}>
         {revealed ? (
-          <Reveal shown={shown} skill={skill} toneOk={toneOk} tonePicks={tonePicks} hand={hand} />
+          <Reveal shown={shown} skill={skill} toneOk={toneOk} tonePicks={tonePicks} hand={hand} sex={skill === 'hear' || skill === 'tone' ? heardBy : undefined} />
         ) : (
           <>
-            <Prompt shown={shown} skill={skill} hints={hints} onHint={() => setHints((h) => h + 1)} onPlay={() => play()} onSlow={() => play(true)} replays={replays} />
+            <Prompt shown={shown} skill={skill} hints={hints} onHint={() => setHints((h) => h + 1)} onPlay={() => play()} onSlow={() => play(true)} replays={replays} sex={skill === 'tone' ? heardBy : undefined} />
             {skill === 'tone' && (
               <div className="rv-quiz">
                 <ToneQuiz
@@ -469,7 +477,7 @@ function promptLabel(shown: Shown, skill: Skill): string {
   return letter ? 'What sound does it make?' : pattern ? 'What does it say?' : 'What does it mean?';
 }
 
-function Prompt({ shown, skill, hints, onHint, onPlay, onSlow, replays }: { shown: Shown; skill: Skill; hints: number; onHint: () => void; onPlay: () => void; onSlow: () => void; replays: number }) {
+function Prompt({ shown, skill, hints, onHint, onPlay, onSlow, replays, sex }: { sex?: Identity; shown: Shown; skill: Skill; hints: number; onHint: () => void; onPlay: () => void; onSlow: () => void; replays: number }) {
   const { settings, engine, content } = useApp();
   const { item, letter, pattern } = shown;
   const label = <Label>{promptLabel(shown, skill)}</Label>;
@@ -514,7 +522,7 @@ function Prompt({ shown, skill, hints, onHint, onPlay, onSlow, replays }: { show
       <div className="rv-front">
         {label}
         <div className="rv-thai-row">
-          <FitText className="thai-xl" lang="th" min={22}><ThaiLine thai={shown.thai} refId={shown.ref} /></FitText>
+          <FitText className="thai-xl" lang="th" min={22}>{shown.item ? <SaidThai it={shown.item} sex={sex} refId={shown.ref} /> : <ThaiLine thai={shown.thai} refId={shown.ref} />}</FitText>
           <button className="iconbtn ghost" type="button" onClick={onPlay} aria-label="Play again"><PlayIcon /></button>
         </div>
         <FitText className="small rv-sub" min={10}>Listen, or read it from the spelling.</FitText>
@@ -540,14 +548,14 @@ function Prompt({ shown, skill, hints, onHint, onPlay, onSlow, replays }: { show
   return (
     <div className="rv-front">
       {label}
-      <FitText className="thai-xl rv-thai" lang="th" min={22}><ThaiLine thai={shown.thai} refId={shown.ref} /></FitText>
+      <FitText className="thai-xl rv-thai" lang="th" min={22}>{shown.item ? <SaidThai it={shown.item} refId={shown.ref} /> : <ThaiLine thai={shown.thai} refId={shown.ref} />}</FitText>
       {/* letters not taught yet: the romanisation stays beside the script */}
-      {!letter && !readable(shown.thai, knownChars(engine, content)) && <FitText className="roman" min={12}>{shown.roman}</FitText>}
+      {!letter && !readable(shown.thai, knownChars(engine, content)) && <FitText className="roman" min={12}>{shown.item ? <SaidRoman it={shown.item} /> : shown.roman}</FitText>}
     </div>
   );
 }
 
-function Reveal({ shown, skill, toneOk, tonePicks, hand }: { shown: Shown; skill: Skill; toneOk: boolean | null; tonePicks: Tone[]; hand: number | null }) {
+function Reveal({ shown, skill, toneOk, tonePicks, hand, sex }: { sex?: Identity; shown: Shown; skill: Skill; toneOk: boolean | null; tonePicks: Tone[]; hand: number | null }) {
   const { settings, engine } = useApp();
   const { item, letter, pattern } = shown;
   const hookText = engine.hookFor(shown.ref);
@@ -557,7 +565,6 @@ function Reveal({ shown, skill, toneOk, tonePicks, hand }: { shown: Shown; skill
   );
 
   if (item) {
-    const said = skill === 'say' ? sayForm(item, settings.identity) : { thai: item.thai, roman: item.roman };
     const names = (ts: Tone[]) => ts.map((t) => TONE_LABEL[t].toLowerCase()).join(', ');
     const note =
       skill === 'tone' && toneOk != null ? (
@@ -573,8 +580,8 @@ function Reveal({ shown, skill, toneOk, tonePicks, hand }: { shown: Shown; skill
     return (
       <div className="rv-back">
         {label}
-        <FitText className="thai-xl rv-thai" lang="th" min={22}><ThaiLine thai={said.thai} refId={shown.ref} /></FitText>
-        <FitText className="roman" min={11}>{said.roman}</FitText>
+        <FitText className="thai-xl rv-thai" lang="th" min={22}><SaidThai it={item} sex={sex} refId={shown.ref} /></FitText>
+        <FitText className="roman" min={11}><SaidRoman it={item} sex={sex} /></FitText>
         <FitText className="h-s" min={13}>{item.en}</FitText>
         <div className="rv-detail">
           <ToneRow tones={item.tones} sylls={syllables(item.roman)} size={52} />

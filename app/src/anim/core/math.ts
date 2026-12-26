@@ -101,6 +101,11 @@ export interface DensityOpts {
 
 /** Full detail, for recent phones, tablets and computers: a row of dots every three screen pixels, or 1.7 CSS px on dense screens. */
 export const densityFull = (dpr: number, phone: boolean): DensityOpts => ({ pitch: Math.max(1.7, 3 / Math.max(1, dpr)), nMin: 48, nMax: 230, budget: phone ? 140_000 : 230_000 });
+/**
+ * A face on an ordinary computer screen (fewer than two pixels to a CSS px). Rows finer than three pixels break into patterns
+ * there, because each row has to land on whole pixels; drawn at twice the size and scaled down they do not, so they can be closer.
+ */
+export const FACE_ROWS = { drawn: 2, closer: 3 / 2.6 };
 export const DENSITY_DESKTOP: DensityOpts = { pitch: 3.3, nMin: 48, nMax: 230, budget: 230_000 };
 export const DENSITY_PHONE: DensityOpts = { pitch: 4.3, nMin: 40, nMax: 140, budget: 70_000 };
 
