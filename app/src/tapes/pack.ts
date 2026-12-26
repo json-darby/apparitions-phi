@@ -3,6 +3,8 @@
 // phrases, notes, reading lessons and the speakers' clips), and it is kept on
 // that device only. This file reads that page into plain data.
 
+import { exactOf, respell, sp, spelling, spText } from '../content/spelling';
+
 export type ToneDigit = 0 | 1 | 2 | 3 | 4;
 
 export interface Syl {
@@ -192,6 +194,14 @@ export function unitTitle(p: Pack, n: number): string {
   return first ? plainMeaning(first.mean) : `Unit ${n}`;
 }
 
+/** The pack in the learner's spelling. What is kept on the device stays as it came. */
+export function packToRead(p: Pack): Pack {
+  if (spelling() === 'exact') return p;
+  const units = Object.fromEntries(Object.entries(p.units).map(([n, items]) => [n, items.map((it) => ({ ...it, words: it.words.map(([a, ro, c]): [string, string, string] => [a, sp(ro), c]) }))]));
+  const notes = Object.fromEntries(Object.entries(p.notes).map(([n, lines]) => [n, lines.map(spText)]));
+  return respell({ ...p, units, notes });
+}
+
 /** Search phrases across every unit (Thai, romanisation without tone marks, or English). */
 export function searchPack(p: Pack, q: string, limit = 40): { n: number; i: number; item: UnitItem }[] {
   const needle = fold(q.trim());
@@ -201,7 +211,7 @@ export function searchPack(p: Pack, q: string, limit = 40): { n: number; i: numb
     p.units[String(n)].forEach((item, i) => {
       if (out.length >= limit) return;
       const v = item.variants[0];
-      const hay = fold(`${thaiJoined(v)} ${thaiOf(v)} ${romanOf(v)} ${item.mean}`);
+      const hay = fold(`${thaiJoined(v)} ${thaiOf(v)} ${romanOf(v)} ${sylls(v).map((s) => exactOf(s.ro)).join(' ')} ${item.mean}`);
       if (hay.includes(needle)) out.push({ n, i, item });
     });
   }

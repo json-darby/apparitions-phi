@@ -34,6 +34,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { DotCanvas, useReducedMotionSafe } from './DotCanvas';
 import { DotWordScene, FaceToWordScene, LetterScene } from './sources/textScenes';
+import { Apparition } from './Apparition';
 import { SequenceScene } from './sources/sequenceScene';
 import { ObjectScene, StreetSceneDots } from './sources/objectScene';
 import { ConstellationScene, FinaleScene } from './sources/groupScenes';
@@ -94,8 +95,16 @@ export function FaceToWord({ who, thai, colour, cue, onDone, style }: { who: str
   return <DotCanvas scene={scene} still={rm} cue={cue} label={`${personName(who)} says ${thai}`} style={{ width: '100%', minHeight: 240, ...style }} />;
 }
 
-/** A frame sequence (stop motion) replayed as dots. Replays when `cue` changes. */
-export function Sequence({ name, who, colour, cue, loop = false, onDone, style }: { name: SequenceName; who?: string; colour?: string; cue?: number; loop?: boolean; onDone?: () => void; style?: CSSProperties }) {
+/** A frame sequence (stop motion) replayed as dots. Replays when `cue` changes. The glance and the walk-away need no clip: they are
+ *  played with the person's own portraits. */
+export function Sequence(p: { name: SequenceName; who?: string; colour?: string; cue?: number; loop?: boolean; onDone?: () => void; style?: CSSProperties }) {
+  const { name, cue, onDone } = p;
+  if (name !== 'glance' && name !== 'walkaway') return <Clip {...p} />;
+  const who = p.who ?? SEQUENCE_WHO[name];
+  return <Apparition who={who} mode={name} colour={p.colour} cue={cue} onDone={onDone} label={`${personName(who)}: ${SEQ_INFO[name].label}`} style={{ width: '100%', minHeight: 200, ...p.style }} />;
+}
+
+function Clip({ name, who, colour, cue, loop = false, onDone, style }: { name: SequenceName; who?: string; colour?: string; cue?: number; loop?: boolean; onDone?: () => void; style?: CSSProperties }) {
   const rm = useReducedMotionSafe();
   const [scene] = useState(() => new SequenceScene());
   const person = who ?? SEQUENCE_WHO[name];

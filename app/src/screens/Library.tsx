@@ -7,7 +7,7 @@ import { soundMatch } from '../content/soundKey';
 import { useApp, useStoreVersion } from '../app/context';
 import { Link, navigate, useRoute } from '../app/router';
 import { CastFinale, Constellation, Sequence, SEQUENCES, SEQ_INFO, type SequenceName } from '../anim';
-import { lessonsUpTo } from '../content/lessons';
+import { LESSONS } from '../content/lessons';
 import { sayForm } from '../content/repo';
 import { DRILLS } from '../path/pathway';
 import { chapterList, doneTasks } from '../street/state';
@@ -59,7 +59,7 @@ export default function Library() {
   const scenes = doneTasks(store);
   const chapters = chapterList(content).filter((c) => settings.adult || !c.adult);
   const notes = content.culture.filter((c) => c.day <= day);
-  const lessons = lessonsUpTo(Math.min(day, settings.courseDays));
+  const lessons = LESSONS;
 
   return (
     <Screen top={<TopBar mid="Library" parent="/" />} narrow className="library">
@@ -85,8 +85,8 @@ export default function Library() {
           </div>
           <div className="hrow wrap" style={{ gap: 8, marginBottom: 14 }}>
             <Link to="/review?free=1" className="pill small" style={{ textDecoration: 'none' }}>Practise, weakest first</Link>
-            {engine.day() < settings.courseDays && <Link to={`/new?peek=${engine.day() + 1}`} className="pill small" style={{ textDecoration: 'none' }}>Sneak peek at tomorrow</Link>}
             <Link to="/listen" className="pill small" style={{ textDecoration: 'none' }}>Listen and repeat</Link>
+            {engine.day() < settings.courseDays && <Link to={`/new?peek=${engine.day() + 1}`} className="pill small" style={{ textDecoration: 'none' }}>Sneak peek at tomorrow</Link>}
           </div>
           {words.length === 0 && <p className="small">{show === 'met' ? 'Nothing met yet. Take the first footprint on the path.' : 'No matches.'}</p>}
           <div className="word-list">

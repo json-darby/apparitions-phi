@@ -10,6 +10,7 @@ import { READY } from '../engine/situations';
 import { PLACE_COLOURS } from '../content/types';
 import { useForecast } from '../engine/useForecast';
 import { Label, ListHead, Note, Screen, TopBar } from '../ui/kit';
+import { Waiting } from '../ui/Waiting';
 
 const STATUS: Record<Status, { title: string; tone: string }> = {
   ahead: { title: 'Ahead', tone: 'var(--good)' },
@@ -50,6 +51,7 @@ export default function Readiness() {
       <Screen top={<TopBar mid="Readiness" parent="/" />} narrow>
         <div className="page-head"><h1 className="h-page">Readiness</h1></div>
         <p className="body">{busy ? 'Working out your forecast. It replays the days to your trip a few dozen times, so it takes a moment.' : 'No forecast yet.'}</p>
+        <Waiting />
       </Screen>
     );
 

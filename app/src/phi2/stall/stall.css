@@ -179,3 +179,7 @@
   .app .use-fit { min-height: 50px; padding: 2px 8px; }
 }
 .stall-foot .btn-row > :only-child { flex: 1; width: 100%; }
+
+/* meeting a word: little else on the page, so the face gets the room */
+.device-phone .stall-screen.look .stall-face { height: clamp(88px, calc(100dvh - 440px), 300px); }
+@media (orientation: landscape) and (max-height: 500px) { .app .stall-screen.look .stall-face { height: 66dvh; } }

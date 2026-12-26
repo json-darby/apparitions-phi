@@ -26,6 +26,7 @@ import { Link, navigate } from '../app/router';
 import { MicIcon } from '../audio/SoundLayer';
 import { PitchCompare } from '../audio/PitchCompare';
 import type { SpeechScore } from '../audio/sound';
+import { VERDICT } from '../audio/verdict';
 import type { Tone } from '../content/types';
 import { bindLiveStore, LiveClient, liveUsable, type LimitReason, type LiveStatus } from '../live/client';
 import { useLiveHealth } from '../live/LivePanel';
@@ -334,7 +335,8 @@ function Lesson({ file, plan }: { file: SchoolFile; plan: SessionPlan }) {
     const ms = t.talkStart != null && t.cueEnd != null ? Math.max(0, t.talkStart - t.cueEnd) : null;
     const moved = recordTurn(store, engine, {
       lineId: s.lineId, key: s.key, kind: s.kind, result, counted: out.counted, level: out.before, items: s.items,
-      speech: out.before === 3 ? quick?.tone ?? null : null, ms, helped: t.helped,
+      speech: null, ms, // the tones are judged a moment later, against a recording: a guess never marks a turn down
+      helped: t.helped,
     });
     if (result !== 'right') for (const id of moved.items) movedItems.current.add(id);
     if (result === 'skip') sys('Skipped.', s.id);
@@ -344,11 +346,11 @@ function Lesson({ file, plan }: { file: SchoolFile; plan: SessionPlan }) {
       const score: SpeechScore | null = quick
         ? { overall: quick.tone, tones: quick.syllables.map((x) => x.score), pitch: quick.pitch, toneOnly: true, heard: quick.syllables.map((x) => x.heard), syllables: quick.syllables.map((x) => x.contour), reference: quick.syllables.map((x) => x.reference) }
         : null;
-      upsert({ id, stepId: s.id, who: 'me', thai: s.target.thai, roman: s.target.roman, en: s.target.en, meaning: t.shown.meaning, result, counted: out.counted, tones: s.target.tones, score, overall: score?.overall ?? null, unchecked: unchecked(s.lineId) });
+      upsert({ id, stepId: s.id, who: 'me', thai: s.target.thai, roman: s.target.roman, en: s.target.en, meaning: t.shown.meaning, result, counted: out.counted, tones: s.target.tones, score, overall: null, unchecked: unchecked(s.lineId) });
       // the full score (with the consonant and vowel check, when the server has one) arrives later
       if (rec) {
         void sound.score(rec, { thai: s.target.thai, roman: s.target.roman, tones: s.target.tones }).then((full) => {
-          if (full && !gone.current) patch(id, { score: full, overall: full.overall });
+          if (full && !gone.current) patch(id, { score: full, overall: full.grade ?? null });
         });
       }
       if (result !== 'right' && !t.helped) upsert({ id: `b${++bubbleSeq}`, stepId: s.id, who: 'answer', thai: s.target.thai, roman: s.target.roman, en: s.target.en, meaning: 'shown' });
@@ -821,7 +823,7 @@ function BubbleView({ b, onReplay, onReveal }: { b: Bubble; onReplay: () => void
         <>
           <div className={`sn-tag ${b.result === 'right' ? 'good' : 'bad'}`}>
             {b.result === 'right' ? 'Said it' : b.result === 'none' ? 'Nothing heard' : 'Not quite'}
-            {b.overall != null ? ` · tones ${Math.round(b.overall * 100)}%` : ''}
+            {b.score?.word ? ` · ${VERDICT[b.score.word].say.toLowerCase()}` : ''}
             {b.counted ? ' · review' : ''}
           </div>
           {b.score && b.tones && <PitchCompare tones={b.tones} score={b.score} w={260} h={70} bare learnerColour="var(--violet)" />}

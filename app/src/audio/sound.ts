@@ -43,6 +43,8 @@ export interface RecordTarget {
   reference?: (number | null)[][] | null;
   /** the speaker's whole-phrase pitch line (48 points on their own range), for the melody tone check */
   melody?: number[] | null;
+  /** where the speaker's own clip of exactly these words is, when it is not one of the course's */
+  clip?: () => Promise<string | null>;
   thai: string;
   roman?: string;
   en?: string;
@@ -65,6 +67,8 @@ export interface Recording {
 export interface SpeechScore {
   /** 0..1 */
   overall: number;
+  /** the same, when it was judged against a recording of these very words; null when it is only a rough guess, which never counts */
+  grade?: number | null;
   /** per syllable 0..1 tone match */
   tones: number[];
   /** learner pitch line for drawing over the target */
@@ -81,7 +85,7 @@ export interface SpeechScore {
   reference?: number[][];
   /** the whole-phrase melody match, when the target had the speaker's melody */
   melody?: MelodyLines;
-  /** a short word compared with the course's own recordings of it: right, not sure or off */
+  /** compared with recordings of the same words: right, not sure or off */
   word?: Verdict;
 }
 
@@ -104,7 +108,7 @@ export interface RecordReview {
   scores: number[];
   /** the whole-phrase melody match, when the target had the speaker's melody */
   melody?: MelodyLines;
-  /** a short word compared with the course's own recordings of it: right, not sure or off */
+  /** compared with recordings of the same words: right, not sure or off */
   word?: Verdict;
   /** auto-continue after this many ms (null = wait for a tap) */
   autoMs: number | null;

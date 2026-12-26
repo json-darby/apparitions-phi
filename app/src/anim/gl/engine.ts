@@ -16,7 +16,7 @@
 //  - reduced motion (app setting or OS) renders one still frame
 //  - context loss: everything is rebuilt lazily on restore
 
-import { allocateGrids, DENSITY_DESKTOP, DENSITY_PHONE, hash1, QualityMonitor, springStep, type QualityLevel } from '../core/math';
+import { allocateGrids, densityFull, DENSITY_DESKTOP, DENSITY_PHONE, hash1, QualityMonitor, springStep, type QualityLevel } from '../core/math';
 import { CLOUD_VS, DOT_FS, FULL_VS, PART_VS } from './glsl';
 
 export type GL = WebGLRenderingContext;
@@ -76,6 +76,8 @@ export interface DotScene {
   paint2D?(ctx: CanvasRenderingContext2D, w: number, h: number): void;
   /** false to opt out of touch scatter */
   scatter?: boolean;
+  /** a scene that fills the screen for a few seconds: drawn at the phone's own sharpness while it keeps up */
+  fine?: boolean;
   /** true when the scene turns toward the pointer or tilt */
   wantsFollow?: boolean;
 }
@@ -167,6 +169,8 @@ export class Engine {
   lost = false;
   insts = new Set<Inst>();
   quality: QualityLevel = 2;
+  /** a recent device: drawn at full detail until it proves slow */
+  capable = false;
   forceStill = false;
   densityScale = 1;
   phone: boolean;
@@ -205,6 +209,9 @@ export class Engine {
     if (gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 2) throw new Error('no vertex textures');
     this.gl = gl;
     this.phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700;
+    // a phone from the last few years says so by its memory and cores; browsers that keep the memory to themselves are judged by cores
+    const mem = (navigator as { deviceMemory?: number }).deviceMemory;
+    this.capable = (mem == null || mem >= 6) && (navigator.hardwareConcurrency || 4) >= (this.phone ? 6 : 4);
     try {
       const q = Number(localStorage.getItem(QKEY));
       if (q === 1 || q === 2) this.quality = q;
@@ -690,17 +697,19 @@ export class Engine {
     }
 
     // dot budget across everything drawn this frame
-    const dens = this.phone ? DENSITY_PHONE : DENSITY_DESKTOP;
+    const full = this.quality >= 2 && this.capable;
+    const dens = full ? densityFull(devicePixelRatio || 1, this.phone) : this.phone ? DENSITY_PHONE : DENSITY_DESKTOP;
     const scale = this.densityScale * (this.quality >= 2 ? 1 : 0.72);
     const ns = allocateGrids(todo.map((i) => ({ side: Math.min(i.cssW, i.cssH), aspect: Math.max(i.cssW, i.cssH) / Math.max(1, Math.min(i.cssW, i.cssH)) })), dens, scale);
 
     // device px per canvas
-    const dprCap = this.phone ? 2 : this.quality >= 2 ? 2 : 1.5;
-    const maxSide = this.phone ? 1100 : 1600;
+    const dprCap = full ? 3 : this.phone ? 2 : this.quality >= 2 ? 2 : 1.5;
+    const maxSide = full ? 1600 : this.phone ? 1100 : 1600;
     let needW = 0;
     let needH = 0;
     for (const i of todo) {
-      const dpr = Math.min(devicePixelRatio || 1, dprCap, maxSide / Math.max(i.cssW, i.cssH));
+      const fine = !!i.scene.fine && this.quality >= 2;
+      const dpr = Math.min(devicePixelRatio || 1, fine ? 3 : dprCap, (fine ? 1600 : maxSide) / Math.max(i.cssW, i.cssH));
       i.pw = Math.max(1, Math.round(i.cssW * dpr));
       i.ph = Math.max(1, Math.round(i.cssH * dpr));
       needW = Math.max(needW, i.pw);

@@ -1,5 +1,6 @@
 // Learner settings. Stored in the kv table under "settings".
 
+import type { Spelling } from '../content/spelling';
 import type { Identity } from '../content/repo';
 import type { Speed, VoiceId } from '../content/types';
 import type { FaceColour } from '../anim/tint';
@@ -23,6 +24,8 @@ export interface Settings {
   reducedMotion: 'auto' | 'on' | 'off';
   /** romanisation fades per item as it gets stronger */
   romanFade: boolean;
+  /** how Thai is spelt in Latin letters: the course's own exact spelling, or sounded out the English way (content/spelling.ts) */
+  spelling: Spelling;
   /** faint gaps between words in the Thai script: fading as the words strengthen, always, or never */
   wordBreaks: 'fade' | 'on' | 'off';
   /** review ratings: three plain buttons, all six, or three for the first 14 days and six after ('auto') */
@@ -64,6 +67,7 @@ export function defaultSettings(today: string): Settings {
     adult: false,
     reducedMotion: 'auto',
     romanFade: true,
+    spelling: 'exact',
     wordBreaks: 'fade',
     ratings: 'auto',
     desktopDrills: true,

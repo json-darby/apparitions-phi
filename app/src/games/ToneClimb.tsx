@@ -358,9 +358,9 @@ function ClimbGame({ api, feed }: { api: DrillRunApi; feed: Feed }) {
     if (rec) {
       const score = await sound.score(rec, target);
       if (score) {
-        const ok = score.overall >= 0.6;
+        const ok = (score.grade ?? 1) >= 0.6;
         apiRef.current.answer({
-          ref: p.ref, skill: 'say', correct: ok, speechScore: score.overall, ms: rec.ms, counts: true,
+          ref: p.ref, skill: 'say', correct: score.grade != null ? ok : undefined, speechScore: score.grade ?? null, ms: rec.ms, counts: score.grade != null,
           points: ok ? 30 : 0, data: { tier, tones: score.tones },
         });
       } else {

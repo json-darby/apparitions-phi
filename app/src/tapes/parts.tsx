@@ -246,7 +246,7 @@ export function SayButton({ v, en, big, clip, pitch, melody }: { v: Variant; en?
     stopTapes();
     const tones = sylls(v).map((s) => TONE_NAMES[s.t]);
     const reference = pitch && pitch.length === tones.length ? pitch : clip ? await clipReference(clip, tones) : null;
-    const target = { thai: thaiOf(v).replace(/ /g, ''), roman: romanOf(v), en, tones, reference, melody: melody ?? null };
+    const target = { thai: thaiOf(v).replace(/ /g, ''), roman: romanOf(v), en, tones, reference, melody: melody ?? null, ...(clip ? { clip: () => clipUrl(clip) } : {}) };
     const rec = await sound.record(target);
     if (rec) await sound.score(rec, target);
   };

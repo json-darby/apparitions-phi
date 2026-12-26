@@ -32,7 +32,7 @@ export default function Practice() {
   if (!topic) {
     return (
       <Screen top={<TopBar mid="Practice" parent="/path" />} narrow>
-        <h1 className="h-l">Not here</h1>
+        <h1 className="h-l" style={{ margin: '16px 0 12px' }}>Not here</h1>
         <Link to="/path" className="pill" style={{ alignSelf: 'flex-start', textDecoration: 'none' }}>Path</Link>
       </Screen>
     );
@@ -150,7 +150,7 @@ function UseStepRun({ ts, again }: { ts: TopicStep; again: () => void }) {
   if (step.t === 'look') {
     const l = lookVoice(step.id);
     return (
-      <Shell {...frame} right="New word" foot={<Next onNext={() => { meet(step.id); go(); }} note="It comes up in a sentence next." label="Got it" />}>
+      <Shell {...frame} className="look" right="New word" foot={<Next onNext={() => { meet(step.id); go(); }} note="It comes up in a sentence next." label="Got it" />}>
         <div className="stall-look">
           <FitText className="thai-xl" lang="th" min={24}><ThaiLine thai={l.thai} /></FitText>
           <FitText className="roman" min={12}>{l.roman ?? ''}</FitText>

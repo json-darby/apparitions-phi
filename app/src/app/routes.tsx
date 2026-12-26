@@ -15,6 +15,7 @@ export const ROUTES: { path: string; screen: Screen; block?: string; chrome?: 'n
   { path: '/welcome', screen: L(() => import('../screens/Welcome')), chrome: 'none' },
   { path: '/primer', screen: L(() => import('../primer/Primer')), chrome: 'none' },
   { path: '/lesson', screen: L(() => import('../screens/Lesson')) },
+  { path: '/foundations', screen: L(() => import('../screens/Foundations')) },
   { path: '/progress', screen: L(() => import('../screens/Progress')) },
   { path: '/readiness', screen: L(() => import('../screens/Readiness')) },
   { path: '/library', screen: L(() => import('../screens/Library')) },
@@ -74,6 +75,9 @@ export const ROUTES: { path: string; screen: Screen; block?: string; chrome?: 'n
   { path: '/tapes/cards/:n', screen: L(() => import('../tapes/TapesCards')), extra: true },
   { path: '/tapes/reading/:n', screen: L(() => import('../tapes/TapesReading')), extra: true },
   { path: '/tapes/tone-drill', screen: L(() => import('../tapes/TapesReading').then((m) => ({ default: m.ToneDrill }))), extra: true },
+
+  // The night ride (a test of the look and feel; it writes no progress)
+  { path: '/night-ride', screen: L(() => import('../night/Night')), chrome: 'none', extra: true },
 
   // Animations
   { path: '/anim', screen: L(() => import('../anim/Catalogue')) },

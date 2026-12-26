@@ -225,7 +225,7 @@ function Scene({ taskId, onPick, onAgain }: { taskId: string; onPick: () => void
           {task.note && <Note>{task.note}</Note>}
         </div>
       </div>
-      {palm && <SequenceOverlay name="palm" who={task.person} colour={colour} ms={3400} onDone={() => setPalm(false)} />}
+      {palm && <SequenceOverlay name="palm" who={task.person} colour={colour} onDone={() => setPalm(false)} />}
     </Screen>
   );
 }

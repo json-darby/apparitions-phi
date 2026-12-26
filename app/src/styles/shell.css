@@ -265,9 +265,12 @@ a.logo { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Settings: a row a setting, the control right-aligned; every section headed by a label */
 .settings .row { font-size: 16px; min-height: 60px; padding: 10px 0; align-items: center; flex-wrap: wrap; row-gap: 10px; }
-.settings .row > .stack, .settings .line-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 180px; }
+.settings .row > .stack, .settings .line-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: none; flex: 1 1 180px; }
 .settings .row .small { font-weight: 400; letter-spacing: 0; }
-.settings .line-control { flex: none; margin-left: auto; max-width: 100%; }
+.settings .line-control { flex: none; max-width: 100%; }
+.settings .row > .line-text:first-child:not(:only-child) { flex: 1 1 180px; max-width: none; }
+.settings .row > .line-text.short:first-child:not(:only-child) { flex-basis: 110px; }
+.settings .line-text .small { max-width: 58ch; text-wrap: pretty; }
 .settings .section-head { margin: var(--s8) 0 0; padding-bottom: 8px; align-items: baseline; }
 .settings .section-head .h-m { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg); line-height: 1.4; }
 .settings .section-head + .row, .settings .section-head + * > .row:first-child { border-top: 1px solid var(--rule); }
@@ -282,7 +285,7 @@ a.logo { display: inline-flex; align-items: center; min-height: 44px; }
 .settings details.advanced > summary::after { content: '+'; margin-left: auto; font-size: 16px; font-weight: 400; letter-spacing: 0; }
 .settings details.advanced[open] > summary::after { content: '−'; }
 .settings details.advanced > summary:hover { color: var(--fg); }
-.line-input { width: 170px; max-width: 100%; height: 44px; padding: 0 12px; border-color: var(--rule); font-size: 15px; }
+.line-input { width: 220px; max-width: 100%; height: 44px; padding: 0 12px; border-color: var(--rule); font-size: 15px; }
 .date-value {
   position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px;
   font-size: 15px; color: var(--fg-2); cursor: pointer; font-variant-numeric: tabular-nums;

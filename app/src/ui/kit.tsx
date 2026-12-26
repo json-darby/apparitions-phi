@@ -420,3 +420,17 @@ export function RatingBar({ preview, onRate, chosen, enabled = true, scale = 'de
     </div>
   );
 }
+
+/** One settings row: its words, and its control beside them, or below and in line with them when there is no room. */
+export function Line({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="row line" style={{ cursor: 'default' }}>
+      {/* on a phone a wide control drops below its words instead of squeezing them */}
+      <span className={`line-text ${!note || (typeof note === 'string' && note.length < 24) ? 'short' : ''}`}>
+        <span>{title}</span>
+        {note && <span className="small">{note}</span>}
+      </span>
+      <span className="line-control">{children}</span>
+    </div>
+  );
+}

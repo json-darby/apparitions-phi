@@ -3,26 +3,14 @@
 // an optional "download all audio" that fills the offline cache, and (under
 // Advanced) how The Tapes checks tones against a speaker's recording.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../app/context';
 import { myVoiceFor } from '../core/settings';
 import { VOICES, type VoiceId } from '../content/types';
-import { Seg, SectionHead } from '../ui/kit';
+import { Line, Seg, SectionHead } from '../ui/kit';
 import { AudioSound, allAudioPaths, countCachedAudio, warmAudioCache } from './AudioSound';
 import { MicError, openMic } from './recorder';
 import { medianF0, trackPitch, voicedCount } from './pitch';
-
-function Line({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="row" style={{ cursor: 'default', alignItems: 'center' }}>
-      <span className="stack gap-1" style={{ minWidth: 0 }}>
-        <span>{title}</span>
-        {note && <span className="small">{note}</span>}
-      </span>
-      <span style={{ flex: 'none' }}>{children}</span>
-    </div>
-  );
-}
 
 const VOICE_NAME: Record<VoiceId, string> = { f1: 'Woman 1', f2: 'Woman 2', m1: 'Man 1', m2: 'Man 2' };
 
@@ -176,8 +164,8 @@ function OfflineAudio({ paths }: { paths: string[] }) {
         title="Download all audio"
         note={
           busy && prog
-            ? `Saving ${prog.done} of ${total} clips…`
-            : `${cached ?? '…'} of ${total} clips saved for offline. Clips you play are saved anyway.${prog?.failed ? ` ${prog.failed} failed; run again to retry.` : ''}`
+            ? `Saving ${prog.done.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} clips…`
+            : `${cached?.toLocaleString('en-GB') ?? '…'} of ${total.toLocaleString('en-GB')} clips saved for offline. Clips you play are saved anyway.${prog?.failed ? ` ${prog.failed} failed; run again to retry.` : ''}`
         }
       >
         {busy ? (

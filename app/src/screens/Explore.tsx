@@ -41,6 +41,7 @@ export default function Explore() {
       </section>
       <section style={{ marginTop: 28 }}>
         <ListHead title="Practise" />
+        <Row to="/foundations" right="All open">Foundations</Row>
         <Row to="/ears" right="Random listening">By ear</Row>
         <Row to="/numbers" right="Any number, said">Numbers</Row>
         <Row to="/tone-pairs" right="Your ear">Tone lab</Row>
@@ -56,7 +57,6 @@ export default function Explore() {
       <section style={{ marginTop: 28 }}>
         <ListHead title="More" />
         <Row to="/trip" right="For when you are there">Phrasebook</Row>
-        <Row to="/primer" right="Five minutes">How Thai works</Row>
         <Row to="/extras" right="Beside the course">Extras</Row>
         <Row to="/today" right="The first version">Day-by-day plan</Row>
         <div className="rows-end" />

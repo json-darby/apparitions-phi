@@ -26,7 +26,11 @@ export interface PersonPack {
   credit: string;
   depth: DepthMap;
   expressions: Partial<Record<Expression, PairRef>>;
+  /** how the face gets from one picture to another, and where a blink goes (made by pipeline/phi2/portrait_moves.py) */
+  moves?: { image: string; range: Partial<Record<Expression, number>> };
 }
+/** The tiles of a moves strip, in order; the sixth is the eyes. */
+export const MOVE_TILES: Expression[] = ['closed', 'puzzled', 'sad', 'smile', 'turn'];
 export interface StillPack extends PairRef {
   credit: string;
   depth_map: DepthMap;
@@ -49,6 +53,10 @@ export interface SeqPack extends PairRef {
   end_fade: number;
   /** rows of dots, for a clip that needs a finer grid than a face (hands and a face together); absent = the portrait's own */
   rows_of_dots?: number;
+  /** each picture is shown whole until the next one, as film is: for moves so quick that two pictures at once would show two hands */
+  whole_frames?: boolean;
+  /** which picture each frame shows, for a clip whose holds share one; absent = one picture a frame */
+  order?: number[];
 }
 export interface PackManifest {
   version: number;
@@ -84,7 +92,14 @@ export function parseManifest(json: unknown): PackManifest {
       const depth = str(p.depth);
       if (image && depth) ex[e as Expression] = { image, depth };
     }
-    if (Object.keys(ex).length) out.people[who] = { credit: typeof r.credit === 'string' ? r.credit : credit, depth: depthOf(r.depth, PORTRAIT_DEPTH), expressions: ex };
+    const mv = (r.moves ?? {}) as Record<string, unknown>;
+    const mi = str(mv.image);
+    const range: Partial<Record<Expression, number>> = {};
+    for (const e of MOVE_TILES) {
+      const v = num(((mv.range ?? {}) as Record<string, unknown>)[e], 0);
+      if (v > 0 && v < 1) range[e] = v;
+    }
+    if (Object.keys(ex).length) out.people[who] = { ...(mi ? { moves: { image: mi, range } } : {}), credit: typeof r.credit === 'string' ? r.credit : credit, depth: depthOf(r.depth, PORTRAIT_DEPTH), expressions: ex };
   }
   const still = (src: unknown, into: Record<string, StillPack>) => {
     for (const [id, raw] of Object.entries((src ?? {}) as Record<string, unknown>)) {
@@ -105,7 +120,8 @@ export function parseManifest(json: unknown): PackManifest {
     const frames = Math.floor(num(r.frames, 0));
     const cols = Math.floor(num(r.cols, 0));
     const rows = Math.floor(num(r.rows, 0));
-    if (!image || !depth || frames < 1 || cols < 1 || rows < 1 || cols * rows < frames) continue;
+    const order = Array.isArray(r.order) && r.order.length === frames && r.order.every((x) => Number.isInteger(x) && x >= 0 && x < cols * rows) ? (r.order as number[]) : undefined;
+    if (!image || !depth || frames < 1 || cols < 1 || rows < 1 || (!order && cols * rows < frames)) continue;
     const tile = Array.isArray(r.tile) && r.tile.length === 2 ? ([num(r.tile[0], 192), num(r.tile[1], 192)] as [number, number]) : ([192, 192] as [number, number]);
     out.sequences[id] = {
       image,
@@ -122,6 +138,8 @@ export function parseManifest(json: unknown): PackManifest {
       linger: r.linger === 'near' ? 'near' : null,
       end_fade: Math.max(0, Math.min(1, num(r.end_fade, 0.6))),
       ...(num(r.rows_of_dots, 0) > 0 ? { rows_of_dots: num(r.rows_of_dots, 0) } : {}),
+      ...(r.whole_frames === true ? { whole_frames: true } : {}),
+      ...(order ? { order } : {}),
     };
   }
   return out;
@@ -139,8 +157,9 @@ export function resolvePortrait(m: PackManifest, who: string, e: Expression): { 
 }
 
 /** Atlas region (u, v, w, h in 0..1, rows top-down) of frame f of a packed clip. */
-export function seqFrameRect(s: Pick<SeqPack, 'cols' | 'rows' | 'frames'>, f: number): [number, number, number, number] {
-  const i = Math.max(0, Math.min(s.frames - 1, Math.floor(f)));
+export function seqFrameRect(s: Pick<SeqPack, 'cols' | 'rows' | 'frames' | 'order'>, f: number): [number, number, number, number] {
+  const n = Math.max(0, Math.min(s.frames - 1, Math.floor(f)));
+  const i = s.order?.[n] ?? n;
   const c = i % s.cols;
   const r = Math.floor(i / s.cols);
   return [c / s.cols, r / s.rows, 1 / s.cols, 1 / s.rows];
@@ -248,7 +267,7 @@ export function loadPair(ref: PairRef, nearSpecial = false): Promise<Composed | 
         const l = 0.3 * o[i] + 0.59 * o[i + 1] + 0.11 * o[i + 2];
         o[i] = l;
         o[i + 1] = d.data[i];
-        o[i + 2] = nearSpecial ? Math.max(0, Math.min(255, (d.data[i] - 190) * 4)) : 0;
+        o[i + 2] = nearSpecial ? Math.max(0, Math.min(255, (d.data[i] - 152) * 20)) : 0;
       }
       x.putImageData(a, 0, 0);
       return { key, canvas: c, w, h, px: o };
@@ -258,6 +277,17 @@ export function loadPair(ref: PairRef, nearSpecial = false): Promise<Composed | 
       return null;
     });
   pairCache.set(key, p);
+  return p;
+}
+
+const stripCache = new Map<string, Promise<HTMLImageElement | null>>();
+/** A person's moves strip, as it is (it holds numbers, not a picture). */
+export function loadStrip(rel: string): Promise<HTMLImageElement | null> {
+  let p = stripCache.get(rel);
+  if (!p) {
+    p = loadImage(url(rel)).catch(() => null);
+    stripCache.set(rel, p);
+  }
   return p;
 }
 

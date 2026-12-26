@@ -2,6 +2,7 @@
 // them: 7 p.m. is "one tûm", 8 p.m. "two tûm". Script and romanisation are built by rule here and checked in hours.test.ts.
 
 import { addBreaks } from '../../content/breaks';
+import { sp } from '../../content/spelling';
 import { thaiNumber } from '../../content/thaiNumbers';
 
 export interface Said {
@@ -25,13 +26,13 @@ export interface BlockInfo {
 }
 
 export const BLOCKS: BlockInfo[] = [
-  { id: 'small', title: 'Small hours', hours: [1, 2, 3, 4, 5], word: { thai: 'ตี', roman: 'dtii' }, rule: 'dtii first, then the number.', item: 'clock-word-for-1-to-5-a-m', colour: '#7C8CFF' },
-  { id: 'morning', title: 'Morning', hours: [6, 7, 8, 9, 10, 11], word: { thai: 'โมงเช้า', roman: 'moong-cháao' }, rule: 'The number you know, then moong-cháao.', item: 'clock-word-for-morning-hours', colour: '#FFB03A' },
-  { id: 'noon', title: 'Noon', hours: [12], word: { thai: 'เที่ยง', roman: 'tîang' }, rule: 'Its own word. No number at all.', item: null, colour: '#FFF1D6' },
-  { id: 'afternoon', title: 'Afternoon', hours: [13, 14, 15], word: { thai: 'บ่าย', roman: 'bàai' }, rule: 'bàai first, then the number, then moong. One o’clock needs no number.', item: 'clock-word-for-afternoon-hours', colour: '#FFD27A' },
-  { id: 'evening', title: 'Late afternoon', hours: [16, 17, 18], word: { thai: 'โมงเย็น', roman: 'moong-yen' }, rule: 'The number, then moong-yen: yen is cool, the heat has gone.', item: null, colour: '#FF7A4D' },
-  { id: 'night', title: 'Night', hours: [19, 20, 21, 22, 23], word: { thai: 'ทุ่ม', roman: 'tûm' }, rule: 'The count starts again: 7 p.m. is one tûm, 8 p.m. is two.', item: 'clock-word-for-evening-hours', colour: '#B98CFF' },
-  { id: 'midnight', title: 'Midnight', hours: [0], word: { thai: 'เที่ยงคืน', roman: 'tîang-kʉʉn' }, rule: 'The noon of the night.', item: null, colour: '#8FA0C8' },
+  { id: 'small', title: 'Small hours', hours: [1, 2, 3, 4, 5], word: { thai: 'ตี', roman: sp('dtii') }, rule: `${sp('dtii')} first, then the number.`, item: 'clock-word-for-1-to-5-a-m', colour: '#7C8CFF' },
+  { id: 'morning', title: 'Morning', hours: [6, 7, 8, 9, 10, 11], word: { thai: 'โมงเช้า', roman: sp('moong-cháao') }, rule: `The number you know, then ${sp('moong-cháao')}.`, item: 'clock-word-for-morning-hours', colour: '#FFB03A' },
+  { id: 'noon', title: 'Noon', hours: [12], word: { thai: 'เที่ยง', roman: sp('tîang') }, rule: 'Its own word. No number at all.', item: null, colour: '#FFF1D6' },
+  { id: 'afternoon', title: 'Afternoon', hours: [13, 14, 15], word: { thai: 'บ่าย', roman: sp('bàai') }, rule: `${sp('bàai')} first, then the number, then ${sp('moong')}. One o’clock needs no number.`, item: 'clock-word-for-afternoon-hours', colour: '#FFD27A' },
+  { id: 'evening', title: 'Late afternoon', hours: [16, 17, 18], word: { thai: 'โมงเย็น', roman: sp('moong-yen') }, rule: `The number, then ${sp('moong-yen')}: ${sp('yen')} is cool, the heat has gone.`, item: null, colour: '#FF7A4D' },
+  { id: 'night', title: 'Night', hours: [19, 20, 21, 22, 23], word: { thai: 'ทุ่ม', roman: sp('tûm') }, rule: `The count starts again: 7 p.m. is one ${sp('tûm')}, 8 p.m. is two.`, item: 'clock-word-for-evening-hours', colour: '#B98CFF' },
+  { id: 'midnight', title: 'Midnight', hours: [0], word: { thai: 'เที่ยงคืน', roman: sp('tîang-kʉʉn') }, rule: 'The noon of the night.', item: null, colour: '#8FA0C8' },
 ];
 export const blockOf = (h: number): BlockInfo => BLOCKS.find((b) => b.hours.includes(((h % 24) + 24) % 24))!;
 
@@ -47,13 +48,13 @@ export function sayHour(h: number): Said {
   const n = countOf(h);
   const num = n == null ? null : thaiNumber(n);
   switch (blockOf(h).id) {
-    case 'midnight': return { thai: 'เที่ยงคืน', roman: 'tîang-kʉʉn' };
-    case 'noon': return { thai: 'เที่ยง', roman: 'tîang' };
-    case 'small': return { thai: `ตี${num!.thai}`, roman: `dtii ${num!.roman}` };
-    case 'morning': return { thai: `${num!.thai}โมงเช้า`, roman: `${num!.roman} moong-cháao` };
-    case 'afternoon': return num ? { thai: `บ่าย${num.thai}โมง`, roman: `bàai ${num.roman} moong` } : { thai: 'บ่ายโมง', roman: 'bàai moong' };
-    case 'evening': return { thai: `${num!.thai}โมงเย็น`, roman: `${num!.roman} moong-yen` };
-    case 'night': return { thai: `${num!.thai}ทุ่ม`, roman: `${num!.roman} tûm` };
+    case 'midnight': return { thai: 'เที่ยงคืน', roman: sp('tîang-kʉʉn') };
+    case 'noon': return { thai: 'เที่ยง', roman: sp('tîang') };
+    case 'small': return { thai: `ตี${num!.thai}`, roman: `${sp('dtii')} ${num!.roman}` };
+    case 'morning': return { thai: `${num!.thai}โมงเช้า`, roman: `${num!.roman} ${sp('moong-cháao')}` };
+    case 'afternoon': return num ? { thai: `บ่าย${num.thai}โมง`, roman: `${sp('bàai')} ${num.roman} ${sp('moong')}` } : { thai: 'บ่ายโมง', roman: sp('bàai moong') };
+    case 'evening': return { thai: `${num!.thai}โมงเย็น`, roman: `${num!.roman} ${sp('moong-yen')}` };
+    case 'night': return { thai: `${num!.thai}ทุ่ม`, roman: `${num!.roman} ${sp('tûm')}` };
   }
 }
 
@@ -63,16 +64,16 @@ export const dropsWord = (h: number, m: number) => m !== 0 && h !== 6 && h !== 1
 function hourBefore(h: number, m: number): Said {
   if (!dropsWord(h, m)) return sayHour(h);
   const n = thaiNumber(countOf(h)!);
-  return { thai: `${n.thai}โมง`, roman: `${n.roman} moong` };
+  return { thai: `${n.thai}โมง`, roman: `${n.roman} ${sp('moong')}` };
 }
 
 /** Any time: the hour, then krʉ̂ng for half past, or the minutes with naa-tii. */
 export function sayTime(h: number, m = 0): Said {
   const hour = hourBefore(h, m);
   if (!m) return hour;
-  if (m === 30) return { thai: `${hour.thai}ครึ่ง`, roman: `${hour.roman} krʉ̂ng` };
+  if (m === 30) return { thai: `${hour.thai}ครึ่ง`, roman: `${hour.roman} ${sp('krʉ̂ng')}` };
   const n = thaiNumber(m);
-  return { thai: `${hour.thai}${n.thai}นาที`, roman: `${hour.roman} ${n.roman} naa-tii` };
+  return { thai: `${hour.thai}${n.thai}นาที`, roman: `${hour.roman} ${n.roman} ${sp('naa-tii')}` };
 }
 
 export interface TimePart extends Said {
@@ -84,9 +85,9 @@ export interface TimePart extends Said {
 export function timeParts(h: number, m = 0): TimePart[] {
   const hour: TimePart = { ...hourBefore(h, m), is: 'hour', label: english(h) };
   if (!m) return [hour];
-  if (m === 30) return [hour, { thai: 'ครึ่ง', roman: 'krʉ̂ng', is: 'half', label: 'half' }];
+  if (m === 30) return [hour, { thai: 'ครึ่ง', roman: sp('krʉ̂ng'), is: 'half', label: 'half' }];
   const n = thaiNumber(m);
-  return [hour, { thai: n.thai, roman: n.roman, is: 'number', label: String(m) }, { thai: 'นาที', roman: 'naa-tii', is: 'minutes', label: m === 1 ? 'minute' : 'minutes' }];
+  return [hour, { thai: n.thai, roman: n.roman, is: 'number', label: String(m) }, { thai: 'นาที', roman: sp('naa-tii'), is: 'minutes', label: m === 1 ? 'minute' : 'minutes' }];
 }
 
 /** Where the words of a time start, for the faint word breaks: the same words as the romanisation, so every time shows them alike. */
@@ -119,14 +120,14 @@ export interface VoicedHour {
 const rec = (h: number, m?: 30): VoicedHour => ({ h, m, line: `clock.${h}${m ? '-30' : ''}`, ...sayTime(h, m) });
 /** The hours with a real recording: some from every stretch of the day. None is ever stitched together. */
 export const VOICED: VoicedHour[] = [
-  { h: 2, line: 'book-train.time.2', thai: 'ตีสองครับ', roman: 'dtii sɔ̌ɔng kráp' },
-  { h: 4, line: 'book-a-boat.time.1', thai: 'ตีสี่ครับ', roman: 'dtii sìi kráp' },
-  { h: 7, line: 'hotel-checkin.time.0', thai: 'เจ็ดโมงเช้าครับ', roman: 'jèt moong-cháao kráp' },
-  { h: 14, line: 'example.clock-word-for-afternoon-hours', thai: 'บ่ายสองโมง', roman: 'bàai sɔ̌ɔng moong' },
-  { h: 16, line: 'book-a-boat.time', thai: 'บ่ายสี่ครับ', roman: 'bàai sìi kráp', cast: 'ton' },
-  { h: 19, line: 'example.clock-word-for-evening-hours', thai: 'ตอนนี้หนึ่งทุ่ม', roman: 'dtɔɔn-níi nʉ̀ng tûm' },
-  { h: 20, line: 'hotel-checkin.time.1', thai: 'สองทุ่มครับ', roman: 'sɔ̌ɔng tûm kráp' },
-  { h: 21, line: 'book-train.time.1', thai: 'สามทุ่มครับ', roman: 'sǎam tûm kráp' },
+  { h: 2, line: 'book-train.time.2', thai: 'ตีสองครับ', roman: sp('dtii sɔ̌ɔng kráp') },
+  { h: 4, line: 'book-a-boat.time.1', thai: 'ตีสี่ครับ', roman: sp('dtii sìi kráp') },
+  { h: 7, line: 'hotel-checkin.time.0', thai: 'เจ็ดโมงเช้าครับ', roman: sp('jèt moong-cháao kráp') },
+  { h: 14, line: 'example.clock-word-for-afternoon-hours', thai: 'บ่ายสองโมง', roman: sp('bàai sɔ̌ɔng moong') },
+  { h: 16, line: 'book-a-boat.time', thai: 'บ่ายสี่ครับ', roman: sp('bàai sìi kráp'), cast: 'ton' },
+  { h: 19, line: 'example.clock-word-for-evening-hours', thai: 'ตอนนี้หนึ่งทุ่ม', roman: sp('dtɔɔn-níi nʉ̀ng tûm') },
+  { h: 20, line: 'hotel-checkin.time.1', thai: 'สองทุ่มครับ', roman: sp('sɔ̌ɔng tûm kráp') },
+  { h: 21, line: 'book-train.time.1', thai: 'สามทุ่มครับ', roman: sp('sǎam tûm kráp') },
   ...[0, 3, 6, 9, 11, 12, 13, 15, 17, 18, 22, 23].map((h) => rec(h)),
 ];
 /** Half past, one from each stretch that has one. */

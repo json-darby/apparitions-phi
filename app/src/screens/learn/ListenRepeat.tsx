@@ -11,6 +11,7 @@ import { useApp } from '../../app/context';
 import { useDevice } from '../../app/device';
 import { Link } from '../../app/router';
 import type { Recording, SpeechScore } from '../../audio/sound';
+import { VERDICT } from '../../audio/verdict';
 import { MicIcon, PlayIcon, useSoundState } from '../../audio/SoundLayer';
 import type { Item } from '../../content/types';
 import { Six } from '../../engine/grade';
@@ -21,6 +22,7 @@ import { listenForm, sayTarget, speakerOf, syllables } from './parts/common';
 import { PitchLine } from './parts/ToneShape';
 import './learn.css';
 import { ContinueLink } from '../../ui/NextStep';
+import { Waiting } from '../../ui/Waiting';
 
 type Phase = 'ready' | 'playing' | 'pause' | 'recording' | 'compare' | 'done';
 
@@ -115,7 +117,7 @@ export default function ListenRepeat() {
       blank: rec == null ? true : undefined,
       ms: rec?.ms,
       replays: Math.max(0, plays - 1),
-      speechScore: score?.overall ?? null,
+      speechScore: score?.grade ?? null,
       data: { mode: sound.mode, said: !!rec },
     });
     setRated((r) => ({ ...r, [line.id]: s }));
@@ -159,12 +161,13 @@ export default function ListenRepeat() {
         <div className="prompt">
           <Label>Listen and repeat</Label>
           <h1 className="h-l" style={{ marginTop: 12 }}>Nothing to repeat yet.</h1>
-          <p className="body">Lines come from words and phrases you have met. Meet today’s new items first.</p>
+          <p className="body">Lines come from words and phrases you have met. Walk any footprint first, then come back.</p>
         </div>
+        <Waiting />
         <div className="learn-foot">
           <div className="btn-row">
-            <Link to="/" className="pill" style={{ textDecoration: 'none' }}>Home</Link>
-            <Link to="/new" className="pill solid" style={{ textDecoration: 'none' }}>New items</Link>
+            <Link to="/explore" className="pill" style={{ textDecoration: 'none' }}>Explore</Link>
+            <Link to="/path" className="pill solid" style={{ textDecoration: 'none' }}>Path</Link>
           </div>
         </div>
       </Screen>
@@ -254,7 +257,7 @@ export default function ListenRepeat() {
       <div className="stack gap-3">
         <div className="hrow between">
           <Label>{phase === 'compare' ? 'Target and you' : 'Target pitch'}</Label>
-          <span className="label fg num">{phase === 'compare' && score ? `${Math.round(score.overall * 100)}%` : ''}</span>
+          <span className="label fg num">{phase === 'compare' && score?.word ? VERDICT[score.word].say : ''}</span>
         </div>
         <PitchLine tones={target.tones} learner={score?.pitch} w={device === 'phone' ? 340 : 520} h={device === 'phone' ? 84 : 140} />
         {/* each syllable under its own stretch of the line, one row whatever the length */}

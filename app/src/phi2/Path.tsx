@@ -14,6 +14,7 @@ import { FUNDAMENTALS, knownNow, reachOf } from './fundamentals';
 import { partHref, scenePartsOf, STEP_TITLE, stepHref } from './session';
 import { taskById } from '../content/street-seed';
 import { InstallCard, NoClips, SaveReminder } from '../screens/HomeCards';
+import { sp } from '../content/spelling';
 import { trail } from './trail';
 import { GAP_ART, PathArt } from './PathArt';
 import type { TopicView } from './types';
@@ -142,8 +143,12 @@ export default function Path() {
         <section className="path-basics" aria-label="Fundamentals">
           <div className="path-basics-head">
             <h2 className="label">Fundamentals</h2>
-            <span className="small">A little, any time.</span>
+            <Link to="/foundations" className="small path-basics-all">All lessons</Link>
           </div>
+          <Link to={settings.primerDone ? '/foundations' : '/primer'} className="path-ears">
+            <span><strong>How Thai works</strong> <span className="small">{settings.primerDone ? '60 short lessons, all open' : 'Tones, sounds and polite endings, in five minutes'}</span></span>
+            <span className="path-start quiet">{settings.primerDone ? 'Open' : 'Start'}</span>
+          </Link>
           <div className="path-basics-grid">
             {FUNDAMENTALS.map((f) => {
               const n = reachOf(f, known);
@@ -167,6 +172,15 @@ export default function Path() {
             </Link>
           </div>
         </section>
+
+        <Link to="/night-ride" className="path-ride" aria-label="Night ride, a scooter and the whole city after dark">
+          <img src={`${import.meta.env.BASE_URL}packs/ride/card.webp`} alt="" width={960} height={420} decoding="async" />
+          <span className="path-ride-words">
+            <strong lang="th">ขี่รถกลางคืน</strong>
+            <span className="path-ride-say"><i>{sp('kìi rót glaang-kʉʉn')}</i> Night ride</span>
+          </span>
+          <span className="path-start quiet" aria-hidden="true">Ride</span>
+        </Link>
 
         <div className="path-trail" style={{ aspectRatio: `${W} / ${geo.H}` }}>
           <canvas ref={canvas} aria-hidden="true" />

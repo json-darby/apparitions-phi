@@ -1,6 +1,7 @@
 // Opening and set-up: Pim gathering out of light, then three questions in the
 // step shell the primer shares (the primer is step 4 on a first run).
 
+import { sp } from '../content/spelling';
 import { useRef, useState } from 'react';
 import { useApp } from '../app/context';
 import { isShortWide, useDevice } from '../app/device';
@@ -92,14 +93,14 @@ export default function Welcome() {
             <div>
               <svg width="34" height="24" viewBox="0 0 34 24" fill="none" stroke="var(--fg)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M2 16 C 10 20, 18 18, 32 3" /></svg>
               <span>
-                <b><span className="thai" lang="th">ผี</span> pǐi</b>
+                <b><span className="thai" lang="th">ผี</span> {sp('pǐi')}</b>
                 <span className="small">rising · spirit</span>
               </span>
             </div>
             <div>
               <svg width="34" height="24" viewBox="0 0 34 24" fill="none" stroke="var(--fg)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M2 8 C 12 2, 20 6, 32 21" /></svg>
               <span>
-                <b><span className="thai" lang="th">พี่</span> pîi</b>
+                <b><span className="thai" lang="th">พี่</span> {sp('pîi')}</b>
                 <span className="small">falling · older sibling</span>
               </span>
             </div>
@@ -125,15 +126,15 @@ export default function Welcome() {
             value={identity}
             onChange={setIdentity}
             options={[
-              { v: 'm', title: 'Male forms', sub: <>End polite sentences with <span className="thai fg2" lang="th">ครับ</span> kráp</> },
-              { v: 'f', title: 'Female forms', sub: <>End polite sentences with <span className="thai fg2" lang="th">ค่ะ</span> kâ</> },
+              { v: 'm', title: 'Male forms', sub: <>End polite sentences with <span className="thai fg2" lang="th">ครับ</span> {sp('kráp')}</> },
+              { v: 'f', title: 'Female forms', sub: <>End polite sentences with <span className="thai fg2" lang="th">ค่ะ</span> {sp('kâ')}</> },
             ]}
           />
           <div className="step-facts">
             <div>
               <Label>You say “I”</Label>
               <span style={{ fontSize: 15 }}>
-                <span className="thai" lang="th" style={{ fontSize: 20 }}>{identity === 'm' ? 'ผม' : 'ฉัน'}</span> {identity === 'm' ? 'pǒm' : 'chǎn'}
+                <span className="thai" lang="th" style={{ fontSize: 20 }}>{identity === 'm' ? 'ผม' : 'ฉัน'}</span> {identity === 'm' ? sp('pǒm') : sp('chǎn')}
               </span>
             </div>
             <div>

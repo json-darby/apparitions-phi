@@ -453,7 +453,7 @@ function Game({ api, panel, setPanel }: { api: DrillRunApi; panel: Panel; setPan
       if (rec) {
         const sc = await sound.score(rec, target);
         if (destroyed) return;
-        apiRef.current.answer({ ref: t.pattern, skill: 'say', correct: sc ? sc.overall >= 0.6 : undefined, speechScore: sc?.overall ?? null, ms: rec.ms, counts: !!sc, points: 0, data: { tier, line: target.thai } });
+        apiRef.current.answer({ ref: t.pattern, skill: 'say', correct: sc?.grade != null ? sc.grade >= 0.6 : undefined, speechScore: sc?.grade ?? null, ms: rec.ms, counts: sc?.grade != null, points: 0, data: { tier, line: target.thai } });
         apiRef.current.addScore(20);
       }
       hold = false;

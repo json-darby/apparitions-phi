@@ -1,6 +1,7 @@
 // The parts of The Tapes that need no study file: the letters, the tone rules
 // on one screen, and tips for getting the most from the course on a break.
 
+import { sp } from '../content/spelling';
 import { useState } from 'react';
 import { useApp } from '../app/context';
 import { Link } from '../app/router';
@@ -92,8 +93,8 @@ export function TonesTab() {
           <span role="columnheader">live<br />no mark</span>
           <span role="columnheader">dead<br />short</span>
           <span role="columnheader">dead<br />long</span>
-          <span role="columnheader" className="tp-mk"><span lang="th">ก่</span><small>mái èek</small></span>
-          <span role="columnheader" className="tp-mk"><span lang="th">ก้</span><small>mái too</small></span>
+          <span role="columnheader" className="tp-mk"><span lang="th">ก่</span><small>{sp('mái èek')}</small></span>
+          <span role="columnheader" className="tp-mk"><span lang="th">ก้</span><small>{sp('mái too')}</small></span>
         </div>
         <div role="row" className="tp-tr">
           <span role="rowheader"><i className="tp-cls mid" aria-hidden="true" />Mid</span>
@@ -119,12 +120,12 @@ export function TonesTab() {
         <span className="label">Worked out</span>
         <div className="hrow" style={{ alignItems: 'baseline' }}>
           <span className="thai-l" lang="th">ครับ</span>
-          <b style={{ color: TONE_COLOURS[3], fontSize: 20 }}>kráp</b>
+          <b style={{ color: TONE_COLOURS[3], fontSize: 20 }}>{sp('kráp')}</b>
         </div>
         <span className="body">ค is low class · ends in p, so dead · short vowel · no mark → <b style={{ color: TONE_COLOURS[3] }}>high</b></span>
         <div className="hrow" style={{ alignItems: 'baseline', marginTop: 8 }}>
           <span className="thai-l" lang="th">ไม่</span>
-          <b style={{ color: TONE_COLOURS[2], fontSize: 20 }}>mâi</b>
+          <b style={{ color: TONE_COLOURS[2], fontSize: 20 }}>{sp('mâi')}</b>
         </div>
         <span className="body">ม is low class · ก่ on low class → <b style={{ color: TONE_COLOURS[2] }}>falling</b></span>
       </div>
@@ -138,7 +139,7 @@ export function TonesTab() {
 
 const TIPS: { head: string; body: string }[] = [
   { head: 'Copy the tune, in your own voice.', body: "You don't have to sound exaggerated. Speak at your normal pitch and copy the shape: mid is your everyday voice, low sits a little under it, high a little over. Falling and rising are small movements, not shouts." },
-  { head: 'Say your own ending.', body: 'Copy the speaker, then finish the way you would: ครับ (kráp, high) if you are a man, ค่ะ (kâ, falling) if you are a woman, คะ (ká, high) for a woman asking a question.' },
+  { head: 'Say your own ending.', body: `Copy the speaker, then finish the way you would: ครับ (${sp('kráp')}, high) if you are a man, ค่ะ (${sp('kâ')}, falling) if you are a woman, คะ (${sp('ká')}, high) for a woman asking a question.` },
   { head: 'Murmur, never whisper.', body: "A whisper has no pitch, so it has no tones. On a quiet break, say it under your breath with your voice on." },
   { head: 'Answer before the speaker.', body: 'The course leaves you a pause: fill it out loud, even if you are unsure. Here too: say it before you tap Show answer.' },
   { head: 'Use the microphone button.', body: "It draws your pitch line over the tone shapes. Look for the same shape, not a perfect score; your voice and the speaker's sit at different heights." },

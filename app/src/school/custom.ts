@@ -15,6 +15,7 @@
 // existing is renamed. Ids are prefixed "mine.<section>." so they can never
 // meet a built-in id.
 
+import { exactOf, sp } from '../content/spelling';
 import type { Item, Tone } from '../content/types';
 import type { Ending, Form, GroupId, Part, SchoolFile, SchoolFrame, SchoolLine, SchoolReply, SchoolSection, SectionFrame, Sex } from './content';
 import { KEYS } from './prefs';
@@ -139,7 +140,7 @@ export function draftForm(words: DraftWord[], lex: ReadonlyMap<string, CourseWor
     if (id) items.push(id);
     if (c) parts.push({ thai, roman: c.roman, tones: [...c.tones] });
     else {
-      const roman = w.roman.trim();
+      const roman = sp(w.roman.trim());
       parts.push({ thai, roman, tones: romanTones(roman) });
     }
   }
@@ -299,7 +300,9 @@ export function loadCustom(store: Kv): CustomRecord[] {
 }
 
 export function saveCustom(store: Kv, r: CustomRecord) {
-  store.set(KEYS.custom, [...loadCustom(store).filter((x) => x.id !== r.id), r]);
+  // always kept in the exact spelling, whichever one is on screen
+  const kept = JSON.parse(JSON.stringify(r), (k, v) => (k === 'roman' && typeof v === 'string' ? exactOf(v) : v)) as CustomRecord;
+  store.set(KEYS.custom, [...loadCustom(store).filter((x) => x.id !== r.id), kept]);
 }
 
 export function deleteCustom(store: Kv, id: string) {
@@ -322,7 +325,7 @@ export interface CustomRequest {
 
 /** The course words sent as "prefer these" (the met ones first, then the rest), capped to keep the prompt small. */
 export function knownWords(items: readonly Item[], met: (id: string) => boolean, adult: boolean, max = 450): [string, string, string][] {
-  const pick = (it: Item): [string, string, string] => [it.thai, it.roman, it.en];
+  const pick = (it: Item): [string, string, string] => [it.thai, exactOf(it.roman), it.en];
   const good = items.filter((it) => it.thai && it.en && it.thai.length <= 24 && (adult || !it.adult));
   const first = good.filter((it) => met(it.id));
   const rest = good.filter((it) => !met(it.id));

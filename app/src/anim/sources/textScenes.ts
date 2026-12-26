@@ -2,7 +2,7 @@
 
 import type { DotScene, Engine, FrameCtx, GL, Target } from '../gl/engine';
 import { dotPx } from '../gl/engine';
-import { drawCloud, drawParticles, Particles } from '../gl/draw';
+import { drawCloud, FINE, finePt, drawParticles, Particles } from '../gl/draw';
 import { assignTransport, fitScale, glyphOrder, hash1, hashStr, hexToRgb, rng, smooth } from '../core/math';
 import { exprFor, lookFor } from '../core/looks';
 import { BUST_DEPTH, FaceRenderer, faceRes } from './face';
@@ -317,7 +317,7 @@ export class FaceToWordScene implements DotScene {
 
     if (t < HOLD_FACE) {
       const breath = Math.sin(t * 1.5);
-      drawCloud(c, { a: packTex ? packTex.tex : tgt!.tex, ra: packTex ? [0, 0, 1, 1] : undefined, nx: n, ny: n, fit, pt, colour, t, depth, lo: packTex ? 0.3 : 0.5, tear: 0.13 + 0.4 * smooth(HOLD_FACE - 0.4, HOLD_FACE, t), rot: [0.05 * Math.sin(t * 0.4), 0, 0], xf: [0, 0.012 * breath, 0, 1] });
+      drawCloud(c, { a: packTex ? packTex.tex : tgt!.tex, ra: packTex ? [0, 0, 1, 1] : undefined, nx: packTex ? n * 2 : n, ny: n, aspect: 1, fit, pt: packTex ? finePt(pt) : pt, ...(packTex ? { ...FINE, foot: 1, slope: [0.06, 0.12] as [number, number], footRange: [0.84, 1] as [number, number], floor: 0.14 } : {}), colour, t, depth, lo: packTex ? 0.3 : 0.5, tear: 0.02 + 0.4 * smooth(HOLD_FACE - 0.4, HOLD_FACE, t), rot: [0.05 * Math.sin(t * 0.4), 0, 0], xf: [0, 0.012 * breath, 0, 1] });
       return true;
     }
     const key = `${P.thai}|${n}|${packTex ? 'p' : 'c'}`;

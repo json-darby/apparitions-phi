@@ -1,7 +1,7 @@
 // The Tapes keep their own small IndexedDB, apart from the progress database,
 // so loading or removing a study file never touches the learner's progress.
 
-import { dataUrlToBlob, parsePack, type Pack } from './pack';
+import { dataUrlToBlob, packToRead, parsePack, type Pack } from './pack';
 import { SEALED_PATH, unseal } from './sealed';
 
 const DB_NAME = 'phi-tapes';
@@ -66,7 +66,8 @@ let packCache: Pack | null | undefined;
 export async function loadPack(): Promise<Pack | null> {
   if (packCache !== undefined) return packCache;
   try {
-    packCache = await get<Pack>(KV, 'pack');
+    const kept = await get<Pack>(KV, 'pack');
+    packCache = kept && packToRead(kept);
   } catch {
     packCache = null;
   }
@@ -88,7 +89,7 @@ async function store(pack: Pack, clips: { key: string; blob: () => Blob }[], onP
     await new Promise((r) => setTimeout(r, 0));
   }
   await putMany(KV, [['pack', pack]]);
-  packCache = pack;
+  packCache = packToRead(pack);
   urls.forEach((u) => URL.revokeObjectURL(u));
   urls.clear();
   try {
@@ -97,7 +98,7 @@ async function store(pack: Pack, clips: { key: string; blob: () => Blob }[], onP
     /* the browser decides */
   }
   onProgress(1);
-  return pack;
+  return packToRead(pack);
 }
 
 /** Read a study file chosen from this device and keep it. `onProgress` gets 0..1. */

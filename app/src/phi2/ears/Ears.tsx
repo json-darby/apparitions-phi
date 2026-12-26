@@ -20,6 +20,7 @@ import { priceOf, pricePlay, pricesFor } from '../stall/rounds';
 import { Amount, Bubble, Meanings, Next, Pad, Rate, Replay, Shell, useMeet, useVoice, type Mark } from '../stall/parts';
 import { StepDone } from '../StepDone';
 import { earRound, type EarStep } from './rounds';
+import { Waiting } from '../../ui/Waiting';
 
 export default function Ears() {
   const { query } = useRoute();
@@ -114,6 +115,7 @@ function Run({ ts, again }: { ts: TopicStep | null; again: () => void }) {
           <h1 className="h-l" style={{ marginTop: 12 }}>{first ? `${right} of ${first}.` : 'Nothing to hear yet.'}</h1>
           <p className="body">{first ? 'Right first time. Another go brings a different mix.' : 'This mixes up the words you have met. Start any footprint first, then come back.'}</p>
         </div>
+        <Waiting />
         <div className="learn-foot"><div className="btn-row">
           <Link to="/path" className={`pill ${first ? '' : 'solid'}`} style={{ textDecoration: 'none' }}>Path</Link>
           {first > 0 && <button type="button" className="pill solid" onClick={again}>Another go</button>}
@@ -131,7 +133,7 @@ function Run({ ts, again }: { ts: TopicStep | null; again: () => void }) {
 
   if (step.t === 'look') {
     return (
-      <Shell {...frame} right="New word" foot={<Next onNext={() => { meet(step.id); go(); }} note="You’ll be asked for this one in a moment." label="Got it" />}>
+      <Shell {...frame} className="look" right="New word" foot={<Next onNext={() => { meet(step.id); go(); }} note="You’ll be asked for this one in a moment." label="Got it" />}>
         <div className="stall-look">
           <FitText className="thai-xl" lang="th" min={24}><ThaiLine thai={l0.req.thai} /></FitText>
           <FitText className="roman" min={12}>{l0.req.roman ?? ''}</FitText>

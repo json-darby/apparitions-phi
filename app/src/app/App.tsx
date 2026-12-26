@@ -1,6 +1,7 @@
 // The app shell: boots the local database, then routes. Desktop gets a
 // navigation rail; phone and tablet use each screen's top bar.
 
+import { keepSpelling, spelling } from '../content/spelling';
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { openBrowserStore } from '../db/browser';
 import { applyCourse, fetchCourse, loadContent, type Content } from '../content/repo';
@@ -37,6 +38,9 @@ export function App() {
     openBrowserStore()
       .then(async (store) => {
         // the generated course, if one is bundled; reseeds only when its version changed
+        // a save file from another device may bring the other spelling: start again in it, once
+        const wanted = store.get<Partial<Settings>>('settings', {}).spelling ?? 'exact';
+        if (wanted !== spelling() && keepSpelling(wanted)) return location.reload();
         applyCourse(store, await fetchCourse());
         // clips re-made in place are fetched afresh, not served from an older cache
         void dropOldAudioCaches().catch(() => {});

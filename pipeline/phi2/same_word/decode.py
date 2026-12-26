@@ -2,7 +2,7 @@
 import json,sys,numpy as np,librosa,parselmouth,pickle
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
-R=Path('C:/Users/I_NEE/Desktop/LEARN THAI/phi-project'); W=Path(sys.argv[1]); T=['mid','low','falling','high','rising']
+R=Path(__file__).resolve().parents[3]; W=Path(sys.argv[1]); T=['mid','low','falling','high','rising']
 def rows():
     c=json.load(open(R/'app/public/content/course.json',encoding='utf-8')); it=c['items']; it=it if isinstance(it,list) else list(it.values()); out=[]
     for i in it:

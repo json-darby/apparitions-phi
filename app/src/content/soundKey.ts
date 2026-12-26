@@ -1,6 +1,8 @@
 // A loose key for searching by sound: however a learner types a Thai word in Latin letters (krap, khrap, kráp;
 // khob khun, kop kun, kɔ̀ɔp-kun), it reduces to the same key as the app's romanisation.
 
+import { exactOf } from './spelling';
+
 export function soundKey(s: string): string {
   return s
     .normalize('NFD')
@@ -27,5 +29,5 @@ export function soundKey(s: string): string {
 /** True when the typed text matches the romanisation by sound (an empty query matches everything). */
 export function soundMatch(query: string, roman: string): boolean {
   const q = soundKey(query);
-  return !q || soundKey(roman).includes(q);
+  return !q || soundKey(roman).includes(q) || soundKey(exactOf(roman)).includes(q);
 }

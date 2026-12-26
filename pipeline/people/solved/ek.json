@@ -1,0 +1,377 @@
+{
+ "yaw": 0.0,
+ "raw": {
+  "eyes/l-eye-corner1-up": 0.0406835542272001,
+  "eyes/r-eye-corner1-up": 0.0406835542272001,
+  "eyes/l-eye-scale-incr": 0.37526510769806043,
+  "eyes/r-eye-scale-incr": 0.37526510769806043,
+  "eyes/l-eye-trans-out": 0.12306634043394113,
+  "eyes/r-eye-trans-out": 0.12306634043394113,
+  "eyes/l-eye-corner2-down": 0.3171545338029149,
+  "eyes/r-eye-corner2-down": 0.3171545338029149,
+  "eyes/l-eye-trans-down": 0.18267541035973578,
+  "eyes/r-eye-trans-down": 0.18267541035973578,
+  "nose/nose-base-up": 0.14270168935948213,
+  "nose/nose-curve-convex": 0.009061227472950024,
+  "nose/nose-flaring-incr": 0.44715346308004367,
+  "nose/nose-greek-incr": 0.5027488517305918,
+  "nose/nose-hump-incr": 0.13707483584579597,
+  "nose/nose-nostrils-width-incr": 0.1756277358060122,
+  "nose/nose-point-up": 0.02007479178628895,
+  "nose/nose-scale-depth-incr": 0.1559078396180763,
+  "nose/nose-scale-horiz-incr": 0.09921033604471453,
+  "nose/nose-scale-vert-incr": 0.04768235629137359,
+  "nose/nose-septumangle-decr": 0.011406713378421546,
+  "nose/nose-trans-forward": 0.23245754247533115,
+  "nose/nose-nostrils-angle-up": 0.014840217939203388,
+  "nose/nose-trans-out": 0.12373055140514912,
+  "nose/nose-width3-incr": 0.10154094978118955,
+  "mouth/mouth-angles-down": 0.09324426289015124,
+  "mouth/mouth-cupidsbow-incr": 0.3949821954850681,
+  "mouth/mouth-cupidsbow-width-incr": 0.17250292386329463,
+  "mouth/mouth-lowerlip-ext-up": 0.1245827957833097,
+  "mouth/mouth-lowerlip-height-incr": 0.24945470599490427,
+  "mouth/mouth-lowerlip-width-decr": 0.1400376453837816,
+  "mouth/mouth-philtrum-volume-decr": 0.13095037195190462,
+  "mouth/mouth-scale-depth-incr": 0.06052072837822654,
+  "mouth/mouth-scale-horiz-incr": 0.16566597063137997,
+  "mouth/mouth-scale-vert-decr": 0.9,
+  "mouth/mouth-trans-backward": 0.2572635034607593,
+  "mouth/mouth-trans-out": 0.17490103111494446,
+  "mouth/mouth-trans-up": 0.05160287211135236,
+  "mouth/mouth-upperlip-ext-down": 0.2542731108080778,
+  "mouth/mouth-upperlip-height-decr": 0.1767126489402096,
+  "mouth/mouth-upperlip-middle-down": 0.29011852254277,
+  "mouth/mouth-upperlip-width-decr": 0.05879180283238657,
+  "mouth/mouth-lowerlip-volume-incr": 0.1341011229685698,
+  "head/head-fat-decr": 0.19425789473684207,
+  "head/head-oval": 0.03259473684210527,
+  "head/head-scale-depth-decr": 0.09054736842105263,
+  "head/head-scale-horiz-decr": 0.21604210526315787,
+  "head/head-scale-vert-decr": 0.5604684210526316,
+  "head/head-triangular": 0.09176315789473685,
+  "chin/chin-bones-decr": 0.09067894736842104,
+  "chin/chin-height-decr": 0.15353684210526317,
+  "chin/chin-jaw-drop-incr": 0.09620526315789474,
+  "chin/chin-prognathism-decr": 0.0426421052631579,
+  "chin/chin-prominent-incr": 0.0414578947368421,
+  "chin/chin-triangle": 0.7280578947368421,
+  "cheek/l-cheek-bones-incr": 0.33408421052631576,
+  "cheek/r-cheek-bones-incr": 0.33408421052631576,
+  "cheek/l-cheek-inner-incr": 0.14357368421052633,
+  "cheek/r-cheek-inner-incr": 0.14357368421052633,
+  "cheek/l-cheek-trans-up": 0.10179473684210527,
+  "cheek/r-cheek-trans-up": 0.10179473684210527,
+  "cheek/l-cheek-volume-incr": 0.5167421052631579,
+  "cheek/r-cheek-volume-incr": 0.5167421052631579,
+  "ears/l-ear-scale-decr": 0.06542105263157894,
+  "ears/r-ear-scale-decr": 0.06542105263157894,
+  "ears/l-ear-wing-decr": 0.2539157894736842,
+  "ears/r-ear-wing-decr": 0.2539157894736842,
+  "head/head-diamond": 0.05498947368421052,
+  "chin/chin-width-incr": 0.041331578947368414,
+  "nose/nose-volume-incr": 0.12249999999999998,
+  "nose/nose-point-width-incr": 0.175,
+  "mouth/mouth-upperlip-volume-incr": 0.027824513874926876,
+  "eyes/l-eye-eyefold-up": 0.0525,
+  "eyes/r-eye-eyefold-up": 0.0525
+ },
+ "shape": [
+  [
+   "eyes/l-eye-corner1-up",
+   0.0406835542272001
+  ],
+  [
+   "eyes/r-eye-corner1-up",
+   0.0406835542272001
+  ],
+  [
+   "eyes/l-eye-scale-incr",
+   0.37526510769806043
+  ],
+  [
+   "eyes/r-eye-scale-incr",
+   0.37526510769806043
+  ],
+  [
+   "eyes/l-eye-trans-out",
+   0.12306634043394113
+  ],
+  [
+   "eyes/r-eye-trans-out",
+   0.12306634043394113
+  ],
+  [
+   "eyes/l-eye-corner2-down",
+   0.3171545338029149
+  ],
+  [
+   "eyes/r-eye-corner2-down",
+   0.3171545338029149
+  ],
+  [
+   "eyes/l-eye-trans-down",
+   0.18267541035973578
+  ],
+  [
+   "eyes/r-eye-trans-down",
+   0.18267541035973578
+  ],
+  [
+   "nose/nose-base-up",
+   0.14270168935948213
+  ],
+  [
+   "nose/nose-curve-convex",
+   0.009061227472950024
+  ],
+  [
+   "nose/nose-flaring-incr",
+   0.44715346308004367
+  ],
+  [
+   "nose/nose-greek-incr",
+   0.5027488517305918
+  ],
+  [
+   "nose/nose-hump-incr",
+   0.13707483584579597
+  ],
+  [
+   "nose/nose-nostrils-width-incr",
+   0.1756277358060122
+  ],
+  [
+   "nose/nose-point-up",
+   0.02007479178628895
+  ],
+  [
+   "nose/nose-scale-depth-incr",
+   0.1559078396180763
+  ],
+  [
+   "nose/nose-scale-horiz-incr",
+   0.09921033604471453
+  ],
+  [
+   "nose/nose-scale-vert-incr",
+   0.04768235629137359
+  ],
+  [
+   "nose/nose-septumangle-decr",
+   0.011406713378421546
+  ],
+  [
+   "nose/nose-trans-forward",
+   0.23245754247533115
+  ],
+  [
+   "nose/nose-nostrils-angle-up",
+   0.014840217939203388
+  ],
+  [
+   "nose/nose-trans-out",
+   0.12373055140514912
+  ],
+  [
+   "nose/nose-width3-incr",
+   0.10154094978118955
+  ],
+  [
+   "mouth/mouth-angles-down",
+   0.09324426289015124
+  ],
+  [
+   "mouth/mouth-cupidsbow-incr",
+   0.3949821954850681
+  ],
+  [
+   "mouth/mouth-cupidsbow-width-incr",
+   0.17250292386329463
+  ],
+  [
+   "mouth/mouth-lowerlip-ext-up",
+   0.1245827957833097
+  ],
+  [
+   "mouth/mouth-lowerlip-height-incr",
+   0.24945470599490427
+  ],
+  [
+   "mouth/mouth-lowerlip-width-decr",
+   0.1400376453837816
+  ],
+  [
+   "mouth/mouth-philtrum-volume-decr",
+   0.13095037195190462
+  ],
+  [
+   "mouth/mouth-scale-depth-incr",
+   0.06052072837822654
+  ],
+  [
+   "mouth/mouth-scale-horiz-incr",
+   0.16566597063137997
+  ],
+  [
+   "mouth/mouth-scale-vert-decr",
+   0.9
+  ],
+  [
+   "mouth/mouth-trans-backward",
+   0.2572635034607593
+  ],
+  [
+   "mouth/mouth-trans-out",
+   0.17490103111494446
+  ],
+  [
+   "mouth/mouth-trans-up",
+   0.05160287211135236
+  ],
+  [
+   "mouth/mouth-upperlip-ext-down",
+   0.2542731108080778
+  ],
+  [
+   "mouth/mouth-upperlip-height-decr",
+   0.1767126489402096
+  ],
+  [
+   "mouth/mouth-upperlip-middle-down",
+   0.29011852254277
+  ],
+  [
+   "mouth/mouth-upperlip-width-decr",
+   0.05879180283238657
+  ],
+  [
+   "mouth/mouth-lowerlip-volume-incr",
+   0.1341011229685698
+  ],
+  [
+   "head/head-fat-decr",
+   0.19425789473684207
+  ],
+  [
+   "head/head-oval",
+   0.03259473684210527
+  ],
+  [
+   "head/head-scale-depth-decr",
+   0.09054736842105263
+  ],
+  [
+   "head/head-scale-horiz-decr",
+   0.21604210526315787
+  ],
+  [
+   "head/head-scale-vert-decr",
+   0.5604684210526316
+  ],
+  [
+   "head/head-triangular",
+   0.09176315789473685
+  ],
+  [
+   "chin/chin-bones-decr",
+   0.09067894736842104
+  ],
+  [
+   "chin/chin-height-decr",
+   0.15353684210526317
+  ],
+  [
+   "chin/chin-jaw-drop-incr",
+   0.09620526315789474
+  ],
+  [
+   "chin/chin-prognathism-decr",
+   0.0426421052631579
+  ],
+  [
+   "chin/chin-prominent-incr",
+   0.0414578947368421
+  ],
+  [
+   "chin/chin-triangle",
+   0.7280578947368421
+  ],
+  [
+   "cheek/l-cheek-bones-incr",
+   0.33408421052631576
+  ],
+  [
+   "cheek/r-cheek-bones-incr",
+   0.33408421052631576
+  ],
+  [
+   "cheek/l-cheek-inner-incr",
+   0.14357368421052633
+  ],
+  [
+   "cheek/r-cheek-inner-incr",
+   0.14357368421052633
+  ],
+  [
+   "cheek/l-cheek-trans-up",
+   0.10179473684210527
+  ],
+  [
+   "cheek/r-cheek-trans-up",
+   0.10179473684210527
+  ],
+  [
+   "cheek/l-cheek-volume-incr",
+   0.5167421052631579
+  ],
+  [
+   "cheek/r-cheek-volume-incr",
+   0.5167421052631579
+  ],
+  [
+   "ears/l-ear-scale-decr",
+   0.06542105263157894
+  ],
+  [
+   "ears/r-ear-scale-decr",
+   0.06542105263157894
+  ],
+  [
+   "ears/l-ear-wing-decr",
+   0.2539157894736842
+  ],
+  [
+   "ears/r-ear-wing-decr",
+   0.2539157894736842
+  ],
+  [
+   "head/head-diamond",
+   0.05498947368421052
+  ],
+  [
+   "chin/chin-width-incr",
+   0.041331578947368414
+  ],
+  [
+   "nose/nose-volume-incr",
+   0.12249999999999998
+  ],
+  [
+   "nose/nose-point-width-incr",
+   0.175
+  ],
+  [
+   "mouth/mouth-upperlip-volume-incr",
+   0.027824513874926876
+  ],
+  [
+   "eyes/l-eye-eyefold-up",
+   0.0525
+  ],
+  [
+   "eyes/r-eye-eyefold-up",
+   0.0525
+  ]
+ ]
+}

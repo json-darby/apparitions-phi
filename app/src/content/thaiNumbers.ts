@@ -2,13 +2,15 @@
 // 10 is สิบ (never หนึ่งสิบ), 20 is ยี่สิบ, a final 1 after a higher place is เอ็ด (11, 21, 101), and the places
 // run สิบ ร้อย พัน หมื่น แสน, with ล้าน (a million) repeating above that. The spellings match the course's own.
 
+import { sp } from './spelling';
+
 const DIGIT: [string, string][] = [
-  ['ศูนย์', 'sǔun'], ['หนึ่ง', 'nʉ̀ng'], ['สอง', 'sɔ̌ɔng'], ['สาม', 'sǎam'], ['สี่', 'sìi'],
-  ['ห้า', 'hâa'], ['หก', 'hòk'], ['เจ็ด', 'jèt'], ['แปด', 'bpɛ̀ɛt'], ['เก้า', 'gâao'],
+  ['ศูนย์', sp('sǔun')], ['หนึ่ง', sp('nʉ̀ng')], ['สอง', sp('sɔ̌ɔng')], ['สาม', sp('sǎam')], ['สี่', sp('sìi')],
+  ['ห้า', sp('hâa')], ['หก', sp('hòk')], ['เจ็ด', sp('jèt')], ['แปด', sp('bpɛ̀ɛt')], ['เก้า', sp('gâao')],
 ];
 // place values below a million, highest first
 const PLACE: [number, string, string][] = [
-  [100000, 'แสน', 'sɛ̌ɛn'], [10000, 'หมื่น', 'mʉ̀ʉn'], [1000, 'พัน', 'pan'], [100, 'ร้อย', 'rɔ́ɔi'], [10, 'สิบ', 'sìp'],
+  [100000, 'แสน', sp('sɛ̌ɛn')], [10000, 'หมื่น', sp('mʉ̀ʉn')], [1000, 'พัน', sp('pan')], [100, 'ร้อย', sp('rɔ́ɔi')], [10, 'สิบ', sp('sìp')],
 ];
 
 export interface ThaiNumber {
@@ -29,7 +31,7 @@ function belowMillion(n: number, hasHigher: boolean): { thai: string[]; roman: s
       roman.push(pr);
     } else if (value === 10 && d === 2) {
       thai.push('ยี่', pt);
-      roman.push('yîi', pr);
+      roman.push(sp('yîi'), pr);
     } else {
       thai.push(DIGIT[d][0], pt);
       roman.push(DIGIT[d][1], pr);
@@ -39,7 +41,7 @@ function belowMillion(n: number, hasHigher: boolean): { thai: string[]; roman: s
     // เอ็ด for a final 1 when anything comes before it in this number
     if (rest === 1 && (thai.length > 0 || hasHigher)) {
       thai.push('เอ็ด');
-      roman.push('èt');
+      roman.push(sp('èt'));
     } else {
       thai.push(DIGIT[rest][0]);
       roman.push(DIGIT[rest][1]);
@@ -59,7 +61,7 @@ export function thaiNumber(n: number): ThaiNumber {
   if (millions) {
     const m = thaiNumber(millions);
     thai.push(m.thai, 'ล้าน');
-    roman.push(m.roman, 'láan');
+    roman.push(m.roman, sp('láan'));
   }
   if (rest) {
     const r = belowMillion(rest, millions > 0);
@@ -72,7 +74,7 @@ export function thaiNumber(n: number): ThaiNumber {
 /** A price: the number, then บาท. */
 export function thaiPrice(baht: number): ThaiNumber {
   const n = thaiNumber(baht);
-  return { thai: `${n.thai}บาท`, roman: `${n.roman} bàat` };
+  return { thai: `${n.thai}บาท`, roman: `${n.roman} ${sp('bàat')}` };
 }
 
 /** A phone number or code read digit by digit, the way Thai people read them. */
@@ -89,7 +91,7 @@ export function thaiParts(n: number): (ThaiNumber & { value: number })[] {
   const millions = Math.floor(n / 1e6);
   if (millions) {
     const m = thaiNumber(millions);
-    out.push({ value: millions * 1e6, thai: `${m.thai}ล้าน`, roman: `${m.roman}-láan` });
+    out.push({ value: millions * 1e6, thai: `${m.thai}ล้าน`, roman: `${m.roman}-${sp('láan')}` });
   }
   let rest = n % 1e6;
   for (const [value] of PLACE) {
@@ -99,7 +101,7 @@ export function thaiParts(n: number): (ThaiNumber & { value: number })[] {
   }
   if (rest) {
     const one = rest === 1 && out.length > 0;
-    out.push({ value: rest, ...(one ? { thai: 'เอ็ด', roman: 'èt' } : thaiNumber(rest)) });
+    out.push({ value: rest, ...(one ? { thai: 'เอ็ด', roman: sp('èt') } : thaiNumber(rest)) });
   }
   return out;
 }
@@ -108,7 +110,7 @@ export function thaiParts(n: number): (ThaiNumber & { value: number })[] {
 export function thaiShort(n: number): ThaiNumber | null {
   const full = thaiNumber(n);
   if (n < 100 || !full.thai.startsWith('หนึ่ง')) return null;
-  return { thai: full.thai.slice('หนึ่ง'.length), roman: full.roman.replace(/^nʉ̀ng-/, '') };
+  return { thai: full.thai.slice('หนึ่ง'.length), roman: full.roman.slice(`${DIGIT[1][1]}-`.length) };
 }
 
 /** A number in Thai digits (๐๑๒๓๔๕๖๗๘๙), as on some signs, receipts and official prices. */

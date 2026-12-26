@@ -4,6 +4,7 @@
 // weeks, six after (the ratings setting). Every answer goes to engine.answer.
 // No animation here apart from the word-strength drawing.
 
+import { sp } from '../../content/spelling';
 import { ThaiLine } from '../../ui/ThaiLine';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { earlierRefs, topicRefs, topicStepFrom, type TopicStep } from '../../phi2/session';
@@ -31,6 +32,7 @@ import { ToneRow } from './parts/ToneShape';
 import { WritePad } from './parts/WritePad';
 import './learn.css';
 import { ContinueLink } from '../../ui/NextStep';
+import { Waiting } from '../../ui/Waiting';
 
 interface QueueEntry {
   id: number;
@@ -166,7 +168,7 @@ function ReviewRun({ free, topic }: { free: boolean; topic: TopicStep | null }) 
           <p className="body">
             {queue.length
               ? `${answered} answer${answered === 1 ? '' : 's'} logged.`
-              : 'Meet today’s new items first; they come straight back here for a first look.'}
+              : 'Words come back here after you first meet them. Walk any footprint to begin.'}
           </p>
           {!free && engine.introducedRefs().size > 0 && (
             <p className="body">
@@ -180,9 +182,10 @@ function ReviewRun({ free, topic }: { free: boolean; topic: TopicStep | null }) 
             </p>
           )}
         </div>
+        <Waiting />
         <div className="learn-foot">
           <div className={`btn-row ${middle ? 'three' : ''}`}>
-            {queue.length ? <Link to="/tone-pairs" className="pill" style={{ textDecoration: 'none' }}>Tone lab</Link> : <Link to="/new" className="pill" style={{ textDecoration: 'none' }}>New items</Link>}
+            {queue.length ? <Link to="/tone-pairs" className="pill" style={{ textDecoration: 'none' }}>Tone lab</Link> : <Link to="/explore" className="pill" style={{ textDecoration: 'none' }}>Explore</Link>}
             {middle}
             {free ? <Link to="/" className="pill solid" style={{ textDecoration: 'none' }}>Home</Link> : <ContinueLink current="review" />}
           </div>
@@ -265,7 +268,7 @@ function ReviewCard({ row, n, total, retest, free, onAnswered, paused }: { row: 
     setRec(r);
     if (r) {
       const s = await sound.score(r, target);
-      setSpeech(s?.overall ?? null);
+      setSpeech(s?.grade ?? null);
     }
     setRevealed(true);
   };
@@ -526,7 +529,7 @@ function Prompt({ shown, skill, hints, onHint, onPlay, onSlow, replays }: { show
         <FitText as="h1" className="h-l rv-head" min={18}>{letter ? letter.name : shown.en}</FitText>
         <FitText className="body rv-sub" min={10}>
           {letter
-            ? `The ${letter.cls === 'vowel' || letter.cls === 'tonemark' ? letter.cls : `${letter.cls}-class consonant`} for “${letter.initial}”, as in ${letter.keyword}.`
+            ? `The ${letter.cls === 'vowel' || letter.cls === 'tonemark' ? letter.cls : `${letter.cls}-class consonant`} for “${sp(letter.initial)}”, as in ${letter.keyword}.`
             : ''}
         </FitText>
       </div>
@@ -590,7 +593,7 @@ function Reveal({ shown, skill, toneOk, tonePicks, hand }: { shown: Shown; skill
         <FitText className="thai-xl rv-thai" lang="th" min={22}>{letter.char}</FitText>
         <FitText className="h-s" min={13}>{letter.name}</FitText>
         <FitText className="roman" min={11}>
-          {cls} · starts “{letter.initial}”{letter.final ? ` · ends “${letter.final}”` : ''}
+          {cls} · starts “{sp(letter.initial)}”{letter.final ? ` · ends “${letter.final}”` : ''}
         </FitText>
         <div className="rv-detail">
           <FitText className="small" lines={4} min={10} valign="top">Key word: {letter.keyword}.</FitText>

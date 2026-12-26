@@ -1,6 +1,7 @@
 // Thai letters in five sets, the commonest first. A tool beside the path, like counting: always open, never needed for a
 // level. What is shown (how far, how many words can be read) is always worked out from the letters met, never stored.
 
+import { sp } from '../../content/spelling';
 import type { Letter } from '../../content/types';
 
 export interface LetterSet { n: number; title: string; note: string; days: [number, number] }
@@ -37,14 +38,14 @@ const HINT: Record<string, string> = {
   'a (short)': 'u in cup', 'i (short)': 'i in sit', 'u (short)': 'oo in book', 'ʉ (short)': 'oo with a smile, cut short', 'ʉʉ': 'oo said with a smile, held',
   ao: 'ow in cow', 'ɔɔ': 'aw in law', 'əə': 'er in her, without the r', 'a (short, inside a syllable)': 'u in cup, always with a letter after it', 'shortens the vowel': 'no sound of its own: it cuts the vowel short',
   'e (short)': 'ay in say, cut short', 'ɛ (short)': 'e in bed, cut short', 'o (short)': 'o in go, cut short', 'ɔ (short)': 'o in got', 'ə (short)': 'er in her, cut short',
-  ia: 'ee, sliding to a', 'ʉa': 'ʉ, sliding to a', ua: 'oo, sliding to a', 'rʉ (in borrowed words)': 'r and ʉ in one letter',
+  ia: 'ee, sliding to a', 'ʉa': `${sp('ʉ')}, sliding to a`, ua: 'oo, sliding to a', 'rʉ (in borrowed words)': `r and ${sp('ʉ')} in one letter`,
 };
 /** How a vowel looks when another letter follows: without this เดิน, สวย, นม and ตลาด could not be worked out. Course words only. */
 export const CHANGES: Record<string, { say: string; thai: string; roman: string }> = {
-  'เ-อ': { say: 'Before another letter it changes', thai: 'เดิน', roman: 'dəən' },
-  '-ัว': { say: 'Before another letter only ว is written', thai: 'สวย', roman: 'sǔai' },
-  'โ-ะ': { say: 'Before another letter it is not written at all', thai: 'นม', roman: 'nom' },
-  '-ะ': { say: 'In a light first syllable it is often left out', thai: 'ตลาด', roman: 'dtà-làat' },
+  'เ-อ': { say: 'Before another letter it changes', thai: 'เดิน', roman: sp('dəən') },
+  '-ัว': { say: 'Before another letter only ว is written', thai: 'สวย', roman: sp('sǔai') },
+  'โ-ะ': { say: 'Before another letter it is not written at all', thai: 'นม', roman: sp('nom') },
+  '-ะ': { say: 'In a light first syllable it is often left out', thai: 'ตลาด', roman: sp('dtà-làat') },
 };
 /** The word a consonant is named after, in plain English. */
 export function namedAfter(l: Letter): string {
@@ -63,6 +64,6 @@ export const MARKS: Record<string, { on: string; note: string }> = {
 };
 export const soundHint = (l: Letter) => MARKS[l.char]?.note ?? HINT[l.initial] ?? '';
 /** The sound as an answer button shows it. */
-export const soundOf = (l: Letter) => (l.initial === '(silent)' ? 'silent' : l.initial.replace(', inside a syllable', '').replace(' (in borrowed words)', ''));
+export const soundOf = (l: Letter) => (l.initial === '(silent)' ? 'silent' : sp(l.initial.replace(', inside a syllable', '').replace(' (in borrowed words)', '')));
 /** Two letters with one sound can never be offered as two answers. */
 export const soundKey = (l: Letter) => soundOf(l);

@@ -1,6 +1,7 @@
 // Telling the time (/clock?step=meet|hear|say|use). Meet walks round the day an hour at a time, in three short parts. Hear is
 // real recordings of the hours; Say gives you a clock; Use is a day of plans: read the time, set the dial, make it or miss it.
 
+import { sp } from '../../content/spelling';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { personColour } from '../../anim';
 import { useApp } from '../../app/context';
@@ -61,14 +62,14 @@ const word = (id: string, h: number, note?: string, m?: number): Page => ({ t: '
 const block = (id: string): Page => ({ t: 'block', b: BLOCKS.find((b) => b.id === id)! });
 const PARTS: Part[] = [
   { title: 'The day', note: 'Four parts of a day, and how to ask.', pages: [
-    word('morning', 9, 'dtɔɔn is “the part of the day”. Every one of these starts with it.'),
+    word('morning', 9, `${sp('dtɔɔn')} is “the part of the day”. Every one of these starts with it.`),
     word('afternoon', 14), word('evening', 17, 'From about 4, when it cools down.'), word('night', 22),
     word('now', 20), word('what-time', 20, 'Literally “how many o’clock”.'),
   ] },
   { title: 'Hour by hour', note: 'Seven stretches. Learn the word, then just count.', pages: [{ t: 'rule' }, ...['morning', 'noon', 'afternoon', 'evening', 'night', 'midnight', 'small'].map(block)] },
   { title: 'Any time at all', note: 'One pattern for every minute of the day.', pages: [
     { t: 'off' }, { t: 'half' }, word('minute', 14, 'The hour first, then the number of minutes, then naa-tii.', 15), { t: 'any' },
-    word('hour', 15, 'For how long something takes. For o’clock, use the words round the ring.'), word('day-24-hours', 12, 'For counting whole days: one wan, two wan.'),
+    word('hour', 15, 'For how long something takes. For o’clock, use the words round the ring.'), word('day-24-hours', 12, `For counting whole days: one ${sp('wan')}, two ${sp('wan')}.`),
     word('early', 6), word('late', 11), { t: 'pattern', id: 'p-at-time' },
   ] },
 ];
@@ -176,7 +177,7 @@ function BlockPage({ frame, b, play, onNext }: { frame: Frame; b: BlockInfo; pla
       <div className="clock-word">
         <FitText className="thai-xl" lang="th" min={24}><ThaiLine thai={said.thai} /></FitText>
         <FitText className="roman" min={12}>{said.roman}</FitText>
-        <p className="body clock-rule" style={{ marginTop: 6 }}>{v && !asWritten(v) ? `Both are said. The voice says ${v.roman.replace(/ kráp$/, '')}.` : b.rule}</p>
+        <p className="body clock-rule" style={{ marginTop: 6 }}>{v && !asWritten(v) ? `Both are said. The voice says ${v.roman.replace(` ${sp('kráp')}`, '')}.` : b.rule}</p>
       </div>
       <div className="clock-step">
         {more && <button type="button" className="pill" disabled={i === 0} onClick={() => go(-1)}>Earlier</button>}
@@ -190,8 +191,8 @@ function BlockPage({ frame, b, play, onNext }: { frame: Frame; b: BlockInfo; pla
 /** The whole rule on one page: which stretch, where its word goes, and what you count. */
 const ORDER = ['small', 'morning', 'noon', 'afternoon', 'evening', 'night', 'midnight'] as const;
 const SHAPE: Record<string, [string, string, string]> = {
-  small: ['', 'dtii', '1–5'], morning: ['6–11', 'moong-cháao', ''], noon: ['', 'tîang', ''], afternoon: ['', 'bàai', '2–3 moong'],
-  evening: ['4–6', 'moong-yen', ''], night: ['1–5', 'tûm', ''], midnight: ['', 'tîang-kʉʉn', ''],
+  small: ['', sp('dtii'), '1–5'], morning: ['6–11', sp('moong-cháao'), ''], noon: ['', sp('tîang'), ''], afternoon: ['', sp('bàai'), `2–3 ${sp('moong')}`],
+  evening: ['4–6', sp('moong-yen'), ''], night: ['1–5', sp('tûm'), ''], midnight: ['', sp('tîang-kʉʉn'), ''],
 };
 const SPAN: Record<string, string> = { small: '1–5 a.m.', morning: '6–11 a.m.', noon: '12 noon', afternoon: '1–3 p.m.', evening: '4–6 p.m.', night: '7–11 p.m.', midnight: '12 midnight' };
 function RulePage({ frame, onNext }: { frame: Frame; onNext: () => void }) {
@@ -213,8 +214,8 @@ function RulePage({ frame, onNext }: { frame: Frame; onNext: () => void }) {
         })}
       </ul>
       <ul className="clock-notes">
-        <li><b>At 7 p.m. the count starts again.</b> 7 is one tûm, 8 is two tûm. Take six off.</li>
-        <li><b>1 p.m. has no number.</b> It is just bàai moong.</li>
+        <li><b>At 7 p.m. the count starts again.</b> 7 is one {sp('tûm')}, 8 is two {sp('tûm')}. Take six off.</li>
+        <li><b>1 p.m. has no number.</b> It is just {sp('bàai moong')}.</li>
       </ul>
     </Shell>
   );
@@ -222,9 +223,9 @@ function RulePage({ frame, onNext }: { frame: Frame; onNext: () => void }) {
 
 /** What changes off the hour: the add-on, and the two words that drop. */
 function OffHourPage({ frame, play, onNext }: { frame: Frame; play: Play; onNext: () => void }) {
-  const rows: [number, number, string][] = [[20, 30, 'Most hours: just add krʉ̂ng, half.'], [8, 30, 'Morning: cháao drops away.'], [17, 30, 'Late afternoon: yen drops away.'], [6, 30, 'Six keeps it, so you know which six.']];
+  const rows: [number, number, string][] = [[20, 30, `Most hours: just add ${sp('krʉ̂ng')}, half.`], [8, 30, `Morning: ${sp('cháao')} drops away.`], [17, 30, `Late afternoon: ${sp('yen')} drops away.`], [6, 30, 'Six keeps it, so you know which six.']];
   return (
-    <Shell {...frame} className={`${frame.className} clock-sheet`} face={null} foot={<Next onNext={onNext} note="You may hear people keep cháao and yen. Both are understood." label="Got it" />}>
+    <Shell {...frame} className={`${frame.className} clock-sheet`} face={null} foot={<Next onNext={onNext} note={`You may hear people keep ${sp('cháao')} and ${sp('yen')}. Both are understood.`} label="Got it" />}>
       <h1 className="clock-h">When it is not on the hour</h1>
       <p className="body clock-lead">Say the hour, then what comes after it.</p>
       <ul className="clock-off">
@@ -257,11 +258,11 @@ function HalfPage({ frame, play, onNext }: { frame: Frame; play: Play; onNext: (
     return () => clearTimeout(t);
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <Shell {...frame} face={<Dial h={h} m={30} counts lit={blockOf(h).hours} />} foot={<Next onNext={onNext} note="krʉ̂ng is half, for any hour of the day." label="Got it" />}>
+    <Shell {...frame} face={<Dial h={h} m={30} counts lit={blockOf(h).hours} />} foot={<Next onNext={onNext} note={`${sp('krʉ̂ng')} is half, for any hour of the day.`} label="Got it" />}>
       <div className="clock-word">
         <FitText className="thai-xl" lang="th" min={24}><ThaiLine thai={s.thai} /></FitText>
         <FitText className="roman" min={12}>{s.roman}</FitText>
-        <p className="body clock-rule" style={{ marginTop: 6 }}>{dropsWord(h, 30) ? `The hour, then krʉ̂ng. ${blockOf(h).id === 'morning' ? 'cháao' : 'yen'} drops away: just moong.` : 'Say the hour, then krʉ̂ng. That is half past.'}</p>
+        <p className="body clock-rule" style={{ marginTop: 6 }}>{dropsWord(h, 30) ? `The hour, then ${sp('krʉ̂ng')}. ${blockOf(h).id === 'morning' ? sp('cháao') : sp('yen')} drops away: just ${sp('moong')}.` : `Say the hour, then ${sp('krʉ̂ng')}. That is half past.`}</p>
       </div>
       <div className="clock-step">
         {v && <button type="button" className="pill" onClick={() => void play(hourPlay(v), false)} aria-label={`Hear ${english(h, 30)}`}><PlayIcon size={14} /></button>}
@@ -298,7 +299,7 @@ function AnyPage({ frame, play, onNext }: { frame: Frame; play: Play; onNext: ()
             : <div key={x.is} className={`clock-part ${x.is}`}>{inside}</div>;
         })}
       </div>
-      <p className="body clock-rule">{m === 0 ? 'On the hour: just the hour.' : dropsWord(h, m) ? `Off the hour, ${blockOf(h).id === 'morning' ? 'cháao' : 'yen'} drops away: just moong.` : m === 30 ? 'Half past: the hour, then krʉ̂ng.' : 'The hour, then the number, then naa-tii.'}</p>
+      <p className="body clock-rule">{m === 0 ? 'On the hour: just the hour.' : dropsWord(h, m) ? `Off the hour, ${blockOf(h).id === 'morning' ? sp('cháao') : sp('yen')} drops away: just ${sp('moong')}.` : m === 30 ? `Half past: the hour, then ${sp('krʉ̂ng')}.` : `The hour, then the number, then ${sp('naa-tii')}.`}</p>
       <div className="clock-step">
         <button type="button" className="pill" onClick={() => move(-1)} aria-label="One minute earlier">−1</button>
         <button type="button" className="pill" onClick={random}>Any time</button>
@@ -527,7 +528,7 @@ function UseRun({ ts, again }: { ts: TopicStep; again: () => void }) {
           <button type="button" className="pill big" onClick={() => choose(false)}>In time</button>
           <button type="button" className="pill big" onClick={() => choose(true)}>Late</button>
         </div>
-      ) : <Next onNext={next} note={`${ok.now ? 'Right.' : 'Not quite.'} ${p.late ? 'You are late: sǎai.' : 'You have time.'}`} />}>
+      ) : <Next onNext={next} note={`${ok.now ? 'Right.' : 'Not quite.'} ${p.late ? `You are late: ${sp('sǎai')}.` : 'You have time.'}`} />}>
       <div className={`clock-plan ${ok.set == null ? '' : ok.set ? 'right' : 'wrong'}`}>
         <Label>{p.what}</Label>
         <FitText className="thai-l" lang="th" min={18}><ThaiLine thai={said.thai} /></FitText>

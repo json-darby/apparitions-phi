@@ -504,8 +504,8 @@ function Game({ api, setInfo, ctl }: { api: DrillRunApi; setInfo: (f: (i: Info) 
         const sc = await sound.score(rec, target);
         if (destroyed) return;
         apiRef.current.answer({
-          ref: w.target.ref, skill: 'say', correct: sc ? sc.overall >= 0.6 : undefined, speechScore: sc?.overall ?? null,
-          ms: rec.ms, counts: !!sc, points: sc && sc.overall >= 0.6 ? 20 : 0, data: { tier, line: target.thai },
+          ref: w.target.ref, skill: 'say', correct: sc?.grade != null ? sc.grade >= 0.6 : undefined, speechScore: sc?.grade ?? null,
+          ms: rec.ms, counts: sc?.grade != null, points: sc && (sc.grade ?? 1) >= 0.6 ? 20 : 0, data: { tier, line: target.thai },
         });
         if (!sc) apiRef.current.addScore(10);
       }

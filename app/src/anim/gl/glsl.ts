@@ -651,6 +651,7 @@ uniform float uPt;                    // dot size in px at z = 0
 uniform float uClar;                  // clarity 0..1
 uniform float uDis;                   // dissolve 0..1
 uniform float uGat;                   // gather 0..1 (1 formed)
+uniform float uNear;                  // >0: gather out of the figure's own shape, this loose, and never past its box
 uniform float uKeep;                  // hand outlasts dissolve
 uniform vec4 uP0; uniform vec4 uP1; uniform vec4 uP2;   // touch: x, y (clip space), amp, radius
 uniform vec4 uVoice;                  // band y, amp, width, unused
@@ -662,29 +663,65 @@ uniform float uFoot;                  // 1: fade the bottom of a bust out softly
 uniform float uFloor;                 // portraits: least share of dots kept in dark areas (hair, the shadow side)
 uniform vec2 uSlope;                  // depth slope where dots start and finish thinning out
 uniform vec2 uFootR;                  // where the bust starts and finishes fading out (rows, 0 top .. 1 bottom)
+uniform float uCalm;                  // 1: a scene that must read as one moving person: one picture becomes the next everywhere at once, and no row flares
 uniform float uStable;                // 1: which dots show does not reshuffle over time (crisp portraits)
-varying float vL; varying float vLine; varying float vW;
+uniform sampler2D uMv;                // where each point of the face is in this person's other pictures (packs/<who>/moves.png)
+uniform vec3 uWA; uniform vec3 uWB; uniform vec3 uWC;   // for A, B and the closed eyes: tile, range, 1 when it moves
+uniform sampler2D uCl;                // the picture with the eyes closed
+uniform float uLid;                   // 0 eyes open .. 1 shut
+varying float vL; varying float vLine; varying float vW; varying float vF;
+// a tile of the moves strip: x is the tile, the row below holds the finer half of each number
+vec2 tile(vec2 u,float i,float y){ vec2 c=clamp(u,.5/64.,1.-.5/64.); return vec2((i+c.x)/6.,(y+c.y)*.5); }
+vec2 moved(vec2 u,vec3 w){ if(w.z<.5) return vec2(0.); return ((texture2D(uMv,tile(u,w.x,0.)).rg+texture2D(uMv,tile(u,w.x,1.)).rg/256.)*255.-128.)/127.*w.y; }
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(hash(vec2(i,7.)),hash(vec2(i+1.,7.)),f);}
 vec2 push(vec2 s,vec4 P){ vec2 d=s-P.xy; d.x*=uFit.y/uFit.x; float r=length(d); float k=P.z*exp(-r*r/(P.w*P.w)); return r>1e-4? d/r*k*P.w*.85 : vec2(0.); }
 void main(){
-  vec4 sA=texture2D(uA,uRA.xy+aG.xy*uRA.zw);
-  vec4 sB=texture2D(uB,uRB.xy+aG.xy*uRB.zw);
   float seed=aG.z;
-  float m=smoothstep(seed*.55,seed*.55+.45,uMix);
-  vec4 s=mix(sA,sB,m);
+  float m=mix(smoothstep(seed*.55,seed*.55+.45,uMix),uMix,uCalm);
+  // one face becomes the next by moving there: find which point of the face is under this dot now, and look that same point up
+  // in both pictures. An eye, an ear or the jaw is then always one thing on its way, never two fading over each other
+  vec2 gA=aG.xy, gB=aG.xy, face=aG.xy;
+  bool moves=uWA.z+uWB.z>.5&&uMix>0.;
+  if(moves||uLid>0.){
+    for(int i=0;i<9;i++) face+=.6*(aG.xy-face-mix(moved(face,uWA),moved(face,uWB),m));
+    if(moves){ vec2 go=moved(face,uWA)-moved(face,uWB); gA=aG.xy+m*go; gB=aG.xy-(1.-m)*go; }
+  }
+  vec4 sA=texture2D(uA,uRA.xy+gA*uRA.zw);
+  vec4 s=sA;
+  float mz=m;                                    // whose depth counts: a picture with nothing here has none to give
+  if(uMix>0.){
+    vec4 sB=texture2D(uB,uRB.xy+gB*uRB.zw);
+    s=mix(sA,sB,m);
+    float wa=(1.-m)*(sA.a+.004), wb=m*(sB.a+.004);
+    mz=mix(m,wb/(wa+wb),uCalm);
+    s.g=mix(sA.g,sB.g,mz);
+  }
+  // a blink: the lid comes down over the eye and nothing else of the face changes
+  if(uLid>0.){
+    vec3 e=texture2D(uMv,tile(face,5.,0.)).rgb;
+    float dn=e.g*1.5, f=max(uLid,.06);
+    float from=dn<f? dn/f : dn-f+1.;             // the lashes ride on the lid's edge
+    vec2 at=face+vec2(0.,(from-dn)*e.b*.25*step(.001,dn));
+    float over=max(1.-smoothstep(f+.05,f+.22,dn),smoothstep(.72,1.,uLid));
+    s.r=mix(s.r,texture2D(uCl,at+moved(at,uWC)).r,over*smoothstep(.0,.6,e.r)*smoothstep(0.,.15,uLid));
+  }
   float l=s.r*uGain, d=s.g, sp=s.b, mk=s.a;
   // where the surface drops away steeply (the edge of the face, the jaw onto the neck) the dots would
   // pile up into a bright rim or streaks, so they thin out there; the bottom of a bust fades out softly
   vec2 eu=vec2(1./256.,0.), ev=vec2(0.,1./256.);
-  float gx=texture2D(uA,uRA.xy+(aG.xy+eu)*uRA.zw).g-texture2D(uA,uRA.xy+(aG.xy-eu)*uRA.zw).g;
-  float gy=texture2D(uA,uRA.xy+(aG.xy+ev)*uRA.zw).g-texture2D(uA,uRA.xy+(aG.xy-ev)*uRA.zw).g;
+  float gx=texture2D(uA,uRA.xy+(gA+eu)*uRA.zw).g-texture2D(uA,uRA.xy+(gA-eu)*uRA.zw).g;
+  float gy=texture2D(uA,uRA.xy+(gA+ev)*uRA.zw).g-texture2D(uA,uRA.xy+(gA-ev)*uRA.zw).g;
+  if(uMix>0.){   // both pictures have a say, or the edges jump when one hands over to the other
+    gx=mix(gx,texture2D(uB,uRB.xy+(gB+eu)*uRB.zw).g-texture2D(uB,uRB.xy+(gB-eu)*uRB.zw).g,mz);
+    gy=mix(gy,texture2D(uB,uRB.xy+(gB+ev)*uRB.zw).g-texture2D(uB,uRB.xy+(gB-ev)*uRB.zw).g,mz);
+  }
   float level=(1.-smoothstep(uSlope.x,uSlope.y,length(vec2(gx,gy))))*(1.-uFoot*smoothstep(uFootR.x,uFootR.y,aG.y));
   float row=floor(aG.y*uN);
   float burst=step(.8,noise(uT*1.6+row*.02))*noise(uT*9.+row*.31);
   float band=step(.84,noise(row*.09+floor(uT*5.)*3.1));
   float off=(burst*.5+band*.22*noise(uT*13.+row))*uG;
-  float broken=1.-uClar;
+  float broken=(1.-uClar)*(1.-.8*uCalm);
   off+=broken*.5*(hash(vec2(row,floor(uT*2.)))-.5)*step(.55,hash(vec2(row*.37,floor(uT*1.3))));
   vec3 p=vec3((aG.x-.5)*2.*uAsp,(.5-aG.y)*2.,(d-uDepth.x)*uDepth.y);
   // voice tear: rows near the band shift along the pitch
@@ -692,7 +729,7 @@ void main(){
   off+=vb*uVoice.y*(.12+.3*hash(vec2(row,floor(uT*24.))))*(hash(vec2(row,7.))>.5?1.:-1.);
   // expression flow: a small lift while dots change over
   float flow=4.*m*(1.-m)*step(.001,uMix)*step(uMix,.999);
-  p.xy+=flow*.05*vec2(hash(aG.xy*41.)-.5,hash(aG.xy*67.)-.5);
+  p.xy+=flow*.05*(1.-uCalm)*vec2(hash(aG.xy*41.)-.5,hash(aG.xy*67.)-.5);
   float cy=cos(uRot.x),sy=sin(uRot.x),cx=cos(uRot.y),sx=sin(uRot.y);
   p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);
   p=vec3(p.x,p.y*cx-p.z*sx,p.y*sx+p.z*cx);
@@ -704,45 +741,63 @@ void main(){
   float g=smoothstep(seed*.5,seed*.5+.5,uGat);
   float a=h1*6.2832, rr=1.6+1.9*h2;
   vec3 st=vec3(cos(a)*rr*max(1.,uAsp),sin(a)*rr,(h1-.5)*2.);
-  float sw=(1.-g)*2.4*(h2-.5);
+  float near=step(.001,uNear);
+  st=mix(st,vec3(p.xy*(1.-uNear)+vec2(cos(a)*max(1.,uAsp),sin(a))*h2*uNear,p.z),near);
+  float sw=(1.-g)*2.4*(h2-.5)*(1.-near);
   vec2 sp2=vec2(p.x*cos(sw)-p.y*sin(sw),p.x*sin(sw)+p.y*cos(sw));
   p=mix(st,vec3(sp2,p.z),g*g*(3.-2.*g));
   // dissolve: dots lift and scatter; the hand (special) lasts longer
+  // calm: each dot lets go in its own time and starts from rest, so the first of it is a few dots lifting, not every row breaking
   float dis=uDis*(1.-uKeep*sp);
-  p.y+=dis*dis*(h1*.9+.1); p.x+=dis*(h2-.5)*.5; p.z+=dis*(h1-.5)*.6;
+  dis=mix(dis,smoothstep(seed*.45,seed*.45+.55,dis),uCalm);
+  float away=mix(dis,dis*dis,uCalm);
+  p.y+=dis*dis*(h1*.9+.1); p.x+=away*(h2-.5)*.5; p.z+=away*(h1-.5)*.6;
   p=p*uXf.w+uXf.xyz;
   // the mask edge, the slopes and the foot thin the dots out gradually instead of cutting a hard outline
   // the cut-out's own edge carries a light halo: read the mask a few texels in, so the outline goes
-  float mE=min(min(texture2D(uA,uRA.xy+(aG.xy+3.*eu)*uRA.zw).a,texture2D(uA,uRA.xy+(aG.xy-3.*eu)*uRA.zw).a),
-              min(texture2D(uA,uRA.xy+(aG.xy+3.*ev)*uRA.zw).a,texture2D(uA,uRA.xy+(aG.xy-3.*ev)*uRA.zw).a));
+  float mE=1.;
+  if(uFoot>0.){
+    mE=min(min(texture2D(uA,uRA.xy+(gA+3.*eu)*uRA.zw).a,texture2D(uA,uRA.xy+(gA-3.*eu)*uRA.zw).a),
+           min(texture2D(uA,uRA.xy+(gA+3.*ev)*uRA.zw).a,texture2D(uA,uRA.xy+(gA-3.*ev)*uRA.zw).a));
+    if(uMix>0.) mE=mix(mE,min(min(texture2D(uB,uRB.xy+(gB+3.*eu)*uRB.zw).a,texture2D(uB,uRB.xy+(gB-3.*eu)*uRB.zw).a),
+           min(texture2D(uB,uRB.xy+(gB+3.*ev)*uRB.zw).a,texture2D(uB,uRB.xy+(gB-3.*ev)*uRB.zw).a)),m);
+  }
   float keep=smoothstep(uLo,uLo+.3,mk)*mix(1.,smoothstep(uLo,uLo+.4,mE),uFoot)*level;
   float th=hash(aG.xy*uN+floor(uT*4.)*.37*(1.-uStable))*.85+.05;
-  float on=step(th,max(pow(l,1.15)*1.15,uFloor))*step(hash(aG.xy*23.+1.7)*.97,keep);
-  on*=step(h2,1.-dis*1.05);
-  on*=step(seed,.25+.75*uClar);
+  // calm: shading is carried by how bright and how big each dot is, not by leaving dots out, so soft tones do not turn to speckle
+  // and the same for the edges, the foot, forming and going: dots dim there, evenly, instead of dropping out here and there
+  float lit=max(pow(l,1.15)*1.15,uFloor);
+  float on=mix(step(th,lit)*step(hash(aG.xy*23.+1.7)*.97,keep)*step(h2,1.-dis*1.05),step(.02,keep)*step(dis,.99),uCalm);
+  vF=mix(1.,keep*clamp(lit/.26,0.,1.)*(1.-smoothstep(.3,1.,dis))*smoothstep(0.,.6,g),uCalm);
+  // where a turned head curves away its dots crowd together, and together they would shine: each gives up as much light as it is crowded
+  float crowd=cos(uRot.x)+gx*uDepth.y*64./uAsp*sin(uRot.x);
+  vF*=mix(1.,clamp(crowd,.12,1.),uCalm*uFoot);
+  // calm: someone you barely know is dimmer, not full of holes; only a face that is really going loses dots
+  on*=step(seed,.25+.75*mix(uClar,min(1.,uClar*1.6),uCalm));
   on*=step(.02,g);
   float zc=3.6-p.z; float f=3.27;
   vec2 scr=p.xy*f/zc*uFit;
   scr+=push(scr,uP0)+push(scr,uP1)+push(scr,uP2);
-  vL=l*(.45+.55*uClar)*(1.-uGhost*.45);
-  vW=sp*.6;
-  vLine=step(.985,hash(vec2(row,floor(uT*3.))))*step(.5,uClar);
+  float tone=mix(l,pow(l,1.5)*1.12,uCalm);
+  vL=tone*(.45+.55*uClar)*(1.-uGhost*.45)*mix(1.,g,near);
+  vW=sp*.6*(1.-uCalm);   // calm: the hand is lit like the rest of her
+  vLine=step(.985,hash(vec2(row,floor(uT*3.))))*step(.5,uClar)*(1.-uCalm);
   gl_Position=vec4(scr,0.,1.);
-  gl_PointSize=on>.5? uPt*uXf.w*(3.6/zc)*(.65+.35*uClar) : 0.;
+  gl_PointSize=on>.5? uPt*uXf.w*(3.6/zc)*(.65+.35*uClar)*mix(1.,.72+.5*sqrt(l),uCalm) : 0.;
   if(on<.5) gl_Position=vec4(2.,2.,2.,1.);
 }`;
 
 export const DOT_FS = `
 precision mediump float;
 uniform vec3 uC; uniform float uAlpha;
-varying float vL; varying float vLine; varying float vW;
+varying float vL; varying float vLine; varying float vW; varying float vF;
 void main(){
   vec2 pc=gl_PointCoord-.5;
   float r=mix(length(pc),abs(pc.y),vLine);
   float a=smoothstep(.5,.2,r);
   if(a<.01) discard;
   vec3 col=uC*(.42+.8*vL)+mix(uC,vec3(1.),.3+.5*vW)*vL*vL*(.35+vW);
-  col*=a*uAlpha*min(1.,vL*2.+.2);
+  col*=a*uAlpha*vF*min(1.,vL*2.+.2);
   gl_FragColor=vec4(col,max(col.r,max(col.g,col.b)));
 }`;
 
@@ -759,7 +814,7 @@ uniform float uSwirl;
 uniform vec3 uRot;
 uniform vec4 uP0; uniform vec4 uP1; uniform vec4 uP2;
 uniform float uTw;      // twinkle amount
-varying float vL; varying float vLine; varying float vW;
+varying float vL; varying float vLine; varying float vW; varying float vF;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(hash(vec2(i,7.)),hash(vec2(i+1.,7.)),f);}
 vec2 push(vec2 s,vec4 P){ vec2 d=s-P.xy; d.x*=uFit.y/uFit.x; float r=length(d); float k=P.z*exp(-r*r/(P.w*P.w)); return r>1e-4? d/r*k*P.w*.85 : vec2(0.); }
@@ -792,7 +847,7 @@ void main(){
   scr+=push(scr,uP0)+push(scr,uP1)+push(scr,uP2);
   vL=l*alive*(.5+.5*uStr);
   vW=arc*.8+max(0.,1.-abs(e-.97)*12.)*step(e,.999)*.0;
-  vLine=0.;
+  vLine=0.; vF=1.;
   gl_Position=vec4(scr,0.,1.);
   gl_PointSize=on>.5? uPt*uXf.w*(3.6/zc)*(.55+.45*uStr) : 0.;
   if(on<.5) gl_Position=vec4(2.,2.,2.,1.);

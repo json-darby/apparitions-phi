@@ -46,7 +46,7 @@ function Section({ file, id }: { file: SchoolFile; id: string }) {
   if (!section) {
     return (
       <Screen top={<TopBar mid={SCHOOL.name} parent="/school" />} narrow>
-        <h1 className="h-l">Not here</h1>
+        <h1 className="h-l" style={{ margin: '16px 0 12px' }}>Not here</h1>
         <p className="body">That section does not exist{settings.adult ? '' : ', or it is 18+ and the 18+ setting is off'}.</p>
         <Link to="/school" className="pill" style={{ alignSelf: 'flex-start' }}>Back to the map</Link>
       </Screen>

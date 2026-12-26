@@ -15,6 +15,7 @@ import { patternThai, shuffle } from './parts/common';
 import { usableExercises, type Exercise } from './parts/sentences';
 import './learn.css';
 import { ContinueLink } from '../../ui/NextStep';
+import { Waiting } from '../../ui/Waiting';
 
 const MAX = 8;
 
@@ -235,13 +236,14 @@ export default function SentenceBuilder() {
           <p className="body">
             {patternsMet
               ? 'The patterns you have met use words still to come. They open here once those words are in.'
-              : 'Sentence patterns start once you have met your first pattern. Patterns arrive with the new items.'}
+              : 'Sentence patterns start once you have met your first pattern. They come up as you walk the path.'}
           </p>
         </div>
+        <Waiting />
         <div className="learn-foot">
           <div className="btn-row">
-            <Link to="/" className="pill" style={{ textDecoration: 'none' }}>Home</Link>
-            <Link to="/new" className="pill solid" style={{ textDecoration: 'none' }}>New items</Link>
+            <Link to="/explore" className="pill" style={{ textDecoration: 'none' }}>Explore</Link>
+            <Link to="/path" className="pill solid" style={{ textDecoration: 'none' }}>Path</Link>
           </div>
         </div>
       </Screen>

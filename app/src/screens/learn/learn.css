@@ -19,6 +19,7 @@
 .btn-row .pill { width: 100%; }
 
 .prompt { padding: var(--s4) 0 var(--s6); }
+.prompt > .h-l { text-wrap: balance; }
 .prompt .h-m, .prompt .h-l { margin-top: 10px; }
 .reveal { border-top: 1px solid var(--rule); padding-top: var(--s6); animation: fadeIn 0.25s var(--ease); }
 .reduced .reveal { animation: none; }

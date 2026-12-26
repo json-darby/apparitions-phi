@@ -1,3 +1,4 @@
+import { sp } from '../content/spelling';
 // The hand-written 30-day spine and the shape of each day. All generated
 // content must follow it. Unlock days for drills and chapters come from here.
 
@@ -81,6 +82,8 @@ export const SPINE_EXTENSION: DaySpine[] = [
   { day: 59, script: 'Final tone test', focus: 'Everything', situation: 'Door to Door, full run', culture: 'Keeping it up at home' },
   { day: 60, script: 'Final assessment', focus: 'Everything', situation: 'Door to Door, scored, and the finale', culture: '', checkpoint: 'final' },
 ];
+// The pipeline reads the lists above as plain text, so they hold the exact spelling; the learner's own spelling goes on here.
+for (const d of SPINE_EXTENSION) if (d.day === 47) d.culture = d.culture!.replace('pîi', sp('pîi')).replace('nɔ́ɔng', sp('nɔ́ɔng'));
 
 export type CourseDays = 30 | 60;
 

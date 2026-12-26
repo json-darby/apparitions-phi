@@ -4,7 +4,7 @@
 
 import type { DotScene, Engine, FrameCtx, GL, Inst, Target } from '../gl/engine';
 import { dotPx } from '../gl/engine';
-import { drawCloud, PLAIN } from '../gl/draw';
+import { drawCloud, FINE, finePt, PLAIN } from '../gl/draw';
 import { fitScale, hexToRgb } from '../core/math';
 import { FULL_VS, OBJECT_FS, SCENE_FS } from '../gl/glsl';
 import { loadManifest, loadPair, objectKind, type StillPack } from '../packs';
@@ -70,7 +70,7 @@ export class ObjectScene implements DotScene {
     const tex = this.still.key ? eng.tex(this.still.key) : null;
     if (tex && this.still.pack) {
       const dm = this.still.pack.depth_map;
-      drawCloud(c, { a: tex.tex, ra: PLAIN, nx: n, ny: n, fit, pt, colour, t, depth: [dm.offset, dm.scale], rot: [Math.sin(t * 0.35) * 0.6 + (c.still ? 0.3 : 0), 0.05 * Math.sin(t * 0.21), 0], tear: 0.1, lo: 0.25 });
+      drawCloud(c, { a: tex.tex, ra: PLAIN, nx: n * 2, ny: n, aspect: 1, fit, pt: finePt(pt), ...FINE, slope: [0.1, 0.2], colour, t, depth: [dm.offset, dm.scale], rot: [Math.sin(t * 0.35) * 0.6 + (c.still ? 0.3 : 0), 0.05 * Math.sin(t * 0.21), 0], tear: 0.01, lo: 0.25 });
     } else {
       const res = Math.max(96, Math.min(224, Math.ceil((n * 1.15) / 16) * 16));
       this.tgt = eng.target(res, res, this.tgt);
@@ -170,7 +170,7 @@ export class StreetSceneDots implements DotScene {
     const tex = this.still.key ? eng.tex(this.still.key) : null;
     if (tex && this.still.pack) {
       const dm = this.still.pack.depth_map;
-      drawCloud(c, { a: tex.tex, ra: PLAIN, nx, ny, fit, pt, colour, t, depth: [dm.offset, dm.scale], rot: [camOff * 0.12 + sway, 0, 0], parallax: -camOff * 0.35, tear: 0.12, lo: 0.1 });
+      drawCloud(c, { a: tex.tex, ra: PLAIN, nx: nx * 2, ny, aspect: SCENE_ASPECT, fit, pt: finePt(pt), ...FINE, slope: [0.1, 0.2], colour, t, depth: [dm.offset, dm.scale], rot: [camOff * 0.12 + sway, 0, 0], parallax: -camOff * 0.35, tear: 0.01, lo: 0.1 });
     } else {
       const h = Math.max(64, Math.min(256, Math.ceil((ny * 1.1) / 8) * 8));
       const w = Math.round(h * SCENE_ASPECT);

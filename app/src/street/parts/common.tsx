@@ -27,16 +27,17 @@ export function voiceFor(person: string): VoiceId {
 const SEQ_TEXT: Record<SequenceName, string> = {
   wai: 'A wai. Palms together, a small bow. Return it.',
   handover: 'She passes it across.',
-  glance: 'The driver looks back over his shoulder.',
-  walkaway: 'They turn and walk into the dark.',
+  glance: 'Your driver turns to look at you.',
+  walkaway: 'They turn away, and go.',
   palm: 'She raises her palm to the glass, and goes.',
 };
 
 /**
- * A frame sequence over the screen. Ends when the sequence reports done, on a
- * tap, or after a few seconds (the placeholder sequence never reports done).
+ * A frame sequence over the screen. Ends when the sequence reports done (the
+ * person has let go into dots, and the words fade after them), on a tap, or
+ * after a while if it never reports.
  */
-export function SequenceOverlay({ name, who, colour, caption, onDone, ms = name === 'wai' ? 5400 : 2600 }: { name: SequenceName; who?: string; colour?: string; caption?: string; onDone: () => void; ms?: number }) {
+export function SequenceOverlay({ name, who, colour, caption, onDone, ms = 9000 }: { name: SequenceName; who?: string; colour?: string; caption?: string; onDone: () => void; ms?: number }) {
   const { reducedMotion } = useApp();
   const done = useRef(false);
   const finish = () => {
@@ -44,14 +45,19 @@ export function SequenceOverlay({ name, who, colour, caption, onDone, ms = name 
     done.current = true;
     onDone();
   };
+  const [leaving, setLeaving] = useState(false);
+  const leave = () => {
+    setLeaving(true);
+    setTimeout(finish, 260);
+  };
   useEffect(() => {
     const t = setTimeout(finish, reducedMotion ? Math.min(ms, 1400) : ms);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <button type="button" className="street-seq" onClick={finish} aria-label="Continue">
-      <Sequence name={name} who={who} colour={colour} onDone={finish} style={{ width: 'min(420px, 80vw)', height: 'min(420px, 50vh)' }} />
+    <button type="button" className={leaving ? 'street-seq leaving' : 'street-seq'} onClick={finish} aria-label="Continue">
+      <Sequence name={name} who={who} colour={colour} onDone={reducedMotion ? undefined : leave} style={{ width: 'min(520px, 94vw)', height: 'min(520px, 58vh)' }} />
       <p className="body center" style={{ margin: 0 }}>{caption ?? SEQ_TEXT[name]}</p>
       <span className="label">Tap to continue</span>
     </button>

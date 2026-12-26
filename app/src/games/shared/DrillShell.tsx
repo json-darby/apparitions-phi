@@ -221,7 +221,7 @@ export function DrillShell(p: DrillShellProps) {
             <Note>
               This drill uses only items you have already met. Meet a few more first.
               <span style={{ display: 'block', marginTop: 12 }}>
-                <Link to="/new" className="pill small" style={{ textDecoration: 'none' }}>New items</Link>
+                <Link to="/path" className="pill small" style={{ textDecoration: 'none' }}>Path</Link>
               </span>
             </Note>
           )}

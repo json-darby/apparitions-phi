@@ -485,8 +485,8 @@ function Game({ api, view, setView, ctl }: { api: DrillRunApi; view: View; setVi
         const sc = await sound.score(rec, target);
         if (destroyed) return;
         apiRef.current.answer({
-          ref: o.dish.ref, skill: 'say', correct: sc ? sc.overall >= 0.6 : undefined, speechScore: sc?.overall ?? null,
-          ms: rec.ms, counts: !!sc, points: 0, data: { tier, line: o.thai },
+          ref: o.dish.ref, skill: 'say', correct: sc?.grade != null ? sc.grade >= 0.6 : undefined, speechScore: sc?.grade ?? null,
+          ms: rec.ms, counts: sc?.grade != null, points: 0, data: { tier, line: o.thai },
         });
         apiRef.current.addScore(10);
       }

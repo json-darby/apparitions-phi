@@ -1,34 +1,22 @@
 // Settings: speaking identity, daily minutes, trip date, 18+, motion,
 // romanisation, desktop drills. Plus backup, reset and the 30-day simulator.
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import initSqlJs from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url';
 import { useApp } from '../app/context';
+import { keepSpelling, spelling, type Spelling } from '../content/spelling';
 import { Link } from '../app/router';
 import { SaveFiles } from './settings/SaveFiles';
 import { ResetProgress } from './settings/ResetProgress';
 import { formatSim, simulate } from '../engine/simulator';
 import { planWords } from '../path/pathway';
-import { Label, Screen, SectionHead, Seg, Toggle, TopBar } from '../ui/kit';
+import { Line, Label, Screen, SectionHead, Seg, Toggle, TopBar } from '../ui/kit';
 import { fullscreenSupported, isStandalone } from '../app/fullscreen';
 import { SoundSettings } from '../audio/SoundSettings';
 import { LiveSettings } from '../live/LiveSettings';
 import { FACE_COLOURS, faceColourLabel } from '../anim/tint';
 import { promptInstall, useInstall } from '../app/install';
-
-function Line({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
-  return (
-    <div className="row line" style={{ cursor: 'default' }}>
-      {/* on a phone a wide control drops below its words instead of squeezing them */}
-      <span className="line-text">
-        <span>{title}</span>
-        {note && <span className="small">{note}</span>}
-      </span>
-      <span className="line-control">{children}</span>
-    </div>
-  );
-}
 
 function fmtDate(date: string) {
   const [y, m, d] = date.split('-').map(Number);
@@ -127,7 +115,14 @@ function InstallLine() {
 }
 
 export default function Settings() {
-  const { settings: s, updateSettings: set } = useApp();
+  const { settings: s, updateSettings: set, store } = useApp();
+  // the spelling is read once, as the app starts: save everything, then start again on this same screen
+  const respellApp = async (v: Spelling) => {
+    if (v === spelling() || !keepSpelling(v)) return;
+    set({ spelling: v });
+    await store.flush();
+    location.reload();
+  };
   const [sim, setSim] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -167,6 +162,9 @@ export default function Settings() {
       </Line>
       <Line title="Fading romanisation" note="Fades as each word gets stronger. Tap to see it">
         <Toggle label="Fading romanisation" on={s.romanFade} onChange={(v) => set({ romanFade: v })} />
+      </Line>
+      <Line title="Spelling" note={`How Thai looks in English letters. ${s.spelling === 'sounded' ? 'Sounded out reads the way you would say it: kòrp-koon krúp.' : 'Exact gives every sound its own letters: kɔ̀ɔp-kun kráp.'} The app restarts to change it.`}>
+        <Seg label="Spelling" value={s.spelling ?? 'exact'} onChange={(v) => void respellApp(v)} options={[{ v: 'exact', label: 'Exact' }, { v: 'sounded', label: 'Sounded out' }]} />
       </Line>
       <Line title="Word breaks" note="Faint gaps between words in the Thai script. Fade narrows them as the words get stronger.">
         <Seg label="Word breaks" value={s.wordBreaks ?? 'fade'} onChange={(v) => set({ wordBreaks: v })} options={[{ v: 'fade', label: 'Fade' }, { v: 'on', label: 'Always' }, { v: 'off', label: 'Off' }]} />

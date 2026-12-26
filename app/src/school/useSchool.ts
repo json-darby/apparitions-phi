@@ -1,6 +1,7 @@
 // The school file, fetched once per app run and shared by every screen, with
 // the custom sections saved on this device added under "Mine".
 
+import { respell } from '../content/spelling';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp, useStoreVersion } from '../app/context';
 import { fetchSchool, type SchoolFile } from './content';
@@ -15,7 +16,8 @@ export function useSchoolFile(): SchoolFile | null | undefined {
   useEffect(() => {
     if (cached) return;
     let alive = true;
-    loading ??= fetchSchool().then((f) => {
+    loading ??= fetchSchool().then((x) => {
+      const f = respell(x);
       cached = f;
       if (!f) loading = null;
       return f;
@@ -36,6 +38,6 @@ export function useSchool(): SchoolFile | null | undefined {
   // a lesson writes to the store on every turn: keep the same file unless the custom sections changed
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const raw = useMemo(() => JSON.stringify(loadCustom(store)), [store, v]);
-  const records = useMemo(() => JSON.parse(raw) as CustomRecord[], [raw]);
+  const records = useMemo(() => respell(JSON.parse(raw) as CustomRecord[]), [raw]);
   return useMemo(() => (file ? withCustom(file, records, settings.adult) : file), [file, records, settings.adult]);
 }

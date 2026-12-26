@@ -274,6 +274,10 @@ describe('pack manifest', () => {
     expect(seqFrameRect(s, 0)).toEqual([0, 0, 0.1, 0.125]);
     expect(seqFrameRect(s, 11)).toEqual([0.1, 0.125, 0.1, 0.125]);
     expect(seqFrameRect(s, 500)).toEqual(seqFrameRect(s, 79));
+    // holds share one picture
+    const held = { cols: 2, rows: 1, frames: 4, order: [0, 0, 1, 1] };
+    expect(seqFrameRect(held, 1)).toEqual([0, 0, 0.5, 1]);
+    expect(seqFrameRect(held, 3)).toEqual([0.5, 0, 0.5, 1]);
   });
   it('maps free-text object names to stand-ins', () => {
     expect(objectKind('A plate of fried rice')).toBe('dish');

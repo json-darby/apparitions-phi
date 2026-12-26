@@ -3,7 +3,7 @@
 
 import type { DotScene, Engine, FrameCtx, GL } from '../gl/engine';
 import { dotPx } from '../gl/engine';
-import { drawCloud, drawParticles, Particles, PLAIN } from '../gl/draw';
+import { drawCloud, FINE, drawParticles, Particles } from '../gl/draw';
 import { constellationLayout, constellationLinks, easeInOut, finaleLayout, fitScale, hash1, hashStr, hexToRgb, smooth } from '../core/math';
 import { EXPR, exprFor, lookFor, mixExpr } from '../core/looks';
 import { BUST_DEPTH, FaceRenderer } from './face';
@@ -40,13 +40,10 @@ function drawMember(c: FrameCtx, m: Member, o: { x: number; y: number; s: number
   const { eng } = c;
   const look = lookFor(m.who);
   const pk = m.portraits;
-  const common = { nx: o.n, ny: o.n, fit: o.fit, pt: o.pt, colour: o.colour, t: o.t + hash1(hashStr(m.who)) * 10, gat: o.gat, tear: 0.12 + 0.5 * (1 - o.gat), rot: [o.yaw, o.pitch, 0] as [number, number, number], xf: [o.x, o.y, 0, o.s] as [number, number, number, number], clarity: o.clarity ?? 1 };
-  const nk = pk?.key('neutral');
-  const nt = nk ? eng.tex(nk) : null;
-  if (pk && nt) {
-    const sk = pk.keys.smile;
-    const st = sk ? eng.tex(sk) : null;
-    drawCloud(c, { ...common, nx: o.n * 2, aspect: 1, pt: o.pt * 0.62, foot: 1, a: nt.tex, ra: PLAIN, b: st?.tex ?? null, rb: PLAIN, mix: o.smile, depth: pk.depth });
+  const common = { nx: o.n, ny: o.n, fit: o.fit, pt: o.pt, colour: o.colour, t: o.t + hash1(hashStr(m.who)) * 10, gat: o.gat, tear: 0.02 + 0.5 * (1 - o.gat), rot: [o.yaw, o.pitch, 0] as [number, number, number], xf: [o.x, o.y, 0, o.s] as [number, number, number, number], clarity: o.clarity ?? 1 };
+  const pic = pk?.draw(eng, 'neutral', 'smile', o.smile);
+  if (pk && pic) {
+    drawCloud(c, { ...common, nx: o.n * 2, aspect: 1, pt: o.pt * 0.62, foot: 1, ...pic, depth: pk.depth, slope: [0.06, 0.12], footRange: [0.84, 1], ...FINE, floor: 0.14 });
   } else {
     const e = mixExpr(exprFor('neutral', look), EXPR.smile, o.smile);
     const tgt = m.face.render(eng, FACE_RES, look, e);

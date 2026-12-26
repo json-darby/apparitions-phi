@@ -4,7 +4,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Expression } from '../../anim';
 import { useApp } from '../../app/context';
-import type { PlayRequest, RecordTarget } from '../../audio/sound';
+import type { PlayRequest, RecordTarget, SpeechScore } from '../../audio/sound';
+import { VERDICT } from '../../audio/verdict';
 import { MicIcon, PlayIcon, useSoundState } from '../../audio/SoundLayer';
 import { hasClip } from '../../audio/clip';
 import type { Tone } from '../../content/types';
@@ -42,7 +43,7 @@ export function SayRun({ ts, title = 'Say', parent, cues, source, again, onMet, 
   const [phase, setPhase] = useState<'cue' | 'busy' | 'shown'>('cue');
   const [peeked, setPeeked] = useState(false);
   const [said, setSaid] = useState(false);
-  const [score, setScore] = useState<number | null>(null);
+  const [score, setScore] = useState<SpeechScore | null>(null);
   const [good, setGood] = useState(0);
   const { play, speaking, tones } = useVoice();
   const cue = cues[at];
@@ -68,13 +69,13 @@ export function SayRun({ ts, title = 'Say', parent, cues, source, again, onMet, 
     const sc = rec ? await sound.score(rec, cue.target) : null;
     if (!alive.current) return;
     setSaid((x) => x || !!rec);
-    setScore(sc?.overall ?? null);
+    setScore(sc);
     setPhase('shown');
     model();
   };
   const rate = (six: Six) => {
     onMet(cue.ref);
-    engine.answer({ ref: cue.ref, skill: 'say', source, own: six, blank: six === Six.Blank || undefined, hints: peeked ? 1 : 0, speechScore: score, data: { said, mode: sound.mode } });
+    engine.answer({ ref: cue.ref, skill: 'say', source, own: six, blank: six === Six.Blank || undefined, hints: peeked ? 1 : 0, speechScore: score?.grade ?? null, data: { said, mode: sound.mode } });
     if (six >= Six.Hard) setGood((n) => n + 1);
     setPhase('cue'); setPeeked(false); setSaid(false); setScore(null);
     setAt((n) => n + 1);
@@ -97,7 +98,7 @@ export function SayRun({ ts, title = 'Say', parent, cues, source, again, onMet, 
         <p className="body">{cue.scene}</p>
         <h1 className="h-m">{cue.cue}</h1>
       </div>
-      <Bubble say={{ who: 'You', thai: cue.target.thai, roman: cue.target.roman ?? '', en: score != null ? `Your tones matched ${Math.round(score * 100)}%` : said || phase !== 'shown' ? '' : 'Nothing recorded. Say it now, then rate it.' }} open={open} hidden="Say it before you look" />
+      <Bubble say={{ who: 'You', thai: cue.target.thai, roman: cue.target.roman ?? '', en: score?.word ? VERDICT[score.word].say : said || phase !== 'shown' ? '' : 'Nothing recorded. Say it now, then rate it.' }} open={open} hidden="Say it before you look" />
       {phase === 'shown' && (
         <div className="stall-replay">
           {voiced && <button type="button" className="pill small" onClick={() => model()}><PlayIcon size={13} /> Hear it</button>}

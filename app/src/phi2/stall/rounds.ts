@@ -1,6 +1,7 @@
 // How much?, the game: what each round asks. Pure logic, no React and no sound. Every price here is one with a real
 // recording (never numbers stitched together); rounds.test.ts checks each clip against the course.
 
+import { sp } from '../../content/spelling';
 import type { VoiceId } from '../../content/types';
 
 export const TOPIC = 'buy.how-much';
@@ -23,26 +24,26 @@ export interface Price {
 const TENS = 'item:the-pattern-for-12-to-99';
 const HUNDREDS = 'item:the-pattern-for-prices';
 export const PRICES: Price[] = [
-  { baht: 10, line: 'example.n10', thai: 'สิบบาท', roman: 'sìp bàat', lek: false, ref: 'item:n10' },
-  { baht: 13, line: 'market-sweet.buy.1', thai: 'สิบสามบาทครับ', roman: 'sìp-sǎam bàat kráp', lek: false, ref: TENS },
-  { baht: 15, line: 'd2d-food.pay.1', thai: 'สิบห้าบาทครับ', roman: 'sìp-hâa bàat kráp', lek: false, ref: TENS },
-  { baht: 20, line: null, thai: 'ยี่สิบบาท', roman: 'yîi-sìp bàat', lek: false, ref: 'item:n20' },
-  { baht: 30, line: 'market-sweet.buy', thai: 'สามสิบบาทครับ', roman: 'sǎam-sìp bàat kráp', lek: true, ref: 'item:n30' },
-  { baht: 40, line: 'market-mango.buy', thai: 'สี่สิบบาทครับ', roman: 'sìi-sìp bàat kráp', lek: true, ref: TENS },
-  { baht: 45, line: 'market-mango.haggle', thai: 'สี่สิบห้าบาทครับ', roman: 'sìi-sìp-hâa bàat kráp', lek: true, ref: TENS },
-  { baht: 60, line: 'market-count.pay', thai: 'หกสิบบาทครับ', roman: 'hòk-sìp bàat kráp', lek: true, ref: TENS },
-  { baht: 80, line: 'd2d-market.deal', thai: 'แปดสิบบาทครับ', roman: 'bpɛ̀ɛt-sìp bàat kráp', lek: true, ref: TENS },
-  { baht: 100, line: 'd2d-market.price', thai: 'หนึ่งร้อยบาทครับ', roman: 'nʉ̀ng-rɔ́ɔi bàat kráp', lek: true, ref: 'item:n100' },
-  { baht: 25, line: 'price.25', thai: 'ยี่สิบห้าบาท', roman: 'yîi-sìp-hâa bàat', lek: false, ref: TENS },
-  { baht: 35, line: 'price.35', thai: 'สามสิบห้าบาท', roman: 'sǎam-sìp-hâa bàat', lek: false, ref: TENS },
-  { baht: 50, line: 'price.50', thai: 'ห้าสิบบาท', roman: 'hâa-sìp bàat', lek: false, ref: 'item:n50' },
-  { baht: 120, line: 'price.120', thai: 'ร้อยยี่สิบบาท', roman: 'rɔ́ɔi-yîi-sìp bàat', lek: false, ref: HUNDREDS },
-  { baht: 180, line: 'price.180', thai: 'ร้อยแปดสิบบาท', roman: 'rɔ́ɔi-bpɛ̀ɛt-sìp bàat', lek: false, ref: HUNDREDS },
-  { baht: 299, line: 'price.299', thai: 'สองร้อยเก้าสิบเก้าบาท', roman: 'sɔ̌ɔng-rɔ́ɔi-gâao-sìp-gâao bàat', lek: false, ref: HUNDREDS },
-  { baht: 500, line: 'price.500', thai: 'ห้าร้อยบาท', roman: 'hâa-rɔ́ɔi bàat', lek: false, ref: 'item:n500' },
-  { baht: 800, line: 'price.800', thai: 'แปดร้อยบาท', roman: 'bpɛ̀ɛt-rɔ́ɔi bàat', lek: false, ref: HUNDREDS },
-  { baht: 1500, line: 'price.1500', thai: 'พันห้าร้อยบาท', roman: 'pan-hâa-rɔ́ɔi bàat', lek: false, ref: 'item:n1000' },
-  { baht: 2500, line: 'price.2500', thai: 'สองพันห้าร้อยบาท', roman: 'sɔ̌ɔng-pan-hâa-rɔ́ɔi bàat', lek: false, ref: 'item:n2000' },
+  { baht: 10, line: 'example.n10', thai: 'สิบบาท', roman: sp('sìp bàat'), lek: false, ref: 'item:n10' },
+  { baht: 13, line: 'market-sweet.buy.1', thai: 'สิบสามบาทครับ', roman: sp('sìp-sǎam bàat kráp'), lek: false, ref: TENS },
+  { baht: 15, line: 'd2d-food.pay.1', thai: 'สิบห้าบาทครับ', roman: sp('sìp-hâa bàat kráp'), lek: false, ref: TENS },
+  { baht: 20, line: null, thai: 'ยี่สิบบาท', roman: sp('yîi-sìp bàat'), lek: false, ref: 'item:n20' },
+  { baht: 30, line: 'market-sweet.buy', thai: 'สามสิบบาทครับ', roman: sp('sǎam-sìp bàat kráp'), lek: true, ref: 'item:n30' },
+  { baht: 40, line: 'market-mango.buy', thai: 'สี่สิบบาทครับ', roman: sp('sìi-sìp bàat kráp'), lek: true, ref: TENS },
+  { baht: 45, line: 'market-mango.haggle', thai: 'สี่สิบห้าบาทครับ', roman: sp('sìi-sìp-hâa bàat kráp'), lek: true, ref: TENS },
+  { baht: 60, line: 'market-count.pay', thai: 'หกสิบบาทครับ', roman: sp('hòk-sìp bàat kráp'), lek: true, ref: TENS },
+  { baht: 80, line: 'd2d-market.deal', thai: 'แปดสิบบาทครับ', roman: sp('bpɛ̀ɛt-sìp bàat kráp'), lek: true, ref: TENS },
+  { baht: 100, line: 'd2d-market.price', thai: 'หนึ่งร้อยบาทครับ', roman: sp('nʉ̀ng-rɔ́ɔi bàat kráp'), lek: true, ref: 'item:n100' },
+  { baht: 25, line: 'price.25', thai: 'ยี่สิบห้าบาท', roman: sp('yîi-sìp-hâa bàat'), lek: false, ref: TENS },
+  { baht: 35, line: 'price.35', thai: 'สามสิบห้าบาท', roman: sp('sǎam-sìp-hâa bàat'), lek: false, ref: TENS },
+  { baht: 50, line: 'price.50', thai: 'ห้าสิบบาท', roman: sp('hâa-sìp bàat'), lek: false, ref: 'item:n50' },
+  { baht: 120, line: 'price.120', thai: 'ร้อยยี่สิบบาท', roman: sp('rɔ́ɔi-yîi-sìp bàat'), lek: false, ref: HUNDREDS },
+  { baht: 180, line: 'price.180', thai: 'ร้อยแปดสิบบาท', roman: sp('rɔ́ɔi-bpɛ̀ɛt-sìp bàat'), lek: false, ref: HUNDREDS },
+  { baht: 299, line: 'price.299', thai: 'สองร้อยเก้าสิบเก้าบาท', roman: sp('sɔ̌ɔng-rɔ́ɔi-gâao-sìp-gâao bàat'), lek: false, ref: HUNDREDS },
+  { baht: 500, line: 'price.500', thai: 'ห้าร้อยบาท', roman: sp('hâa-rɔ́ɔi bàat'), lek: false, ref: 'item:n500' },
+  { baht: 800, line: 'price.800', thai: 'แปดร้อยบาท', roman: sp('bpɛ̀ɛt-rɔ́ɔi bàat'), lek: false, ref: HUNDREDS },
+  { baht: 1500, line: 'price.1500', thai: 'พันห้าร้อยบาท', roman: sp('pan-hâa-rɔ́ɔi bàat'), lek: false, ref: 'item:n1000' },
+  { baht: 2500, line: 'price.2500', thai: 'สองพันห้าร้อยบาท', roman: sp('sɔ̌ɔng-pan-hâa-rɔ́ɔi bàat'), lek: false, ref: 'item:n2000' },
 ];
 /** The prices to ask: up to 100 from the start; the hundreds and thousands once the Money ladder has taught them. */
 export const pricesFor = (met: (id: string) => boolean) => PRICES.filter((p) => p.baht <= 100 || (met('the-pattern-for-prices') && met(p.ref.slice(5)) && (p.baht < 1000 || met('n1000'))));
@@ -58,7 +59,7 @@ export const pricePlay = (p: Price) => ({
 
 /** Lek naming two of his fruits: the one recorded line of its kind. */
 export const TWO = {
-  line: 'market-sweet.ask', thai: 'สวัสดี มีมะม่วงกับแตงโมครับ', roman: 'sà-wàt-dii mii má-mûang gàp dtɛɛng-moo kráp',
+  line: 'market-sweet.ask', thai: 'สวัสดี มีมะม่วงกับแตงโมครับ', roman: sp('sà-wàt-dii mii má-mûang gàp dtɛɛng-moo kráp'),
   en: 'Hello, I have mangoes and watermelon.', fruit: ['mango', 'watermelon'] as Fruit[],
 };
 
@@ -159,14 +160,14 @@ export interface SayCue {
   line?: { m: [string, string]; f: [string, string] };
 }
 export const SAY: SayCue[] = [
-  { scene: 'Lek nods at his mangoes.', cue: 'Ask how much the mangoes are.', item: 'how-much', line: { m: ['มะม่วงเท่าไหร่ครับ', 'má-mûang tâo-rài kráp'], f: ['มะม่วงเท่าไหร่คะ', 'má-mûang tâo-rài ká'] } },
+  { scene: 'Lek nods at his mangoes.', cue: 'Ask how much the mangoes are.', item: 'how-much', line: { m: ['มะม่วงเท่าไหร่ครับ', sp('má-mûang tâo-rài kráp')], f: ['มะม่วงเท่าไหร่คะ', sp('má-mûang tâo-rài ká')] } },
   { scene: 'You point at something you can’t name.', cue: 'Ask how much this is.', item: 'how-much-this' },
   { scene: 'He wants 100 baht for one orange.', cue: 'Tell him it’s expensive.', item: 'expensive' },
   { scene: 'The price is good.', cue: 'Say you’ll take it.', item: 'ill-take-it' },
   { scene: 'He holds up a coconut. You have one.', cue: 'Say you don’t want it.', item: 'i-dont-want-it' },
   { scene: 'You have only stopped to browse.', cue: 'Say you’re just looking.', item: 'just-looking' },
-  { scene: 'He asks what you’d like.', cue: 'Say you want bananas.', item: 'banana', line: { m: ['เอากล้วย', 'ao glûai'], f: ['เอากล้วย', 'ao glûai'] } },
-  { scene: 'His card machine is broken.', cue: 'Say you’ll pay cash.', item: 'cash', line: { m: ['จ่ายเงินสด', 'jàai ngən-sòt'], f: ['จ่ายเงินสด', 'jàai ngən-sòt'] } },
+  { scene: 'He asks what you’d like.', cue: 'Say you want bananas.', item: 'banana', line: { m: ['เอากล้วย', sp('ao glûai')], f: ['เอากล้วย', sp('ao glûai')] } },
+  { scene: 'His card machine is broken.', cue: 'Say you’ll pay cash.', item: 'cash', line: { m: ['จ่ายเงินสด', sp('jàai ngən-sòt')], f: ['จ่ายเงินสด', sp('jàai ngən-sòt')] } },
 ];
 
 // ---------- Use ----------

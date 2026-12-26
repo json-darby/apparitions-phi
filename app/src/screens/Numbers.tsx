@@ -1,6 +1,7 @@
 // The number tool: type any number, price or phone number and see it in Thai, built piece by piece; or turn it round
 // and read a Thai price the way it is written on a menu or said at a stall.
 
+import { sp } from '../content/spelling';
 import { useMemo, useState } from 'react';
 import { thaiDigits, thaiNumber, thaiNumerals, thaiParts, thaiPrice, thaiShort } from '../content/thaiNumbers';
 import { Label, Screen, Seg, TopBar } from '../ui/kit';
@@ -54,7 +55,7 @@ function SayIt() {
           <div className="num-roman">{out.roman}</div>
           {short && (
             <p className="small" style={{ margin: '10px 0 0' }}>
-              Often said without the one: <span className="thai" lang="th">{short.thai}{mode === 'price' ? 'บาท' : ''}</span> {short.roman}{mode === 'price' ? ' bàat' : ''}.
+              Often said without the one: <span className="thai" lang="th">{short.thai}{mode === 'price' ? 'บาท' : ''}</span> {short.roman}{mode === 'price' ? ` ${sp('bàat')}` : ''}.
             </p>
           )}
           {mode === 'phone' && <p className="small" style={{ margin: '10px 0 0' }}>Phone numbers and room numbers are read digit by digit.</p>}

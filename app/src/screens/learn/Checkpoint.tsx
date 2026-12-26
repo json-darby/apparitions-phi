@@ -3,6 +3,7 @@
 // read a letter. Answers go through engine.answer with source 'checkpoint'; the
 // score is saved under 'checkpoints'. ?day= opens any checkpoint for testing.
 
+import { sp } from '../../content/spelling';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../app/context';
 import { useDevice } from '../../app/device';
@@ -22,6 +23,7 @@ import { letterPlay, listenForm, pick, sayTarget, shuffle, syllables } from './p
 import { ToneQuiz } from './parts/ToneQuiz';
 import './learn.css';
 import { ContinueLink } from '../../ui/NextStep';
+import { Waiting } from '../../ui/Waiting';
 
 type Kind = 'hear' | 'read' | 'tone' | 'say' | 'letter';
 const KIND_LABEL: Record<Kind, string> = { hear: 'Listening', read: 'Reading', tone: 'Tones', say: 'Speaking', letter: 'Letters' };
@@ -48,7 +50,7 @@ function itemOptions(it: Item, pool: Item[]): Choice[] {
 
 function letterOptions(l: Letter, pool: Letter[]): Choice[] {
   const others = shuffle(pool.filter((x) => x.id !== l.id && x.initial !== l.initial)).slice(0, 3);
-  return shuffle([l, ...others]).map((x) => ({ id: x.id, label: x.name, sub: `sounds “${x.initial}” · ${x.keyword}` }));
+  return shuffle([l, ...others]).map((x) => ({ id: x.id, label: x.name, sub: `sounds “${sp(x.initial)}” · ${x.keyword}` }));
 }
 
 export default function Checkpoint() {
@@ -186,7 +188,7 @@ export default function Checkpoint() {
     return (
       <Screen top={<TopBar mid="Checkpoint" parent="/" />} panel={panel} narrow={device === 'desktop'}>
         <div className="prompt">
-          <Label>Day {day} · {today >= day ? 'open' : `opens on day ${day}`}</Label>
+          <Label>{today >= day ? `Day ${day} · open` : `Opens on day ${day}`}</Label>
           <h1 className="h-l" style={{ marginTop: 12 }}>{title}</h1>
           <p className="body" style={{ maxWidth: '50ch' }}>
             {tasks.length} tasks across listening, reading, tones and speaking, one at a time. No hints, no timer. Answers count as reviews.
@@ -197,6 +199,7 @@ export default function Checkpoint() {
             <Seg value={day} label="Checkpoint day" options={CHECKPOINT_DAYS.map((d) => ({ v: d, label: d === 30 ? 'Final' : `Day ${d}` }))} onChange={(d) => restart(d)} />
           </div>
         </div>
+        <Waiting />
         <div className="learn-foot">
           <button className="pill solid big wide" type="button" onClick={() => setStarted(true)} disabled={!tasks.length}>
             Start
@@ -301,7 +304,7 @@ function TaskView({ task, practice, onDone, onNext }: { task: Task; practice: bo
     const target = sayTarget(it, settings.identity);
     const r = await sound.record(target);
     setRec(r);
-    if (r) setSpeech((await sound.score(r, target))?.overall ?? null);
+    if (r) setSpeech((await sound.score(r, target))?.grade ?? null);
   };
 
   useKeys(
@@ -386,7 +389,7 @@ function TaskView({ task, practice, onDone, onNext }: { task: Task; practice: bo
             <div className="cp-said">
               <FitText className="thai-xl" lang="th" min={22}>{say.thai}</FitText>
               <FitText className="roman" min={11}>{say.roman}</FitText>
-              <FitText className="small" min={10}>{speech == null ? (rec ? 'Pitch scoring arrives with sound. Rate it yourself.' : 'Skipped.') : ''}</FitText>
+              <FitText className="small" min={10}>{rec ? 'Hear it back and rate it yourself.' : 'Skipped.'}</FitText>
               <Label>Did you have it?</Label>
               <RatingBar
                 preview={null}
@@ -411,7 +414,7 @@ function TaskView({ task, practice, onDone, onNext }: { task: Task; practice: bo
         )}
         {done != null && task.letter && (
           <>
-            <span className={done ? 'good' : 'bad'}>{done ? 'Right.' : 'No.'}</span> <span className="thai">{task.letter.char}</span> is {task.letter.name}, “{task.letter.initial}”.
+            <span className={done ? 'good' : 'bad'}>{done ? 'Right.' : 'No.'}</span> <span className="thai">{task.letter.char}</span> is {task.letter.name}, “{sp(task.letter.initial)}”.
           </>
         )}
       </FitText>

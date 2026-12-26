@@ -15,6 +15,7 @@ import type { Settings } from '../core/settings';
 import type { Store } from '../db/store';
 import { trackPitch, type PitchTrack } from './pitch';
 import { checkWord, MIN_REFS, wordLine, type SameWordModel, type WordLine } from './sameWord';
+import { checkLine, type SameLineModel } from './sameLine';
 import { analyseTones, combineScores, DEFAULT_MID_HZ, DEFAULT_SPAN_ST, midOf, rangeFromMid, type AnalyseOptions, type SpeakerRange, type ToneAnalysis } from './score';
 import { MicError, openMic, type MicSession } from './recorder';
 
@@ -23,6 +24,8 @@ export interface SoundConfig {
   settings: Settings;
   store?: Store;
 }
+
+type Refs = { kind: 'word'; model: SameWordModel; lines: WordLine[] } | { kind: 'line'; model: SameLineModel; lines: WordLine[] };
 
 interface AudioEntry {
   audio: Record<string, string | null>;
@@ -33,9 +36,16 @@ interface AudioEntry {
   formSex?: Map<string, 'm' | 'f'>;
   /** the exact words every voice says, polite ending and all; absent when men and women say different ones */
   said?: string;
+  /** the exact words, polite ending and all, and who says them: every voice (null), or only the men or the women */
+  exact?: Map<string, 'm' | 'f' | null>;
 }
 
 type Forms = { m: { thai: string }; f: { thai: string } };
+/** Every exact wording a clip set holds, and who says it. */
+function exactOf(thai: string, forms: Forms | undefined): Map<string, 'm' | 'f' | null> {
+  if (!forms || key(forms.m.thai) === key(forms.f.thai)) return new Map([[key(thai), null]]);
+  return new Map([[key(forms.m.thai), 'm'], [key(forms.f.thai), 'f']]);
+}
 /** Which sex says each of two differing forms, by normalised text (both with and without the polite ending). */
 function formSexOf(forms: Forms | undefined): Map<string, 'm' | 'f'> | undefined {
   if (!forms || bare(forms.m.thai) === bare(forms.f.thai)) return undefined;
@@ -87,7 +97,7 @@ class AudioIndex {
       const o = extra?.get(`item:${it.id}`);
       const audio = o?.audio ?? it.media?.audio;
       if (!live(audio)) continue;
-      const e: AudioEntry = { audio: audio!, pitch: o?.pitch ?? it.media?.pitch ?? null, texts: itemTexts(it), formSex: formSexOf(it.forms), said: it.forms && key(it.forms.m.thai) !== key(it.forms.f.thai) ? undefined : key(it.thai) };
+      const e: AudioEntry = { audio: audio!, pitch: o?.pitch ?? it.media?.pitch ?? null, texts: itemTexts(it), formSex: formSexOf(it.forms), said: it.forms && key(it.forms.m.thai) !== key(it.forms.f.thai) ? undefined : key(it.thai), exact: exactOf(it.thai, it.forms) };
       this.byRef.set(`item:${it.id}`, e);
       for (const t of e.texts) addText(t, e);
     }
@@ -105,7 +115,7 @@ class AudioIndex {
     const lines: CourseLine[] = [...content.lines.values()];
     for (const l of lines) {
       if (!live(l.audio)) continue;
-      const e: AudioEntry = { audio: l.audio, pitch: l.pitch ?? null, texts: new Set([key(l.thai), bare(l.thai)]), formSex: formSexOf(l.forms) };
+      const e: AudioEntry = { audio: l.audio, pitch: l.pitch ?? null, texts: new Set([key(l.thai), bare(l.thai)]), formSex: formSexOf(l.forms), exact: exactOf(l.thai, l.forms) };
       // a two-form line also answers to its woman's (or man's) words
       if (l.forms) for (const f of [l.forms.m, l.forms.f]) { e.texts.add(key(f.thai)); e.texts.add(bare(f.thai)); }
       this.byRef.set(`line:${l.id}`, e);
@@ -445,6 +455,7 @@ export class AudioSound implements SoundService {
       const { voice, speed: sp } = parseKey(kv[0]);
       let s = 0;
       if (voice === want) s += 8;
+      else if (want && sexOfVoice(voice) === sexOfVoice(want)) s += 3; // that voice is missing here: another of the same sex
       if (g && voice[0] === g && /^[fm]\d$/.test(voice)) s += 4;
       if (sp === speed) s += 6;
       if (/^[fm]\d$/.test(voice)) s += 1;
@@ -674,40 +685,64 @@ export class AudioSound implements SoundService {
     return { reference: this.referenceFor(target), range: this.range(), identity: st?.identity, melody: target.melody, mode: st?.tapesToneCheck ?? 'melody' };
   }
 
-  /** The course's own recordings of a short word, measured once and kept for the last few words (a few kB each). */
-  private wordRefs = new Map<string, Promise<{ model: SameWordModel; lines: WordLine[] } | null>>();
-  private refsFor(target: RecordTarget) {
-    const n = target.tones?.length ?? 0, k = key(target.thai), e = n >= 1 && n <= 3 ? this.audioIndex()?.resolve(target) : null;
-    // the recordings must say exactly this: not a man's and a woman's version, not the word without its polite ending
-    if (!e || e.said !== k) return Promise.resolve(null);
-    const id = `${n}|${k}`;
-    let p = this.wordRefs.get(id);
+  /** The recordings that say exactly this, measured once and kept for the last few (a few kB each), and the check that reads them. */
+  private refs = new Map<string, Promise<Refs | null>>();
+  private refsFor(target: RecordTarget): Promise<Refs | null> {
+    const n = target.tones?.length ?? 0, k = key(target.thai);
+    if (!n) return Promise.resolve(null);
+    const id = `${n}|${k}|${target.clip ? 'clip' : ''}`;
+    let p = this.refs.get(id);
     if (!p) {
-      p = (async () => {
-        const model = (await import('./sameWord.model.json')).default as SameWordModel, lines: WordLine[] = [];
-        for (const [v, mid] of Object.entries(model.mids)) {
-          const path = e.audio[`${v}.normal`];
-          if (!path) continue;
-          try {
-            const buf = await this.load(urlOf(path)), line = wordLine(buf.getChannelData(0), buf.sampleRate, mid, n);
-            if (line) lines.push(line);
-          } catch { /* offline and not kept: the others will do */ }
-          await new Promise((r) => setTimeout(r)); // let the screen paint between clips
-        }
-        return lines.length >= MIN_REFS ? { model, lines } : null;
-      })().catch(() => null);
-      this.wordRefs.set(id, p);
-      void p.then((r) => { if (!r) this.wordRefs.delete(id); });
-      if (this.wordRefs.size > 8) this.wordRefs.delete(this.wordRefs.keys().next().value!);
+      p = this.measureRefs(target, n, k).catch(() => null);
+      this.refs.set(id, p);
+      void p.then((r) => { if (!r) this.refs.delete(id); });
+      if (this.refs.size > 8) this.refs.delete(this.refs.keys().next().value!);
     }
     return p;
   }
 
-  /** A short word is judged against the course's own recordings of it; anything else keeps the older measure. */
-  private async judgeWord(a: ToneAnalysis, pcm: Float32Array, rate: number, target: RecordTarget, track: PitchTrack) {
+  private async measureRefs(target: RecordTarget, n: number, k: string): Promise<Refs | null> {
+    const measure = async (paths: [string, number][]) => {
+      const lines: WordLine[] = [];
+      for (const [path, mid] of paths) {
+        try {
+          const buf = await this.load(urlOf(path)), line = wordLine(buf.getChannelData(0), buf.sampleRate, mid, n);
+          if (line) lines.push(line);
+        } catch { /* offline and not kept: the others will do */ }
+        await new Promise((r) => setTimeout(r)); // let the screen paint between clips
+      }
+      return lines;
+    };
+    const line = async (paths: string[]): Promise<Refs | null> => {
+      const model = (await import('./sameLine.model.json')).default as unknown as SameLineModel;
+      if (n < model.syllables[0] || n > model.syllables[1]) return null;
+      const lines = await measure(paths.slice(0, 2).map((x) => [x, 150])); // a line is compared without its height, so any middle will do
+      return lines.length ? { kind: 'line', model, lines } : null;
+    };
+    // the speaker's own clip, handed over by the screen
+    if (target.clip) {
+      const url = this.cfg?.settings.tapesToneCheck === 'syllables' ? null : await target.clip();
+      return url ? line([url]) : null;
+    }
+    const e = this.audioIndex()?.resolve(target);
+    if (!e) return null;
+    // the recordings must say exactly this: not the other sex's version, not the word without its polite ending
+    if (e.said === k && n <= 3) {
+      const model = (await import('./sameWord.model.json')).default as SameWordModel;
+      const lines = await measure(Object.entries(model.mids).flatMap(([v, mid]) => { const x = e.audio[`${v}.normal`]; return x ? [[x, mid] as [string, number]] : []; }));
+      if (lines.length >= MIN_REFS) return { kind: 'word', model, lines };
+    }
+    const sex = e.exact?.get(k);
+    if (sex === undefined) return null;
+    return line(Object.entries(e.audio).flatMap(([v, x]) => { const q = parseKey(v); return x && q.speed === 'normal' && (!sex || sexOfVoice(q.voice) === sex) ? [x] : []; }));
+  }
+
+  /** Judged against the recordings of the very same words when there are any; anything else keeps the older measure, which never counts. */
+  private async judge(a: ToneAnalysis, pcm: Float32Array, rate: number, target: RecordTarget, track: PitchTrack) {
     if (track.sampleRate !== 16000) return;
     const refs = await this.refsFor(target), n = target.tones?.length ?? 0;
-    const mine = refs && wordLine(pcm, rate, midOf(this.range()), n, track), w = mine && checkWord(mine, refs.lines, n, refs.model);
+    const mine = refs && wordLine(pcm, rate, midOf(this.range()), n, track);
+    const w = mine && (refs.kind === 'word' ? checkWord(mine, refs.lines, n, refs.model) : checkLine(mine, refs.lines, n, refs.model));
     if (!w) return;
     const level = (v: number[]) => { const m = v.reduce((p, q) => p + q, 0) / v.length; return v.map((q) => (q - m) / DEFAULT_SPAN_ST); };
     a.word = w.verdict;
@@ -794,7 +829,7 @@ export class AudioSound implements SoundService {
     const track = cap.pcm.length ? trackPitch(cap.pcm, cap.sampleRate) : undefined;
     if (track && tones.length) {
       analysis = analyseTones(track, tones, this.analyseOptions(target));
-      if (analysis) await this.judgeWord(analysis, cap.pcm, cap.sampleRate, target, track);
+      if (analysis) await this.judge(analysis, cap.pcm, cap.sampleRate, target, track);
       if (!this.current(id)) return;
     }
     const rec: Recording = { kind: 'audio', ms: cap.ms, blob: cap.blob ?? undefined, pitch: analysis?.pitch, track };
@@ -887,11 +922,15 @@ export class AudioSound implements SoundService {
       let a = this.takes.get(rec)?.analysis ?? null;
       if (!a && rec.track && target.tones?.length) {
         a = analyseTones(rec.track, target.tones, this.analyseOptions(target));
+        const pcm = a && (await pcmOf(rec.blob)); // a lesson hands over its own recording
+        if (a && pcm) await this.judge(a, pcm, 16000, target, rec.track);
       }
       if (!a) return null;
       const seg = await onlineSegmental(rec.blob, target.thai);
+      const overall = combineScores(a.tone, seg);
       return {
-        overall: combineScores(a.tone, seg),
+        overall,
+        grade: a.word ? overall : null,
         tones: a.syllables.map((s) => s.score),
         pitch: a.pitch,
         phonemes: seg ?? undefined,
@@ -906,6 +945,14 @@ export class AudioSound implements SoundService {
     this.scores.set(rec, p);
     return p;
   }
+}
+
+/** The sound inside a 16 kHz mono WAV made on this device (live/segmental encodeWav: 44 bytes, then 16-bit samples). */
+async function pcmOf(blob: Blob | undefined): Promise<Float32Array | null> {
+  if (blob?.type !== 'audio/wav') return null;
+  const b = await blob.arrayBuffer(), d = new DataView(b);
+  if (b.byteLength < 46 || d.getUint32(24, true) !== 16000) return null;
+  return Float32Array.from(new Int16Array(b.slice(44, b.byteLength - (b.byteLength % 2))), (v) => v / 0x8000);
 }
 
 /**

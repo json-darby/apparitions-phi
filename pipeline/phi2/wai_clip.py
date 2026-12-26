@@ -1,6 +1,7 @@
 """The wai as a clip for the dot renderer, made on this PC for free from the eight moments in generated/keys/wai/sheet-a.png.
 
     python -m phi2.wai_clip frames     # cut, line up, fill in between (RIFE) -> generated/frames/wai/
+    python -m phi2.wai_clip hands      # only the hands coming together again, over those frames
     python -m phi2.wai_clip pack       # relight, depth, atlas -> app/public/packs/seq/wai.webp and the manifest
 
 The relight is what makes it read in dots: her white clothes are lifted off the black but kept soft, so her face and her
@@ -20,15 +21,16 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from phi2.wai_join import Join, joined  # noqa: E402
 from tween_keys import mid  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SHEET, FR = ROOT / "generated/keys/wai/sheet-a.png", ROOT / "generated/frames/wai"
-PACKS = ROOT / "app/public/packs"
-S, TILE, FPS, COLS = 768, 256, 12, 7
-CROP = (76, 10, 620)  # x, y, side of what is kept, in the lined-up frame: the crown of her head to just under her wrists
+PACKS, HANDS = ROOT / "app/public/packs", ROOT / "generated/frames/wai-hands"
+S, TILE, FPS, COLS = 768, 384, 24, 8
+CROP = (46, 14, 690)  # x, y, side of what is kept, in the lined-up frame: the crown of her head to under her forearms, so her hands have arms
 # (from, to, frames between them): numbers are the eight moments; a pair of the same moment is a hold
-MOVE = [(1, 1, 4), (1, 2, 4), (2, 3, 6), (3, 4, 5), (4, 5, 4), (5, 5, 2), (5, 6, 4), (6, 7, 4), (7, 7, 4), (7, 6, 3), (6, 8, 4), (8, 8, 5)]
+MOVE = [(3, 3, 12), (3, 4, 18), (4, 5, 6), (5, 5, 4), (5, 6, 9), (6, 7, 8), (7, 7, 9), (7, 6, 8), (6, 8, 9), (8, 8, 32)]
 
 
 def cells() -> list[np.ndarray]:
@@ -49,28 +51,20 @@ def cells() -> list[np.ndarray]:
     return out
 
 
-def rise(a: np.ndarray, b: np.ndarray, t: float) -> np.ndarray:
-    """From moment 2 to 3 the hands turn over, which blending smears into ghosts. So the real hands are slid instead: moment 2's
-    upwards for the first half, moment 3's from below for the second, the sleeves and the cloth stretching with them."""
-    im, dy = (a, -108 * t) if t < 0.5 else (b, 108 * (1 - t))
-    cy = (455 if t < 0.5 else 385) * S / 500 + dy
-    y, x = np.mgrid[0:S, 0:S].astype(np.float32)
-    w = np.zeros((S, S), np.float32)
-    for cx in (200, 293):
-        r = np.hypot((x - cx * S / 500) / 1.0, (y - cy) / 1.05)
-        w = np.maximum(w, np.clip((190 - r) / 110, 0, 1))
-    w = w * w * (3 - 2 * w)
-    return cv2.remap(im, x, y - dy * w, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
-
-
 def frames() -> None:
     ks = cells()
+    join = Join(ks)
     shutil.rmtree(FR, ignore_errors=True)
+    shutil.rmtree(HANDS, ignore_errors=True)
     FR.mkdir(parents=True)
+    HANDS.mkdir(parents=True)
+    grey = lambda a: np.repeat((np.clip(a, 0, 1) * 255).astype(np.uint8)[..., None], 3, 2)
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         for i, k in enumerate(ks, 1):
             cv2.imwrite(str(tmp / f"k{i}.png"), k)
+            if i >= 3:
+                cv2.imwrite(str(tmp / f"m{i}.png"), grey(join.at(0)[1] if i == 3 else joined(k, ks[3])))
         jobs, n = [], 0
         for a, b, steps in MOVE:
             for s in range(steps):
@@ -80,83 +74,73 @@ def frames() -> None:
 
         def one(j: tuple) -> None:
             a, b, t, out = j
-            if (a.stem, b.stem) == ("k2", "k3") and t > 0:
-                cv2.imwrite(str(out), rise(ks[1], ks[2], t * t * (3 - 2 * t)))
+            if a.stem == "k3":  # the hands coming together: carried, never faded from one picture into another
+                pic, where = join.at(0.0 if b.stem == "k3" else t)
+                cv2.imwrite(str(out), pic)
+                cv2.imwrite(str(HANDS / out.name), grey(where))
                 return
+            ma, mb, mo = (a.with_name(a.name.replace("k", "m")), b.with_name(b.name.replace("k", "m")), HANDS / out.name)
             shutil.copy2(a, out) if t == 0 or a == b else mid(a, b, t, out)
+            shutil.copy2(ma, mo) if t == 0 or a == b else mid(ma, mb, t, mo)
 
         with ThreadPoolExecutor(2) as ex:
             list(ex.map(one, jobs))
     print(n, "frames,", round(n / FPS, 1), "s")
 
 
-def relight(im: np.ndarray) -> np.ndarray:
+def hands() -> None:
+    """Only the hands coming together, over the frames already made: they need no in-between tool."""
+    join, n = Join(cells()), 0
+    for a, b, steps in MOVE:
+        for s in range(steps):
+            n += 1
+            if a == 3:
+                pic, where = join.at(0.0 if b == 3 else s / steps)
+                cv2.imwrite(str(FR / f"{n:04d}.png"), pic)
+                cv2.imwrite(str(HANDS / f"{n:04d}.png"), np.repeat((np.clip(where, 0, 1) * 255).astype(np.uint8)[..., None], 3, 2))
+
+
+def relight(im: np.ndarray, hands: np.ndarray, jaw: np.ndarray) -> np.ndarray:
+    """Her picture nearly as it was lit, since the dots carry real shading: skin a step up, her white clothes well down so that her
+    face and hands are what you look at, lace and folds kept, and her black hair just off the black."""
     x = im.astype(np.float32) / 255
     g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
-    b, gr, r = cv2.split(cv2.GaussianBlur(x, (0, 0), 2))
-    sat = (r - b) / np.maximum(r, 0.05)
-    skin = np.clip((sat - 0.26) / 0.12, 0, 1) * np.clip((r - 0.22) / 0.1, 0, 1) * np.maximum(np.clip(((r - gr) / np.maximum(r, 0.05) - 0.15) / 0.06, 0, 1), (np.arange(S) < 250)[:, None])
-    skin = cv2.morphologyEx(skin, cv2.MORPH_OPEN, np.ones((7, 7)))
-    # shine on her forehead and cheeks is as pale as the cloth: the face is one piece, so its holes are filled
-    n, lab, st, _ = cv2.connectedComponentsWithStats((cv2.morphologyEx(skin, cv2.MORPH_CLOSE, np.ones((9, 9))) > 0.4).astype(np.uint8))
-    top = [i for i in range(1, n) if st[i, 1] < 0.24 * S and st[i, 4] > 1500]
-    if top:
-        i = max(top, key=lambda k: st[k, 4])
-        cs, _ = cv2.findContours((lab == i).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-        f = np.zeros((S, S), np.uint8)
-        cv2.drawContours(f, cs, -1, 1, -1)
-        big = cv2.morphologyEx(cv2.copyMakeBorder(f, 80, 80, 80, 80, cv2.BORDER_CONSTANT), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (71, 71)))[80:-80, 80:-80]
-        big[int(st[i, 1] + st[i, 3] * 0.8):] = f[int(st[i, 1] + st[i, 3] * 0.8):]  # not across the collar
-        skin = np.maximum(skin, big.astype(np.float32))
-    skin = cv2.GaussianBlur(skin, (0, 0), 1.5)
-    local = cv2.createCLAHE(2.2, (6, 6)).apply((g * 255).astype(np.uint8)).astype(np.float32) / 255
-    fine = np.clip(local + 0.8 * (local - cv2.GaussianBlur(local, (0, 0), 9)), 0, 1)
-    face = np.clip(0.12 + 1.15 * g + 0.3 * (fine - 0.5), 0, 1)
-    # her hands are half in shadow: both are lifted, and the lines between the fingers kept
-    hand = np.clip(0.42 + 0.75 * np.sqrt(np.clip(g, 0, 1)) + 1.6 * (g - cv2.GaussianBlur(g, (0, 0), 7)) - 0.12, 0.2, 1)
-    low = np.clip((np.arange(S) - 268) / 14, 0, 1)[:, None].astype(np.float32)
-    skin_y = face * (1 - low) + hand * low
-    # the clothes: lace quiet, the silk of the sash a step brighter with its folds, its gold edge brightest, so its line reads
     s1 = lambda q, k: cv2.GaussianBlur(q, (0, 0), k)
-    lum, soft = s1(g, 1.6), s1(g, 5)
-    rough = np.sqrt(s1((g - soft) ** 2, 7))
-    silk = np.clip((soft - 0.62) / 0.12, 0, 1) * np.clip((0.075 - rough) / 0.03, 0, 1)
-    silk = s1(cv2.morphologyEx(silk, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45))), 3)
-    gold = s1(np.clip((sat - 0.2) / 0.1, 0, 1) * np.clip((g - 0.3) / 0.15, 0, 1), 4)
-    cloth = 0.30 * np.clip(soft / 0.6, 0, 1) + 0.16 * silk + 0.55 * (lum - soft) + 0.9 * silk * (s1(g, 3) - s1(g, 14)) + 0.34 * np.clip(gold * 1.9, 0, 1)
-    cloth = np.clip(cloth, 0, 0.74) * np.clip((soft - 0.12) / 0.12, 0, 1)
-    # a dark rim where the hands meet the clothes, so the fingers keep their edge
-    rim = cv2.GaussianBlur(skin, (0, 0), 6) * (1 - skin)
-    return np.clip(skin_y * skin + cloth * (1 - skin) * (1 - 1.15 * np.clip(rim, 0, 0.8)), 0, 1)
+    y = np.arange(S)[:, None].astype(np.float32)
+    b, gr, r = cv2.split(s1(x, 2))
+    sat = (r - b) / np.maximum(r, 0.05)
+    # her head is the piece above her white collar that holds her face, hair and all, so nothing has an edge drawn round it
+    white = cv2.morphologyEx(((s1(g, 1.5) > 0.42) & (sat < 0.27) & (y > 235)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((13, 13)))
+    white = cv2.morphologyEx(white, cv2.MORPH_OPEN, np.ones((7, 7)))
+    bright = cv2.morphologyEx((s1(g, 3) > 0.13).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9)))
+    part = ((white == 0) & ((y < 235) | (bright > 0)) & (y < 400)).astype(np.uint8)
+    part = cv2.morphologyEx(part, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+    _, lab = cv2.connectedComponents(part)
+    cs, _ = cv2.findContours((lab == lab[190, 383]).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    face = cv2.drawContours(np.zeros((S, S), np.uint8), cs, -1, 1, -1)  # no holes: earrings and all
+    # nothing bitten out of her cheek by an ear or an earring either; her neck and collar keep their own edge
+    ear = cv2.morphologyEx(face, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
+    head = s1(np.where((y < 300) & (white == 0), ear, face).astype(np.float32), 1.6)
+    # the pale rim light on her cheek looks like white cloth: whatever is inside the outline of her face is her face
+    hull = cv2.fillConvexPoly(np.zeros((S, S), np.uint8), cv2.convexHull(np.round(jaw * 16).astype(np.int32)), 1, cv2.LINE_8, 4)
+    head = np.maximum(head, s1(hull.astype(np.float32), 1.6))
+    skin = np.maximum(head, hands)
+    detail = g - s1(g, 7)
+    flesh = np.clip(1.5 * np.power(g, 1.05) + 0.7 * detail + 0.045, 0, 1)
+    hand = np.clip(0.16 + 1.25 * np.power(g, 0.8) + 1.3 * detail, 0, 1)
+    cloth = np.clip(0.03 + 0.4 * np.power(g, 1.25) + 0.75 * detail, 0, 0.62)
+    shade = 1 - 0.5 * np.clip(1.5 * s1(hands, 16), 0, 0.8)  # wide and soft: the hands throw it on her chest
+    return np.clip(np.maximum(flesh * head, hand * hands) / np.maximum(skin, 1e-3) * skin + cloth * shade * (1 - skin), 0, 1).astype(np.float32)
 
 
-def with_hair(g: np.ndarray, im: np.ndarray, d: np.ndarray) -> np.ndarray:
-    """Black hair on black leaves no dots, so she would look bald: her depth says where her head is, and the hair gets a faint
-    glow of its own, brighter at its edge, with the strands kept. The bright line of her parting is taken down to match."""
-    near = np.median(d[:250][g[:250] > 0.55])
-    head = (cv2.GaussianBlur(d, (0, 0), 2) > 0.62 * near).astype(np.uint8)
-    head[262:] = 0
-    n, lab, st, _ = cv2.connectedComponentsWithStats(head)
-    if n < 2:
-        return g
-    head = (lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8)
-    face = cv2.morphologyEx((g > 0.3).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
-    face = cv2.GaussianBlur(cv2.dilate(face, np.ones((7, 7))).astype(np.float32), (0, 0), 2)
-    y = np.arange(S)[:, None]
-    m = cv2.GaussianBlur(head.astype(np.float32), (0, 0), 1.5) * (1 - face) * np.clip((222 - y) / 24, 0, 1)
-    lum = im.max(2).astype(np.float32) / 255
-    strands = np.clip((lum - cv2.GaussianBlur(lum, (0, 0), 6)) * 6, -0.1, 0.22)
-    inside = cv2.distanceTransform(head, cv2.DIST_L2, 5)
-    rim = np.exp(-((inside - 5) / 5) ** 2)
-    return np.clip(g * (1 - m) + m * (0.27 + strands + 0.24 * rim), 0, 1).astype(np.float32)
-
-
-def pack() -> None:
+def pack(only: list[int] | None = None) -> None:
     import phi_depth as P
 
     eng = None
     fs = sorted(FR.glob("*.png"))
-    rows = -(-len(fs) // COLS)
+    first: dict[str, int] = {}
+    order = [first.setdefault(P.sha(f.read_bytes()), len(first)) for f in fs]
+    rows = -(-len(first) // COLS)
     A = np.zeros((rows * TILE, COLS * TILE, 4), np.uint8)
     D = np.full((rows * TILE, COLS * TILE), 128, np.uint8)
     cache = Path(__file__).resolve().parents[1] / "work/wai_depth.npz"
@@ -172,19 +156,47 @@ def pack() -> None:
         raw.append(seen[k])
     np.savez_compressed(cache, **{k: v.astype(np.float16) for k, v in seen.items()})
     print(len(seen), "depth maps")
+    face = P.Face()
+    jaws: dict[str, np.ndarray] = {}
+    for f in fs:
+        k = P.sha(f.read_bytes())
+        if k not in jaws:
+            jaws[k] = np.asarray(face.landmarks(cv2.cvtColor(cv2.imread(str(f)), cv2.COLOR_BGR2RGB).astype(np.float32) / 255)[0], np.float32)[:468, :2]
     raw = [np.median(raw[max(0, i - 1) : i + 2], 0) for i in range(len(raw))]  # no flicker from frame to frame
-    for i, f in enumerate(fs):
+    for n, f in enumerate(fs):
+        i = order[n]
+        if i in order[:n] or (only and n not in only):
+            continue
         im = cv2.imread(str(f))
-        g = relight(im)
+        g = relight(im, cv2.imread(str(HANDS / f.name), 0).astype(np.float32) / 255, jaws[P.sha(f.read_bytes())])
         body = cv2.morphologyEx((cv2.GaussianBlur(im, (0, 0), 3).max(2) > 62).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((41, 41)))
-        z = raw[i]
+        z = raw[n]
         lo, hi = np.percentile(np.concatenate([q[::16, ::16][body[::16, ::16] > 0] for q in raw[:1]]), [2, 98])
         d = np.clip((z - lo) / (hi - lo), 0, 1.25) / 1.25
-        g = with_hair(g, im, (z - np.percentile(z, 1)).astype(np.float32))
-        body = np.maximum(body, (np.arange(S)[:, None] < 240) & (g > 0.2)).astype(np.uint8)
-        d = np.where(body > 0, d, 0.35)
-        d = cv2.GaussianBlur(d.astype(np.float32), (0, 0), 2)
-        foot = np.clip((CROP[1] + CROP[2] - np.arange(S)) / 60, 0, 1)[:, None].astype(np.float32)  # she fades into the fog at the waist
+        # her hair is as black as the studio: her depth says where it is
+        zn = cv2.GaussianBlur((z - np.percentile(z, 1)).astype(np.float32), (0, 0), 2)
+        crown = (zn > 0.55 * np.median(zn[150:230, 340:430])) & (np.arange(S)[:, None] < 260)
+        body = cv2.morphologyEx(np.maximum(body, crown).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9)))
+        cs, _ = cv2.findContours(body, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        body = cv2.drawContours(np.zeros_like(body), [max(cs, key=cv2.contourArea)], -1, 1, -1)  # no holes in her hair
+        # beyond her outline the depth carries on from her edge, so no dots pile up there in a bright line
+        _, lab = cv2.distanceTransformWithLabels(1 - cv2.erode(body, np.ones((9, 9))), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        at = np.zeros(lab.max() + 1, np.float32)
+        keep = cv2.erode(body, np.ones((9, 9))) > 0
+        at[lab[keep]] = d[keep]
+        d = np.where(keep, d, at[lab])
+        head = np.clip((390 - np.arange(S)) / 40, 0, 1)[:, None].astype(np.float32)
+        d = d.astype(np.float32)
+        # the dark beside her neck reads as a deep pit, and the pit tears the dots off her jaw: filled level with what is round it
+        pit = cv2.morphologyEx(cv2.resize(d, (S // 4, S // 4), interpolation=cv2.INTER_AREA), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45)))
+        d = np.maximum(d, cv2.GaussianBlur(cv2.resize(pit, (S, S)), (0, 0), 6) * head + d * (1 - head))
+        d = cv2.GaussianBlur(d, (0, 0), 9) * head + cv2.GaussianBlur(d, (0, 0), 6) * (1 - head)
+        # her hands lie on her, they do not float: the step from chest to hands is a third of what it was, inside her outline only
+        chest = cv2.GaussianBlur(d, (0, 0), 38)
+        eased = cv2.GaussianBlur(chest + 0.3 * (d - chest), (0, 0), 5)
+        w = np.clip((np.arange(S) - 330) / 50, 0, 1)[:, None].astype(np.float32)
+        d = d * (1 - w) + eased * w
+        foot = np.clip((CROP[1] + CROP[2] - 6 - np.arange(S)) / 84, 0, 1)[:, None].astype(np.float32) ** 1.2  # she fades into the fog at the waist, below her cuffs: hands need arms
         side = np.clip(np.minimum(np.arange(S) - CROP[0], CROP[0] + CROP[2] - np.arange(S)) / 50, 0, 1)[None].astype(np.float32)
         foot = foot * side
         a = cv2.GaussianBlur(cv2.dilate(body, np.ones((9, 9))).astype(np.float32), (0, 0), 3) * foot
@@ -196,16 +208,16 @@ def pack() -> None:
         D[y : y + TILE, x : x + TILE] = (t(d) * 255).astype(np.uint8)
     from PIL import Image
 
-    Image.fromarray(A).save(PACKS / "seq/wai.webp", quality=84, method=6)
-    Image.fromarray(D).save(PACKS / "seq/wai.depth.webp", quality=80, method=6)
+    Image.fromarray(A).save(PACKS / "seq/wai.webp", quality=88, method=4, exact=True)
+    Image.fromarray(D).save(PACKS / "seq/wai.depth.webp", lossless=True, quality=100, method=6)
     mp = PACKS / "manifest.json"
     m = json.loads(mp.read_text(encoding="utf-8"))
     m["sequences"]["wai"] = {"image": "seq/wai.webp", "depth": "seq/wai.depth.webp", "credit": "AI-generated (image model), depth by Depth Anything V2. Not real people.",
-                             "who": "ploy", "fps": float(FPS), "frames": len(fs), "cols": COLS, "rows": rows, "tile": [TILE, TILE], "depth_map": {"offset": 0.5, "scale": 0.9},
-                             "key_frame": 25, "linger": None, "end_fade": 0.3, "rows_of_dots": 150}
+                             "who": "ploy", "fps": float(FPS), "frames": len(fs), "cols": COLS, "rows": rows, "tile": [TILE, TILE], "depth_map": {"offset": 0.5, "scale": 0.7},
+                             "key_frame": 38, "linger": None, "end_fade": 0.3, "rows_of_dots": 256, "whole_frames": True, "order": order}
     mp.write_text(json.dumps(m, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(len(fs), "frames", A.shape, [round((PACKS / "seq" / n).stat().st_size / 1024) for n in ("wai.webp", "wai.depth.webp")], "kB")
 
 
 if __name__ == "__main__":
-    {"frames": frames, "pack": pack}[sys.argv[1]]()
+    {"frames": frames, "hands": hands, "pack": pack}[sys.argv[1]]()

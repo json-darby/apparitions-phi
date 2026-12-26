@@ -4,6 +4,7 @@
 // example and a memory hook follow. Moving on introduces the item to the
 // memory engine. This is the only screen that introduces anything.
 
+import { sp } from '../../content/spelling';
 import { ThaiLine } from '../../ui/ThaiLine';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { knownChars, readable } from '../../phi2/script';
@@ -550,7 +551,7 @@ function LetterFace({ letter, voices }: { letter: Letter; voices: ReactNode }) {
       <FitText as="h1" className="h-l" lines={2} min={18}>{letter.name}</FitText>
       <div className="np-script">
         <FitText as="p" className="body" lines={0} min={11} valign="top">
-          A {cls}. Starts a syllable as “{letter.initial}”{letter.final ? `, ends one as “${letter.final}”` : ''}. Its key word is {letter.keyword}.
+          A {cls}. Starts a syllable as “{sp(letter.initial)}”{letter.final ? `, ends one as “${letter.final}”` : ''}. Its key word is {letter.keyword}.
         </FitText>
       </div>
       {voices}
@@ -562,7 +563,7 @@ function LetterFace({ letter, voices }: { letter: Letter; voices: ReactNode }) {
               {[letter, ...look].slice(0, 2).map((l) => (
                 <div key={l.id} className="card">
                   <div className="thai-xl" lang="th" style={{ lineHeight: 1 }}>{l.char}</div>
-                  <FitText className="small" min={10}>{`${l.name} · ${l.initial}`}</FitText>
+                  <FitText className="small" min={10}>{`${l.name} · ${sp(l.initial)}`}</FitText>
                 </div>
               ))}
             </div>
@@ -612,7 +613,7 @@ function HookBlock({ shown }: { shown: Shown }) {
   const text =
     hook ??
     (shown.letter
-      ? `${shown.letter.char} is “${shown.letter.initial}” for ${shown.letter.keyword}. Picture the ${shown.letter.keyword} in the shape.`
+      ? `${shown.letter.char} is “${sp(shown.letter.initial)}” for ${shown.letter.keyword}. Picture the ${shown.letter.keyword} in the shape.`
       : shown.pattern
         ? 'Read the frame, then swap a word into the slot.'
         : null);

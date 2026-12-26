@@ -7,6 +7,8 @@
 // from the stored one, reseeds from it (applyCourse). Without a course file
 // the seed set stays. loadContent stays synchronous after boot.
 
+import { respell, sp } from './spelling';
+import SKIP from './skipClips.json';
 import { addBreaks } from './breaks';
 import type { Store } from '../db/store';
 import { CAST, PLACES, SEED_CULTURE, SEED_ITEMS, SEED_LETTERS, SEED_PATTERNS } from './seed';
@@ -78,7 +80,7 @@ export class Content {
   /** true when at least one clip exists: the sound service switches to real audio */
   readonly hasAudio: boolean;
   readonly cast: CastMember[] = CAST;
-  readonly places: Place[] = PLACES;
+  readonly places: Place[] = respell(PLACES);
   private entries = new Map<string, ContentEntry>();
   private itemMap = new Map<string, Item>();
   private letterMap = new Map<string, Letter>();
@@ -206,16 +208,27 @@ export function applyCourse(store: Store, course: CourseFile | null): boolean {
   return true;
 }
 
+/**
+ * Recordings whose tone came out unlike the same word in the other voices, and unlike real speakers (measured 25 Dec 2026,
+ * pipeline/work/tone-odd-2026-12-25.json). They are never played and never compared with: another voice says the word.
+ */
+export function withoutOddClips(it: Item): Item {
+  const odd = (SKIP as Record<string, string[]>)[it.id];
+  if (!odd || !it.media) return it;
+  return { ...it, media: { ...it.media, audio: Object.fromEntries(Object.entries(it.media.audio).filter(([k]) => !odd.includes(k.split('.')[0]))) as MediaSlots['audio'] } };
+}
+
 export function loadContent(store: Store): Content {
   seedContent(store);
-  return new Content({
+  // stored in the exact spelling, read in the learner's
+  return new Content(respell({
     items: store.listContent<Item>('item'),
-    letters: store.listContent<Letter>('letter'),
+    letters: store.listContent<Letter>('letter').map((l) => ({ ...l, name: sp(l.name), keyword: l.cls === 'vowel' ? sp(l.keyword) : l.keyword })),
     patterns: store.listContent<Pattern>('pattern'),
     culture: store.listContent<CultureNote>('culture'),
     lines: store.listContent<CourseLine>('line'),
     tasks: store.listContent<StreetTask>('task'),
-  });
+  }));
 }
 
 // ---- speech forms ----
@@ -226,11 +239,11 @@ export type Identity = 'm' | 'f';
 export function sayForm(it: Item, identity: Identity): { thai: string; roman: string } {
   const base = it.forms ? it.forms[identity] : { thai: it.thai, roman: it.roman };
   if (!it.polite) return base;
-  if (identity === 'm') return { thai: base.thai + 'ครับ', roman: `${base.roman} kráp` };
+  if (identity === 'm') return { thai: base.thai + 'ครับ', roman: `${base.roman} ${sp('kráp')}` };
   // a woman says คะ after นะ (นะคะ, never นะค่ะ)
   return it.polite === 'question' || base.thai.endsWith('นะ')
-    ? { thai: base.thai + 'คะ', roman: `${base.roman} ká` }
-    : { thai: base.thai + 'ค่ะ', roman: `${base.roman} kâ` };
+    ? { thai: base.thai + 'คะ', roman: `${base.roman} ${sp('ká')}` }
+    : { thai: base.thai + 'ค่ะ', roman: `${base.roman} ${sp('kâ')}` };
 }
 
 /**

@@ -253,3 +253,11 @@
 .welcome[data-fit='5'] .tone-hook > div { padding: 6px 0; }
 .steps.wide[data-fit='5'] .h-l { font-size: 22px; }
 .steps.wide[data-fit='5'] .steps-btns .pill { height: 48px; }
+
+/* the face on an empty page: takes what is left, up to a portrait's size, and goes when there is hardly any */
+.waiting { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
+.waiting > div { position: relative; height: min(100cqh, 100cqw, 420px); aspect-ratio: 1; opacity: 0.85; }
+.waiting > div > * { position: absolute !important; inset: 0; }
+.device-tablet .waiting, .device-desktop .waiting { flex: 0 0 min(420px, 46dvh); }
+@media (max-height: 540px) { .app .waiting { display: none; } }
+@container (max-height: 150px) { .waiting > div { display: none; } }

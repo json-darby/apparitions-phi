@@ -1,3 +1,4 @@
+import { sp } from './spelling';
 // Today's lesson: one short explanation per course day of how Thai works, the
 // foundation under the day's words. It builds on the "How Thai works" primer
 // (tones, romanisation, polite endings) rather than repeating it.
@@ -50,7 +51,7 @@ export const LESSONS: Lesson[] = [
         heading: 'Seven letters and a vowel sign',
         body: [
           'Thai letters are mostly consonants, and each belongs to one of three classes: mid, high or low. The class helps decide a syllable’s tone. Today’s seven are all mid class: the g, j, d, dt, b and bp sounds, and a silent letter that carries a vowel at the start of a syllable.',
-          'Vowels are signs written around a consonant. Today’s, long aa, goes after it. For now, copy the tone you hear; the rules arrive a step at a time from day 2.',
+          `Vowels are signs written around a consonant. Today’s, long ${sp('aa')}, goes after it. For now, copy the tone you hear; the rules arrive a step at a time from day 2.`,
         ],
       },
     ],
@@ -85,7 +86,7 @@ export const LESSONS: Lesson[] = [
       {
         heading: 'Two long vowels, and the level tone',
         body: [
-          'Today’s vowels are long ii, written above the consonant, and long uu, written below it.',
+          `Today’s vowels are long ${sp('ii')}, written above the consonant, and long ${sp('uu')}, written below it.`,
           'Mid is the level, ordinary tone. With no tone mark, you get it when the first letter is mid or low class and the syllable ends in a long vowel or in m, n, ng, y or w. Eat and you both work like this.',
         ],
         examples: ['gin', 'you'],
@@ -145,7 +146,7 @@ export const LESSONS: Lesson[] = [
       {
         heading: 'Vowels written first, said second',
         body: [
-          'Three of today’s vowels, ee, ae and oo, are written before the consonant but said after it. Read the consonant first, then the vowel in front of it. In coffee, the second syllable is written vowel then f, but said f then ae.',
+          `Three of today’s vowels, ${sp('ee')}, ${sp('ɛɛ')} and ${sp('oo')}, are written before the consonant but said after it. Read the consonant first, then the vowel in front of it. In coffee, the second syllable is written vowel then f, but said f then ${sp('ee')}.`,
           'The tone lab now pairs mid with low. Mid sits level in the middle of your voice; low starts lower and stays down. Iced is mid; drink is low.',
         ],
         examples: ['coffee', 'iced', 'drink'],
@@ -1808,6 +1809,18 @@ export function lessonFor(day: number): Lesson | null {
 export function lessonsUpTo(day: number): Lesson[] {
   return LESSONS.filter((l) => l.day <= day);
 }
+
+/** The same lessons as a shelf: open from the first day, in the order they build on one another. */
+export const LESSON_SHELF: { title: string; from: number; to: number }[] = [
+  { title: 'First steps', from: 1, to: 7 },
+  { title: 'Asking and answering', from: 8, to: 14 },
+  { title: 'Time and everyday talk', from: 15, to: 21 },
+  { title: 'Getting things done', from: 22, to: 30 },
+  { title: 'Saying more', from: 31, to: 37 },
+  { title: 'Out and about', from: 38, to: 44 },
+  { title: 'People and places', from: 45, to: 51 },
+  { title: 'Holding your own', from: 52, to: 60 },
+];
 
 /** Every example id in a lesson, in order, without repeats. */
 export function lessonExamples(l: Lesson): string[] {

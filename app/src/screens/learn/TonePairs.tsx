@@ -22,6 +22,7 @@ import { PairPitch, PitchLine, ToneRow, ToneShape } from './parts/ToneShape';
 import { MIN_WORDS, SESSION_ROUNDS, buildSession, labMaterial, makePair, measuredCurve, tallyConfusions, toneDifference, usableWords, type Pair, type Round } from './parts/toneLab';
 import './learn.css';
 import { ContinueLink } from '../../ui/NextStep';
+import { Waiting } from '../../ui/Waiting';
 
 /** Tones this learner picked wrongly in the lab lately, for choosing distractors. */
 function recentMisses(store: Store): { tone: Tone; picked: Tone }[] {
@@ -196,13 +197,14 @@ export default function TonePairs() {
           <Label>Tone lab</Label>
           <h1 className="h-l" style={{ marginTop: 12 }}>Not enough words yet.</h1>
           <p className="body">
-            The lab only uses words you have met, and it needs {MIN_WORDS} short ones to start. Meet today’s new items first and come back.
+            The lab only uses words you have met, and it needs {MIN_WORDS} short ones to start. Walk a footprint or two, then come back.
           </p>
         </div>
+        <Waiting />
         <div className="learn-foot">
           <div className="btn-row">
-            <Link to="/" className="pill" style={{ textDecoration: 'none' }}>Home</Link>
-            <Link to="/new" className="pill solid" style={{ textDecoration: 'none' }}>New items</Link>
+            <Link to="/explore" className="pill" style={{ textDecoration: 'none' }}>Explore</Link>
+            <Link to="/path" className="pill solid" style={{ textDecoration: 'none' }}>Path</Link>
           </div>
         </div>
       </Screen>

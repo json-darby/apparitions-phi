@@ -8,10 +8,11 @@
 .street-hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 var(--gutter); }
 
 .street-seq {
-  position: fixed; inset: 0; z-index: 250; background: rgba(5, 5, 5, 0.9); border: 0; color: var(--fg);
+  position: fixed; inset: 0; z-index: 250; background: #050505; border: 0; color: var(--fg);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px;
-  animation: fadeIn 0.3s var(--ease);
+  animation: fadeIn 0.3s var(--ease); transition: opacity 0.24s var(--ease);
 }
+.street-seq.leaving { opacity: 0; }
 
 .sevenseg {
   display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
@@ -82,8 +83,8 @@
 /* a phone: the whole exchange on one screen, the face taking whatever height is left */
 .device-phone .screen:has(.street-talk) .stage { padding-bottom: 10px; }
 .device-phone .street-talk { --reply-h: calc(14px + 21px * 1.3 + 13px * 1.4 + 1px); }
-.device-phone .talk-face { min-height: clamp(104px, calc(100dvh - 676px), 380px); }
-.device-phone .talk-app { inset: -30px -20px 0 25%; }
+.device-phone .talk-face { min-height: clamp(104px, calc(100dvh - 634px), 380px); }
+.device-phone .talk-app { inset: -14px -16px 0 30%; }
 .device-phone .talk-name { padding-bottom: 8px; }
 /* the reputation is in the line at the foot; there is no room for stars beside a small face */
 .device-phone .talk-face .rep-stars { display: none !important; }
@@ -113,7 +114,7 @@
 .street-talk .talk-title { min-height: 36px; padding-right: 152px; }
 .street-talk .dlg-head { position: absolute; top: 0; right: 0; }
 .street-talk .dlg-head > .fit { display: none; }
-.device-phone .street-talk[data-rows='4'] .talk-face { min-height: clamp(100px, calc(100dvh - 688px), 380px); }
+.device-phone .street-talk[data-rows='4'] .talk-face { min-height: clamp(100px, calc(100dvh - 676px), 380px); }
 @media (max-height: 740px) {
   .device-phone .talk-name .label, .device-phone .talk-main > .steprail, .device-phone .talk-title .label:not(.fg) { display: none; }
   .device-phone .talk-face { min-height: 80px; }
@@ -298,7 +299,7 @@
 .device-tablet .cast-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .device-desktop .cast-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cast-card { display: flex; flex-direction: column; gap: 6px; }
-.cast-card .art { position: relative; aspect-ratio: 3 / 4; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: #070707; }
+.cast-card .art { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #070707; }
 .cast-card .art > * { position: absolute !important; inset: 0; }
 /* desktop: the grid takes the room beside the rail (up to 1200) and fits as many 180 px cards as there is space for */
 .device-desktop .screen:not(.full):has(.cast-grid) .stage { padding-left: max(40px, calc((100% - 1200px) / 2)); padding-right: max(40px, calc((100% - 1200px) / 2)); }

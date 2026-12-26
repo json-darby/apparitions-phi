@@ -1,6 +1,7 @@
 // What the "How Thai works" primer shows, picked from the loaded course at
 // runtime so every example is a real word with a real clip. Pure functions.
 
+import { exactOf } from '../content/spelling';
 import { TONES, VOICES, type Item, type Tone, type VoiceId } from '../content/types';
 
 export function hasClip(it: Item): boolean {
@@ -31,7 +32,7 @@ export function toneExamples(items: Item[]): Partial<Record<Tone, Item>> {
 
 /** The romanisation without its tone marks, lower case: the sound of a word. */
 export function toneless(roman: string): string {
-  return roman.normalize('NFD').replace(/[̀́̂̌]/g, '').normalize('NFC').toLowerCase();
+  return exactOf(roman).normalize('NFD').replace(/[̀́̂̌]/g, '').normalize('NFC').toLowerCase();
 }
 
 /**

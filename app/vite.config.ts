@@ -33,6 +33,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,wasm,woff,woff2,svg,png,json,webp,bin}'],
+        // the night ride (its people and its models, ~27 MB) is fetched when somebody first rides, and kept from then on
+        globIgnores: ['**/packs/people/**', '**/packs/ride/models.bin'],
         // content/course.json (the generated course) is precached by the json pattern above,
         // so a new course version arrives with the app update and works offline.
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
@@ -42,6 +44,12 @@ export default defineConfig({
         // time it plays (or all at once from Settings → Download all audio, which
         // fills this same cache), then served offline.
         runtimeCaching: [
+          {
+            // always the newest when there is a connection, so the list of people and the people never disagree; the kept copy when there is not
+            urlPattern: /\/packs\/(?:people\/|ride\/models\.bin)/i,
+            handler: 'NetworkFirst',
+            options: { cacheName: 'phi-ride-1', networkTimeoutSeconds: 8, expiration: { maxEntries: 400 }, cacheableResponse: { statuses: [0, 200] } },
+          },
           {
             // clip URLs carry the audio version (?v=N, AUDIO_VERSION in src/audio/AudioSound.ts)
             urlPattern: /\/audio\/.+\.(?:ogg|opus|webm|m4a|mp3|wav)(?:\?.*)?$/i,

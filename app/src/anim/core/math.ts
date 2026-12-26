@@ -99,6 +99,8 @@ export interface DensityOpts {
   budget: number;
 }
 
+/** Full detail, for recent phones, tablets and computers: a row of dots every three screen pixels, or 1.7 CSS px on dense screens. */
+export const densityFull = (dpr: number, phone: boolean): DensityOpts => ({ pitch: Math.max(1.7, 3 / Math.max(1, dpr)), nMin: 48, nMax: 230, budget: phone ? 140_000 : 230_000 });
 export const DENSITY_DESKTOP: DensityOpts = { pitch: 3.3, nMin: 48, nMax: 230, budget: 230_000 };
 export const DENSITY_PHONE: DensityOpts = { pitch: 4.3, nMin: 40, nMax: 140, budget: 70_000 };
 
@@ -184,17 +186,19 @@ export function median(xs: number[]): number {
 
 // ---- blink and idle ----
 
+const BLINK_S = 0.4;
 /** 0 open .. 1 closed. Blinks every 2.6 to 5.4 s, seeded per person. */
 export function blinkAmount(t: number, seed: number): number {
   let start = 0.8 + seed * 2;
   let k = 0;
-  while (start < t - 0.3) {
+  while (start < t - BLINK_S) {
     start += 2.6 + 2.8 * hash1(seed * 97 + k++);
     if (k > 10000) break;
   }
   const u = t - start;
-  if (u < 0 || u > 0.24) return 0;
-  return u < 0.08 ? u / 0.08 : 1 - (u - 0.08) / 0.16;
+  if (u < 0 || u > BLINK_S) return 0;
+  // down quickly, shut for a moment, up more slowly: every part of it is seen
+  return u < 0.13 ? easeInOut(u / 0.13) : u < 0.17 ? 1 : 1 - easeInOut((u - 0.17) / (BLINK_S - 0.17));
 }
 
 // ---- layouts ----

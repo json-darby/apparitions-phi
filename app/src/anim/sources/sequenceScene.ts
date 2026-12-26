@@ -6,8 +6,8 @@
 
 import type { DotScene, Engine, FrameCtx, GL, Inst, Target } from '../gl/engine';
 import { dotPx } from '../gl/engine';
-import { drawCloud, PLAIN, type Rect } from '../gl/draw';
-import { fitScale, hexToRgb } from '../core/math';
+import { drawCloud, FINE, finePt, type Rect } from '../gl/draw';
+import { clamp, fitScale, hexToRgb, smooth } from '../core/math';
 import { lookFor, SEQUENCE_WHO } from '../core/looks';
 import { packEndFade, SEQ_INFO, seqAt, seqStep, type SequenceName } from '../core/timelines';
 import { faceRes, figureProg, setHeadUniforms } from './face';
@@ -24,7 +24,15 @@ export interface SequenceProps {
   onDone?: () => void;
 }
 
+/** rows for the clips made before clips were drawn finely: as many as their pictures hold */
+const OLD_ROWS = 176;
+/** and flatter: a hand or a bag held out leaves no torn gap beside it */
+const OLD_DEPTH = 0.3;
+/** seconds a person takes to let go into dots at the end of a clip: all of them, so nothing is left to vanish at once */
+const LEAVE_S = 1.05;
+
 export class SequenceScene implements DotScene {
+  fine = false;
   props: SequenceProps = { name: 'wai', colour: '#2E9BFF', loop: false };
   private eng: Engine | null = null;
   private inst: Inst | null = null;
@@ -106,17 +114,19 @@ export class SequenceScene implements DotScene {
 
     if (pack && this.pack) {
       const sp = this.pack;
+      this.fine = true;
+      const rows = sp.rows_of_dots ?? OLD_ROWS;
       const f = Math.min(sp.frames - 1, st);
       const ra: Rect = seqFrameRect(sp, f);
-      const rp: Rect = seqFrameRect(sp, Math.max(0, f - 1));
-      const dis = packEndFade(t, duration, sp.end_fade);
-      // drawn as finely as a portrait: twice the dots along each row, smaller dots, so a clip of a
-      // person sits beside their face without looking coarser
-      // never under three screen pixels a row, or the rows beat against the screen's own
-      const ny = sp.rows_of_dots ? Math.max(n, Math.round(Math.min(sp.rows_of_dots, (c.h * fit[1]) / 3) / (c.quality >= 2 ? 1 : 1.25))) : n;
-      const base = { nx: ny * 2, ny, aspect: 1, fit, pt: dotPx(ny, fit[1], c.h) * 0.62, colour, t: ts, depth: [sp.depth_map.offset, sp.depth_map.scale] as [number, number], dis, keep: sp.linger === 'near' ? 1 : 0, tear: (sp.rows_of_dots ? 0.07 : 0.15) + 0.4 * dis, lo: 0.25, slope: [0.06, 0.12] as [number, number] };
-      if (f > 0 && !c.still) drawCloud(c, { ...base, a: pack.tex, ra: rp, ghost: 1, alpha: 0.45, xf: [0.012, 0, 0, 1] });
-      drawCloud(c, { ...base, a: pack.tex, ra: ra ?? PLAIN });
+      // over the page, or round and round, they go for good; a clip that just plays in its place rests on its last picture
+      const leaves = !c.still && sp.end_fade > 0 && (P.loop || !!P.onDone);
+      const dis = !leaves ? 0 : sp.rows_of_dots ? Math.pow(clamp((t - duration + LEAVE_S) / (LEAVE_S - 0.04)), 1.35) : packEndFade(t, duration, sp.end_fade);
+      // drawn as finely as a portrait: twice the dots along each row, smaller dots, so a clip of a person sits beside their face
+      // without looking coarser; never under three screen pixels a row, or the rows beat against the screen's own
+      const ny = Math.max(n, Math.round(Math.min(rows, (c.h * fit[1]) / 3) / (c.quality >= 2 ? 1 : 1.25)));
+      // the person forms out of dots, each frame melts evenly into the next, and they sway a little so the depth shows
+      const live = c.still ? {} : { b: pack.tex, rb: seqFrameRect(sp, Math.min(sp.frames - 1, f + 1)), mix: sp.whole_frames ? 0 : clamp(t * fps - f), gat: smooth(0, 1, t), near: 0.45, rot: [0.08 * Math.sin(t * 1.3), 0, 0] as [number, number, number] };
+      drawCloud(c, { ...FINE, ...live, a: pack.tex, ra, nx: ny * 2, ny, aspect: 1, fit, pt: finePt(dotPx(ny, fit[1], c.h)), colour, t: ts, depth: [sp.depth_map.offset, sp.depth_map.scale * (sp.rows_of_dots ? 1 : OLD_DEPTH)], dis, keep: sp.linger === 'near' ? (sp.rows_of_dots ? 1 - dis : 1) : 0, tear: sp.rows_of_dots ? 0 : 0.4 * dis, lo: 0.25, slope: sp.whole_frames ? [0.12, 0.24] : sp.rows_of_dots ? [0.06, 0.12] : [0.3, 0.6], floor: 0.1, foot: sp.rows_of_dots ? 0 : 1, footRange: [0.8, 0.99] });
     } else {
       // code-drawn figure, rendered once per step into a ping-pong pair
       const res = faceRes(n);

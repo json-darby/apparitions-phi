@@ -61,11 +61,29 @@
     });
     return pts;
   })();
-  function put(ctx: any, p: any, lx: any, ly: any, ox: any, oy: any, s: any, c: any, a: any) {
-    let cos = Math.cos(p.ang), sin = Math.sin(p.ang);
-    let X = p.x + lx * cos - ly * sin + ox, Y = p.y + lx * sin + ly * cos + oy;
-    ctx.beginPath(); ctx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; ctx.arc(X, Y, s, 0, Math.PI * 2); ctx.fill();
+  // Every dot is a small picture of a dot, and every glow a small picture of a glow, stamped at the size and strength it needs:
+  // thousands a frame cost next to nothing that way, where a path each did not.
+  function stamp(size: any, draw: any) {
+    let c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size / 2); return c;
   }
+  let made: any = {};
+  function dotOf(c: any) {
+    let k = 'd' + c;
+    return made[k] || (made[k] = stamp(32, function (g: any, h: any) { g.fillStyle = 'rgb(' + c + ')'; g.beginPath(); g.arc(h, h, h - 1, 0, Math.PI * 2); g.fill(); }));
+  }
+  function glowOf(c: any) {
+    let k = 'g' + c;
+    return made[k] || (made[k] = stamp(256, function (g: any, h: any) {
+      let q = g.createRadialGradient(h, h, 0, h, h, h);
+      q.addColorStop(0, 'rgba(' + c + ',1)'); q.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = q; g.fillRect(0, 0, h * 2, h * 2);
+    }));
+  }
+  function put(ctx: any, p: any, lx: any, ly: any, ox: any, oy: any, s: any, c: any, a: any) {
+    let cos = Math.cos(p.ang), sin = Math.sin(p.ang), q = s * 16 / 15;
+    ctx.globalAlpha = Math.max(0, Math.min(1, a));
+    ctx.drawImage(dotOf(c), p.x + lx * cos - ly * sin + ox - q, p.y + lx * sin + ly * cos + oy - q, q * 2, q * 2);
+  }
+  function glow(ctx: any, c: any, x: any, y: any, r: any, a: any) { ctx.globalAlpha = a; ctx.drawImage(glowOf(c), x - r, y - r, r * 2, r * 2); }
   // p: {x, y, ang, left, mode, fill (how much of the print is pressed), energy (strength 0..1), scale}
   // The stronger the topic, the more alive the print: brighter outline, more shimmer, more motes rising.
   function print(ctx: any, p: any, t: any) {
@@ -74,25 +92,33 @@
     let col = p.mode === 'current' ? amber : white;
     if (p.mode === 'current') {
       let br = 0.75 + 0.25 * Math.sin(t * 2.1);
-      let g = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, 70 * sc);
-      g.addColorStop(0, 'rgba(242,179,107,' + (0.2 * br) + ')'); g.addColorStop(1, 'rgba(242,179,107,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, 70 * sc, 0, Math.PI * 2); ctx.fill();
+      glow(ctx, [242, 179, 107], p.x, p.y, 70 * sc, 0.2 * br);
     } else if (!ghost) {
-      let g2 = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 50 * sc);
-      g2.addColorStop(0, 'rgba(220,228,255,' + (0.03 + 0.07 * E) + ')'); g2.addColorStop(1, 'rgba(220,228,255,0)');
-      ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(p.x, p.y, 50 * sc, 0, Math.PI * 2); ctx.fill();
+      glow(ctx, [220, 228, 255], p.x, p.y, 50 * sc, 0.03 + 0.07 * E);
     }
     // the pressed part: fill runs from the toes back to the heel
     let pressed = function (u: any) { return p.mode === 'walked' || p.mode === 'fading' || (1 - u) <= p.fill; };
-    for (let i = 0; i < CLOUD.length; i++) {
-      let d = CLOUD[i], on = pressed(d.u);
-      if (ghost && d.k > (on ? 0.7 : 0.4)) continue;
-      if (!on && d.k > (open ? 0.8 : 0.5)) continue;
-      let shim = 1 - 0.4 * E + 0.4 * E * Math.sin(t * (1.5 + 2.5 * E) + d.j * 12);
-      let a = (ghost ? (on ? 0.28 : 0.08) : on ? (0.34 + 0.4 * E) * shim : open ? 0.26 : 0.12) * (d.e ? 1.45 : 1);
-      if (p.mode === 'fading' && d.e && d.j < 0.35) a *= 0.4;
-      put(ctx, p, d.x * m * sc, d.y * sc, 0, 0, (on && !ghost ? 0.85 : 0.7) * (d.e ? 1.1 : 1), on && p.mode === 'current' ? amber : ghost && on ? amber : white, a);
+    function dots(g: any, q: any, live: any) {
+      for (let i = 0; i < CLOUD.length; i++) {
+        let d = CLOUD[i], on = pressed(d.u);
+        if ((on && !ghost && E > 0) !== live) continue;
+        if (ghost && d.k > (on ? 0.7 : 0.4)) continue;
+        if (!on && d.k > (open ? 0.8 : 0.5)) continue;
+        let shim = 1 - 0.4 * E + 0.4 * E * Math.sin(t * (1.5 + 2.5 * E) + d.j * 12);
+        let a = (ghost ? (on ? 0.28 : 0.08) : on ? (0.34 + 0.4 * E) * shim : open ? 0.26 : 0.12) * (d.e ? 1.45 : 1);
+        if (p.mode === 'fading' && d.e && d.j < 0.35) a *= 0.4;
+        put(g, q, d.x * m * sc, d.y * sc, 0, 0, (on && !ghost ? 0.85 : 0.7) * (d.e ? 1.1 : 1), on && p.mode === 'current' ? amber : ghost && on ? amber : white, a);
+      }
     }
+    // the dots that never change are drawn once and kept; only the shimmering ones are drawn again
+    let R = 42 * sc, k = ctx.getTransform().a;
+    if (!p.still) {
+      p.still = document.createElement('canvas'); p.still.width = p.still.height = Math.ceil(R * 2 * k);
+      let g = p.still.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); dots(g, { x: R, y: R, ang: p.ang }, false);
+    }
+    // on whole screen pixels, so the kept dots stay as crisp as fresh ones
+    ctx.globalAlpha = 1; ctx.drawImage(p.still, Math.round((p.x - R) * k) / k, Math.round((p.y - R) * k) / k, p.still.width / k, p.still.height / k);
+    if (E > 0 && !ghost) dots(ctx, p, true);
     // motes rising off the print: more, faster and brighter as strength goes up
     if (!ghost) {
       let n = Math.round(4 + 22 * E);
@@ -108,24 +134,22 @@
   function fog(ctx: any, t: any, blobs: any[]) {
     blobs.forEach(function (b: any) {
       let x = b.x + Math.sin(t * b.s + b.p) * 30, y = b.y + Math.cos(t * b.s * 0.7 + b.p) * 14;
-      let g = ctx.createRadialGradient(x, y, 0, x, y, b.r);
-      g.addColorStop(0, 'rgba(170,180,200,' + b.a + ')'); g.addColorStop(1, 'rgba(170,180,200,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, b.r, 0, Math.PI * 2); ctx.fill();
+      glow(ctx, [170, 180, 200], x, y, b.r, b.a);
     });
   }
   function start(canvas: any, S: any, still: any) {
     let dpr = window.devicePixelRatio || 1;
+    S.prints.forEach(function (p: any) { p.still = null; });
     canvas.width = Math.round(S.W * dpr); canvas.height = Math.round(S.H * dpr);
     let ctx = canvas.getContext('2d');
     let r = rng(7), blobs: any[] = [];
     for (let i = 0; i < Math.round(S.H / 90); i++) blobs.push({ x: r() * S.W, y: r() * S.H, r: 90 + r() * 140, a: 0.025 + r() * 0.03, s: 0.05 + r() * 0.08, p: r() * 6 });
-    let stop = false, t0 = performance.now();
-    function frame(now: any) {
-      if (stop) return;
-      let t = still ? 0 : (now - t0) / 1000;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, S.W, S.H); // see-through: the page's own background shows
-      fog(ctx, t, blobs);
+    let stop = false, t0 = performance.now(), fogAt = 0;
+    let haze = document.createElement('canvas'), hc: any = haze.getContext('2d'); haze.width = Math.ceil(S.W / 4); haze.height = Math.ceil(S.H / 4);
+    function mist(t: any) {
+      let ctx = hc;
+      ctx.setTransform(haze.width / S.W, 0, 0, haze.height / S.H, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, S.W, S.H);
+      fog(ctx, t, blobs); ctx.globalAlpha = 1;
       // fade the fog out towards every edge, so the trail melts into the page with no visible box
       ctx.globalCompositeOperation = 'destination-in';
       const edge = 48;
@@ -138,18 +162,34 @@
       gy.addColorStop(Math.max(0.8, 1 - (edge * 2) / S.H), 'rgba(0,0,0,1)'); gy.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = gy; ctx.fillRect(0, 0, S.W, S.H);
       ctx.globalCompositeOperation = 'source-over';
+    }
+    function frame(now: any) {
+      if (stop) return;
+      let t = still ? 0 : (now - t0) / 1000;
+      if (!still) requestAnimationFrame(frame);
+      // only what is on the screen, and a little beyond it, is drawn
+      let box = canvas.getBoundingClientRect(), k = box.height ? S.H / box.height : 1;
+      let top = still ? 0 : Math.max(0, -box.top * k - 160), end = still ? S.H : Math.min(S.H, (innerHeight - box.top) * k + 160);
+      if (end <= top) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, top, S.W, end - top); ctx.clip();
+      ctx.clearRect(0, top, S.W, end - top); // see-through: the page's own background shows
+      // the fog is all softness: drawn small, and a few times a second, then spread over the page
+      if (now - fogAt > 90 || !fogAt) { fogAt = now; mist(t); }
+      ctx.globalAlpha = 1; ctx.drawImage(haze, 0, 0, S.W, S.H);
       (S.rings || []).forEach(function (rg: any) {
         let n = 46;
-        for (let i = 0; i < n; i++) { let a = i / n * Math.PI * 2; ctx.beginPath(); ctx.fillStyle = 'rgba(' + rg.c + ',' + (rg.a * (0.6 + 0.4 * Math.sin(t * 0.9 + i))) + ')'; ctx.arc(rg.x + Math.cos(a) * rg.r, rg.y + Math.sin(a) * rg.r, 0.9, 0, Math.PI * 2); ctx.fill(); }
+        for (let i = 0; i < n; i++) { let a = i / n * Math.PI * 2; put(ctx, { x: rg.x, y: rg.y, ang: 0 }, Math.cos(a) * rg.r, Math.sin(a) * rg.r, 0, 0, 0.9, rg.c, rg.a * (0.6 + 0.4 * Math.sin(t * 0.9 + i))); }
       });
-      S.prints.forEach(function (p: any) { print(ctx, p, t); });
+      S.prints.forEach(function (p: any) { if (p.y > top - 110 && p.y < end + 110) print(ctx, p, t); });
+      ctx.globalAlpha = 1;
       // mist swallows what's ahead
       if (S.mist) {
         let g = ctx.createLinearGradient(0, S.mist[0], 0, S.mist[1]);
         g.addColorStop(0, 'rgba(5,5,5,0)'); g.addColorStop(1, 'rgba(5,5,5,0.55)');
         ctx.fillStyle = g; ctx.fillRect(0, S.mist[0], S.W, S.mist[1] - S.mist[0]);
       }
-      if (!still) requestAnimationFrame(frame);
+      ctx.restore();
     }
     requestAnimationFrame(frame);
     return function () { stop = true; };

@@ -6,6 +6,7 @@
 // Finishing or skipping sets settings.primerDone; Welcome sends a first run
 // here, and the Library has a way back.
 
+import { spelling } from '../content/spelling';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useApp } from '../app/context';
 import { useDevice } from '../app/device';
@@ -244,7 +245,7 @@ function TonesPair({ k, pair, play, playing }: { k: string; pair: [Item, Item]; 
 
 const MARK: Record<Tone, string> = { mid: 'a', low: 'à', falling: 'â', high: 'á', rising: 'ǎ' };
 
-const POINTS: { id: RomanPointId; title: string; body: string }[] = [
+const EXACT_POINTS: { id: RomanPointId; title: string; body: string }[] = [
   { id: 'long', title: 'A doubled vowel is long', body: 'a is short; aa is held about twice as long. Length changes the word, as tone does.' },
   { id: 'aspirated', title: 'k, p, t have a puff of air', body: 'Like the k, p, t at the start of kit, pit, tip: a small breath after the sound. p is never f, and t is never the English th.' },
   { id: 'plain', title: 'g, bp, dt have no puff', body: 'Hard, with no breath behind them: the k in skin, the p in spin, the t in stop.' },
@@ -255,6 +256,16 @@ const POINTS: { id: RomanPointId; title: string; body: string }[] = [
   { id: 'er', title: 'ə as in her, without the r', body: 'The vowel of her or bird, with the tongue kept still and no r at the end.' },
   { id: 'final', title: 'A final p, t or k is cut short', body: 'The mouth closes on it and no air comes out. It sounds swallowed; that is right.' },
 ];
+
+/** The same points for the sounded-out spelling, whose vowels are written another way. */
+const SOUNDED: Partial<Record<RomanPointId, { title: string; body: string }>> = {
+  long: { title: 'ah is long, a is short', body: 'ah, ee and or are held about twice as long as a, i and o. Length changes the word, as tone does. oo can be either, so listen.' },
+  ue: { title: 'eu is oo with the lips spread', body: 'Say oo, then flatten the lips into a smile without moving the tongue.' },
+  aw: { title: 'or as in for, without the r', body: 'An open o, held. The r is never said: it only shows the vowel is long.' },
+  ae: { title: 'air as in hair, without the r', body: 'An open e, like the e in bed, held longer. The r is never said.' },
+  er: { title: 'er as in her, without the r', body: 'The vowel of her or bird, with the tongue kept still and no r at the end.' },
+};
+const POINTS = EXACT_POINTS.map((p) => (spelling() === 'sounded' ? { ...p, ...SOUNDED[p.id] } : p));
 
 function RomanMarks({ k, examples, play }: { k: string; examples: Partial<Record<Tone, Item>>; play: Play }) {
   return (

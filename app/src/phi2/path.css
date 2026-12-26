@@ -64,6 +64,8 @@
 .path-basics { display: flex; flex-direction: column; gap: 8px; }
 .path-basics-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 0 2px; }
 .path-basics-head h2 { margin: 0; }
+.path-basics-all { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; padding: 0 2px; color: var(--mut); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.28); text-underline-offset: 4px; }
+.path-basics-all:hover { color: var(--fg); }
 .path-basics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; }
 .path-basic { display: flex; flex-direction: column; gap: 3px; padding: 12px 6px 14px 12px; min-width: 0; text-decoration: none; }
 .path-basics-grid.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -74,6 +76,18 @@
 .path-basic-rungs i { flex: 1; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.14); }
 .path-basic-rungs i.lit { background: #c9ceda; }
 .path-basic:hover strong { color: #f2c08a; }
+
+/* the night ride: a window on to the city, not a lesson, so it is a picture with a name on it */
+.path-ride { position: relative; display: block; aspect-ratio: 960 / 420; overflow: hidden; isolation: isolate; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; background: #050505; color: var(--fg); text-decoration: none; }
+.path-ride img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.path-ride::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5, 5, 5, 0.88), rgba(5, 5, 5, 0.3) 46%, transparent 72%); }
+.path-ride-words, .path-ride .path-start { position: absolute; z-index: 1; bottom: 14px; }
+.path-ride-words { left: 16px; right: 104px; display: flex; flex-direction: column; gap: 3px; }
+.path-ride-words strong { font-size: 20px; line-height: 1.35; font-weight: 500; }
+.path-ride-say { font-size: 12px; line-height: 1.35; color: var(--fg-2); }
+.path-ride-say i { font-style: normal; margin-right: 6px; }
+.path-ride .path-start { right: 14px; background: rgba(5, 5, 5, 0.55); }
+.path-ride:hover .path-start, .path-ride:focus-visible .path-start { border-color: var(--fg); }
 
 .fund-ladder { display: grid; gap: 0; margin: 4px 0 10px; }
 .fund-rung { display: flex; align-items: center; gap: 14px; padding: 10px 0; color: var(--mut); }

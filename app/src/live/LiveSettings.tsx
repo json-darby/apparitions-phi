@@ -4,24 +4,11 @@
 // /health with the code. Without a server, conversations run scripted and
 // offline, as they always do.
 
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useApp } from '../app/context';
-import { SectionHead } from '../ui/kit';
+import { Line, SectionHead } from '../ui/kit';
 import { probeMessage, probeServer, serverReachable } from './client';
 import { BUILD_SERVER_URL, bindLiveStore, normalizeServerUrl, saveLiveServer, savedLiveServer } from './serverConfig';
-
-function Line({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="row" style={{ cursor: 'default', alignItems: 'center', flexWrap: 'wrap', rowGap: 10 }}>
-      {/* on a phone a wide control drops below its words instead of squeezing them */}
-      <span className="stack gap-1" style={{ minWidth: 0, flex: '1 1 190px' }}>
-        <span>{title}</span>
-        {note && <span className="small">{note}</span>}
-      </span>
-      <span style={{ flex: 'none' }}>{children}</span>
-    </div>
-  );
-}
 
 const FIELD = { width: 260, maxWidth: '100%' } as const;
 

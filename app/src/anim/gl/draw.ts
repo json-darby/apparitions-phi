@@ -10,6 +10,9 @@ export const FLIP: Rect = [0, 1, 1, -1];
 /** Texture region for an uploaded image (rows top-down). */
 export const PLAIN: Rect = [0, 0, 1, 1];
 
+/** which tile of the moves strip, and how far its full scale reaches (share of the picture's width) */
+export type Move = [tile: number, range: number];
+
 export interface CloudOpts {
   a: WebGLTexture;
   ra?: Rect;
@@ -29,6 +32,8 @@ export interface CloudOpts {
   slope?: [number, number];
   /** 1: the set of lit dots does not reshuffle over time */
   stable?: number;
+  /** 1: one picture becomes the next everywhere at once (no dot by dot swap, which sparkles when things move) and no row flares */
+  calm?: number;
   /** rows where the bust starts and finishes fading out (default 0.72 to 0.95) */
   footRange?: [number, number];
   depth?: [number, number];
@@ -40,6 +45,9 @@ export interface CloudOpts {
   clarity?: number;
   dis?: number;
   gat?: number;
+  /** gather out of the figure's own shape, this loose (0 to 1), and stay inside the canvas: for a small figure with things
+   * beside it. Without it the dots swarm in from a wide ring, which a small canvas cuts off in a visible square. */
+  near?: number;
   keep?: number;
   voice?: [number, number, number];
   lo?: number;
@@ -47,11 +55,19 @@ export interface CloudOpts {
   ghost?: number;
   parallax?: number;
   alpha?: number;
+  /** a face that changes: how each picture differs from the neutral one (packs/<who>/moves.png), as [tile, range] for a and b */
+  moves?: { tex: WebGLTexture; a: Move | null; b?: Move | null };
+  /** a blink: the closed eyes, brought down over the open ones by this much (0 to 1). Needs moves */
+  lid?: { tex: WebGLTexture; move: Move | null; amount: number };
   /** time used for twinkle and tears */
   t: number;
   /** dot size in px at z = 0 (before xf scale) */
   pt: number;
 }
+
+/** How every picture in the app is drawn: smooth rows of small dots whose brightness and size carry the shading, steady from frame to frame. */
+export const FINE = { calm: 1, stable: 1 } as const;
+export const finePt = (pt: number) => pt * 0.62;
 
 export function drawCloud(c: FrameCtx, o: CloudOpts) {
   const { gl, eng } = c;
@@ -68,6 +84,20 @@ export function drawCloud(c: FrameCtx, o: CloudOpts) {
   gl.bindTexture(gl.TEXTURE_2D, o.b ?? o.a);
   gl.uniform1i(p.u('uA'), 0);
   gl.uniform1i(p.u('uB'), 1);
+  const mv = o.moves;
+  const lid = mv && o.lid && o.lid.amount > 0 ? o.lid : null;
+  gl.uniform1i(p.u('uMv'), 2);
+  gl.uniform1i(p.u('uCl'), 3);
+  gl.activeTexture(gl.TEXTURE2);
+  gl.bindTexture(gl.TEXTURE_2D, mv?.tex ?? o.a);
+  gl.activeTexture(gl.TEXTURE3);
+  gl.bindTexture(gl.TEXTURE_2D, lid?.tex ?? o.a);
+  gl.activeTexture(gl.TEXTURE0);
+  const move = (name: string, m: Move | null | undefined) => gl.uniform3f(p.u(name), m ? m[0] : 0, m ? m[1] : 0, m ? 1 : 0);
+  move('uWA', mv?.a);
+  move('uWB', o.b ? mv?.b : mv?.a);
+  move('uWC', lid?.move);
+  gl.uniform1f(p.u('uLid'), lid ? Math.min(1, lid.amount) : 0);
   const ra = o.ra ?? FLIP;
   const rb = o.rb ?? ra;
   gl.uniform4f(p.u('uRA'), ra[0], ra[1], ra[2], ra[3]);
@@ -81,6 +111,7 @@ export function drawCloud(c: FrameCtx, o: CloudOpts) {
   const sl = o.slope ?? [0.045, 0.09];
   gl.uniform2f(p.u('uSlope'), sl[0], sl[1]);
   gl.uniform1f(p.u('uStable'), o.stable ?? 0);
+  gl.uniform1f(p.u('uCalm'), o.calm ?? 0);
   const fr = o.footRange ?? [0.72, 0.95];
   gl.uniform2f(p.u('uFootR'), fr[0], fr[1]);
   gl.uniform1f(p.u('uG'), o.tear ?? 0.15);
@@ -95,6 +126,7 @@ export function drawCloud(c: FrameCtx, o: CloudOpts) {
   gl.uniform1f(p.u('uClar'), o.clarity ?? 1);
   gl.uniform1f(p.u('uDis'), o.dis ?? 0);
   gl.uniform1f(p.u('uGat'), o.gat ?? 1);
+  gl.uniform1f(p.u('uNear'), o.near ?? 0);
   gl.uniform1f(p.u('uKeep'), o.keep ?? 0);
   const t = c.touch;
   gl.uniform4f(p.u('uP0'), t[0], t[1], t[2], t[3]);

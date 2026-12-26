@@ -21,6 +21,7 @@
 // - Tier 3 runs look-alike rounds: four calls in ten come from one pair
 //   (บ/ป, ด/ต, น/ม) when both letters have been met.
 
+import { sp } from '../content/spelling';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useApp } from '../app/context';
 import { useDevice } from '../app/device';
@@ -518,7 +519,7 @@ function InkPanel({ feed }: { feed: Feed }) {
             )}
             <div className="h-s">{last.letter.name}</div>
             <div className="small">
-              {last.letter.keyword} · {last.letter.cls} class · sounds {last.letter.initial}
+              {last.letter.keyword} · {last.letter.cls} class · sounds {sp(last.letter.initial)}
             </div>
             {!last.correct && (
               <div className="small bad">

@@ -12,7 +12,8 @@ import { myVoiceFor } from '../core/settings';
 import { AudioSound } from './AudioSound';
 import { MelodyStrip, PitchCompare } from './PitchCompare';
 import { TONE_LABEL, type SoundState } from './sound';
-import type { Verdict } from './sameWord';
+import { VERDICT } from './verdict';
+
 import './audio.css';
 
 export function useSoundState() {
@@ -205,13 +206,6 @@ function useLevel(on: boolean) {
   return { ring, bar };
 }
 
-/** What the short-word check says. It says "not sure" rather than guess. */
-const VERDICT: Record<Verdict, { say: string; hint: string; colour: string }> = {
-  right: { say: 'Tones right', hint: 'Your voice moved the way the Thai voices move.', colour: 'var(--good)' },
-  unsure: { say: 'Not sure', hint: 'Too close to call. Say it once more.', colour: 'var(--fg)' },
-  off: { say: 'Tones off', hint: 'See where the blue line leaves the soft band, hear it, and try again.', colour: 'var(--amber)' },
-};
-
 const PROBLEM: Record<string, string> = {
   denied: 'The microphone is blocked for this app. Allow it in the browser’s site settings (the icon left of the address), then try again.',
   unavailable: 'No microphone was found on this device.',
@@ -296,7 +290,7 @@ function RecordSheet({ recording }: { recording: Rec }) {
                   ) : review.tone != null ? (
                     <>
                       <span className="big">{Math.round(review.tone * 100)}</span>
-                      <span className="label">Tone match</span>
+                      <span className="label">Rough guess</span>
                     </>
                   ) : (
                     <span className="label">{review.tones.length ? 'No voice heard' : 'Recorded'}</span>
@@ -305,6 +299,7 @@ function RecordSheet({ recording }: { recording: Rec }) {
               </div>
               {review.melody && review.tone != null && <MelodyStrip melody={review.melody} {...(review.word ? { title: review.tones.map((t) => TONE_LABEL[t]).join(' · '), h: 128 } : {})} />}
               {review.word && <p className="small" style={{ margin: '10px 0 0', color: 'var(--fg)' }}>{VERDICT[review.word].hint}</p>}
+              {!review.word && review.tone != null && <p className="small" style={{ margin: '10px 0 0' }}>There is no recording of these exact words to compare with, so this does not count.</p>}
               {review.tones.length > 0 && !review.word && (
                 <PitchCompare
                   tones={review.tones}

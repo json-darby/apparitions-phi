@@ -18,4 +18,10 @@ export const EXTRAS: Extra[] = [
     note: 'P******* companion',
     about: 'Notes, phrases and the speakers’ clips for each unit of the course, flashcards for every unit and the tone rules, for a quick look on a break.',
   },
+  {
+    to: '/night-ride',
+    title: 'ขี่รถกลางคืน',
+    note: 'Night ride',
+    about: 'A scooter and the whole city after dark. Go where you like, beat the map, or follow a voice that calls the turns in Thai.',
+  },
 ];

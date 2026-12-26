@@ -1,6 +1,8 @@
 // The Thai script at a glance: each consonant's class and its sound at the start
 // and at the end of a syllable, and the vowel shapes (– marks where the consonant goes).
 
+import { sp } from '../content/spelling';
+
 export type LetterClass = 'mid' | 'high' | 'low';
 
 export const CONSONANTS: [string, LetterClass, string, string][] = [
@@ -16,16 +18,16 @@ export const CONSONANTS: [string, LetterClass, string, string][] = [
 ];
 
 export const VOWELS: [string, string, string][] = [
-  ['–า', 'aa', 'long'], ['–ะ', 'a', 'short'], ['–ี', 'ii', 'long'], ['–ิ', 'i', 'short'], ['–ื', 'ʉʉ', 'long'], ['–ึ', 'ʉ', 'short'],
-  ['–ู', 'uu', 'long'], ['–ุ', 'u', 'short'], ['เ–', 'ee', 'long'], ['เ–ะ', 'e', 'short'], ['แ–', 'ɛɛ', 'long'], ['แ–ะ', 'ɛ', 'short'],
-  ['โ–', 'oo', 'long'], ['โ–ะ', 'o', 'short'], ['–อ', 'ɔɔ', 'long'], ['เ–าะ', 'ɔ', 'short'], ['เ–อ', 'əə', 'long'], ['เ–ีย', 'ia', 'long'],
-  ['เ–ือ', 'ʉa', 'long'], ['–ัว', 'ua', 'long'], ['ไ– ใ–', 'ai', 'live'], ['เ–า', 'ao', 'live'], ['–ำ', 'am', 'live'], ['–ั–', 'a (with a final)', 'short'],
+  ['–า', sp('aa'), 'long'], ['–ะ', sp('a'), 'short'], ['–ี', sp('ii'), 'long'], ['–ิ', sp('i'), 'short'], ['–ื', sp('ʉʉ'), 'long'], ['–ึ', sp('ʉ'), 'short'],
+  ['–ู', sp('uu'), 'long'], ['–ุ', sp('u'), 'short'], ['เ–', sp('ee'), 'long'], ['เ–ะ', sp('e'), 'short'], ['แ–', sp('ɛɛ'), 'long'], ['แ–ะ', sp('ɛ'), 'short'],
+  ['โ–', sp('oo'), 'long'], ['โ–ะ', sp('o'), 'short'], ['–อ', sp('ɔɔ'), 'long'], ['เ–าะ', sp('ɔ'), 'short'], ['เ–อ', sp('əə'), 'long'], ['เ–ีย', sp('ia'), 'long'],
+  ['เ–ือ', sp('ʉa'), 'long'], ['–ัว', sp('ua'), 'long'], ['ไ– ใ–', sp('ai'), 'live'], ['เ–า', sp('ao'), 'live'], ['–ำ', sp('am'), 'live'], ['–ั–', sp('a (with a final)'), 'short'],
 ];
 
 /** The tone marks, with what each does by class. */
 export const MARKS: { mark: string; name: string; does: string }[] = [
-  { mark: 'ก่', name: 'mái èek', does: 'low on mid and high class, falling on low class' },
-  { mark: 'ก้', name: 'mái too', does: 'falling on mid and high class, high on low class' },
-  { mark: 'ก๊', name: 'mái dtrii', does: 'high (mid class only)' },
-  { mark: 'ก๋', name: 'mái jàt-dtà-waa', does: 'rising (mid class only)' },
+  { mark: 'ก่', name: sp('mái èek'), does: 'low on mid and high class, falling on low class' },
+  { mark: 'ก้', name: sp('mái too'), does: 'falling on mid and high class, high on low class' },
+  { mark: 'ก๊', name: sp('mái dtrii'), does: 'high (mid class only)' },
+  { mark: 'ก๋', name: sp('mái jàt-dtà-waa'), does: 'rising (mid class only)' },
 ];

@@ -250,7 +250,7 @@ export default function Catalogue() {
           <Apparition who={who} mode="idle" expression="smile" colour={colour} style={fill} />
         </Card>
         {SEQUENCES.map((s: SequenceName) => (
-          <Card key={s} n={++k} title={SEQ_INFO[s].label} see={SEQ_SEE[s]} source={packSeqs.includes(s) ? 'Frame sequence (pack)' : 'Frame sequence (code stand-in)'} where={SEQ_WHERE[s]} controls={<><PlayBtn onClick={() => cue(`seq-${s}`)} label="Replay" /><button type="button" className="pill small" aria-pressed={loop} onClick={() => setLoop(!loop)}>Loop {loop ? 'on' : 'off'}</button></>}>
+          <Card key={s} n={++k} title={SEQ_INFO[s].label} see={SEQ_SEE[s]} source={s === 'glance' || s === 'walkaway' ? 'Portraits' : packSeqs.includes(s) ? 'Frame sequence (pack)' : 'Frame sequence (code stand-in)'} where={SEQ_WHERE[s]} controls={<><PlayBtn onClick={() => cue(`seq-${s}`)} label="Replay" /><button type="button" className="pill small" aria-pressed={loop} onClick={() => setLoop(!loop)}>Loop {loop ? 'on' : 'off'}</button></>}>
             <Sequence name={s} colour={col === 'auto' ? undefined : col} cue={cues[`seq-${s}`]} loop={loop} style={fill} />
           </Card>
         ))}
@@ -293,8 +293,8 @@ const SEQ_SEE: Record<SequenceName, string> = {
   palm: 'She looks at you, her face falls, she raises her palm to the screen, then fades, the handprint last.',
   wai: 'A character greets you with a wai.',
   handover: 'A vendor passes a bag toward the screen.',
-  glance: 'The taxi driver looks back over his shoulder.',
-  walkaway: 'A figure turns and walks into the dark, breaking up.',
+  glance: 'The taxi driver turns his head to you and half smiles.',
+  walkaway: 'They look sad, turn away from you, and come apart.',
 };
 const SEQ_WHERE: Record<SequenceName, string> = {
   palm: 'After Hours, when comfort runs out and she leaves',

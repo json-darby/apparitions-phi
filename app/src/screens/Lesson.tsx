@@ -4,12 +4,12 @@
 // Every example plays its real clip, in the learner's own voice and form where
 // the item has forms or a polite ending. Nothing here reaches the memory engine.
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { useApp } from '../app/context';
 import { useDevice } from '../app/device';
 import { Link, back, navigate, useRoute } from '../app/router';
 import { PlayIcon } from '../audio/SoundLayer';
-import { lessonDay, lessonFor, ownFirst, type LessonSection } from '../content/lessons';
+import { LESSONS, lessonDay, lessonFor, ownFirst, type Lesson, type LessonSection } from '../content/lessons';
 import type { Item, VoiceId } from '../content/types';
 import { myVoiceFor, type Settings } from '../core/settings';
 import { useKeys } from '../input/keys';
@@ -18,9 +18,17 @@ import { FitText } from '../ui/FitText';
 import { isFemale, listenForm } from './learn/parts/common';
 import './lesson.css';
 
+/** the same lesson read by itself: it points to other lessons, not to days of a plan */
+function onItsOwn(l: Lesson | null): Lesson | null {
+  if (!l) return l;
+  const say = (t: string) => t.replace(/\bon day (\d+)\b/g, 'in lesson $1').replace(/By the end of today you can/g, 'After this you can').replace(/\bToday’s\b/g, 'This lesson’s').replace(/\btoday’s\b/g, 'this lesson’s').replace(/\bFrom today\b/g, 'From here').replace(/\bopens today\b/g, 'is open').replace(/\bday (\d+)\b/g, 'lesson $1');
+  return JSON.parse(JSON.stringify(l), (k, v) => (typeof v === 'string' && k !== 'id' ? say(v) : v)) as Lesson;
+}
+
 /** Where Back goes: the library list, a path the caller passed, or home. */
 function backTo(from: string | null): string {
   if (from === 'library') return '/library?tab=lessons';
+  if (from === 'foundations') return '/foundations';
   if (from && from.startsWith('/') && !from.startsWith('//')) return from;
   return '/';
 }
@@ -96,14 +104,16 @@ export default function Lesson() {
   const { query } = useRoute();
   const today = engine.day();
   const day = lessonDay(query.get('day'), today, settings.courseDays);
-  const lesson = lessonFor(day);
-  const isToday = day === today;
   const from = query.get('from');
+  const isToday = day === today && !from;
   const parent = backTo(from);
+  /** opened from the shelf: a lesson in its own right, not a day of the old plan */
+  const shelf = from === 'foundations' || from === 'library';
+  const lesson = useMemo(() => (shelf ? onItsOwn(lessonFor(day)) : lessonFor(day)), [shelf, day]);
   const voice = ownVoice(settings);
 
   // earlier and later lessons, up to the learner's current day
-  const reach = Math.max(1, Math.min(today, settings.courseDays));
+  const reach = shelf ? LESSONS.length : Math.max(1, Math.min(today, settings.courseDays));
   const prev = day > 1 ? day - 1 : null;
   const next = day < reach && lessonFor(day + 1) ? day + 1 : null;
   const go = (n: number | null) => n && navigate(`/lesson?day=${n}${from ? `&from=${encodeURIComponent(from)}` : ''}`, true);
@@ -140,7 +150,7 @@ export default function Lesson() {
       settings.identity,
     );
 
-  const label = `Day ${day} · ${isToday ? 'Today’s lesson' : 'Lesson'}`;
+  const label = shelf ? `Foundations · ${day} of ${LESSONS.length}` : `Day ${day} · ${isToday ? 'Today’s lesson' : 'Lesson'}`;
   let body: ReactNode;
   if (!lesson) {
     body = (
@@ -180,10 +190,10 @@ export default function Lesson() {
         {(prev || next) && (
           <nav className="lesson-nav" aria-label="Other lessons">
             <button type="button" className="pill small" onClick={() => go(prev)} disabled={!prev}>
-              {prev ? `Day ${prev}` : 'Previous'}
+              {prev && !shelf ? `Day ${prev}` : 'Previous'}
             </button>
             <button type="button" className="pill small" onClick={() => go(next)} disabled={!next}>
-              {next ? `Day ${next}` : 'Next'}
+              {next && !shelf ? `Day ${next}` : 'Next'}
             </button>
           </nav>
         )}

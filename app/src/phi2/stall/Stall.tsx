@@ -2,6 +2,7 @@
 // fruit, type the price, pick the meaning); Say gives a situation and you speak; Use is a shopping trip with real money.
 // Answer first, then rate: the answer decides the pass, the rating decides when the word comes back.
 
+import { sp } from '../../content/spelling';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../app/context';
 import { useDevice } from '../../app/device';
@@ -138,7 +139,7 @@ function HearStepRun({ ts, again }: { ts: TopicStep; again: () => void }) {
     const next = () => { meet(step.id); go(); };
     const fruit = (FRUIT as readonly string[]).includes(step.id);
     return (
-      <Shell parent={HOME} title="Hear" n={at} total={total} right="New word" face={<Lek speaking={speaking} tones={tones} />}
+      <Shell className={fruit ? '' : 'look'} parent={HOME} title="Hear" n={at} total={total} right="New word" face={<Lek speaking={speaking} tones={tones} />}
         foot={<Next onNext={next} note="You’ll be asked for this one in a moment." label="Got it" />}>
         <div className="stall-look">
           {fruit && <DotGlyph dots={glyphDots(step.id as Fruit)} size={104} label={it.en} />}
@@ -261,17 +262,17 @@ function ErrandRun({ e, at, total, bag, onDone }: { e: Errand; at: number; total
   const fixed = (id: string, thai: string, roman: string): Line => ({ id, thai, roman, req: { thai, roman, voice: mine, speaker: 'You' } });
   const [lines] = useState(() => {
     const mix = (xs: Line[]) => xs.sort(() => Math.random() - 0.5);
-    const mango = f ? fixed('ask', 'มะม่วงเท่าไหร่คะ', 'má-mûang tâo-rài ká') : fixed('ask', 'มะม่วงเท่าไหร่ครับ', 'má-mûang tâo-rài kráp');
+    const mango = f ? fixed('ask', 'มะม่วงเท่าไหร่คะ', sp('má-mûang tâo-rài ká')) : fixed('ask', 'มะม่วงเท่าไหร่ครับ', sp('má-mûang tâo-rài kráp'));
     return {
       offer: mix([own('i-dont-want-it'), own('ill-take-it'), own('how-much-this')]),
-      ask: mix(e.open === 'name' ? [mango, fixed('banana', 'เอากล้วย', 'ao glûai'), own('just-looking')] : [own('how-much-this'), own('just-looking'), own('i-dont-want-it')]),
+      ask: mix(e.open === 'name' ? [mango, fixed('banana', 'เอากล้วย', sp('ao glûai')), own('just-looking')] : [own('how-much-this'), own('just-looking'), own('i-dont-want-it')]),
       price: mix([own('ill-take-it'), own('expensive'), own('just-looking')]),
     };
   });
   const over = e.price.baht > e.budget;
   const now: Price = phase === 'drop' || ((phase === 'pay' || phase === 'paid') && over) ? e.drop! : e.price;
 
-  const OFFER: Say = { who: 'Lek', thai: 'เอามะม่วงไหมครับ', roman: 'ao má-mûang mǎi kráp', en: 'Would you like mangoes?' };
+  const OFFER: Say = { who: 'Lek', thai: 'เอามะม่วงไหมครับ', roman: sp('ao má-mûang mǎi kráp'), en: 'Would you like mangoes?' };
   const offerReq: PlayRequest = { ref: 'line:market-count.fruit', thai: OFFER.thai, roman: OFFER.roman, voice: 'm1', castVoice: 'lek', speaker: 'Lek' };
   useEffect(() => {
     if (phase !== 'offer') return;

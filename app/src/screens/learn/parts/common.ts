@@ -1,6 +1,7 @@
 // Helpers shared by the Learn screens: what a ref looks like on a card, which
 // form to play or say, voices, small formatting.
 
+import { sp } from '../../../content/spelling';
 import { bothForms, sayForm, type Content, type Identity } from '../../../content/repo';
 import type { Item, Letter, Pattern, Tone, VoiceId } from '../../../content/types';
 import type { PlayRequest, RecordTarget } from '../../../audio/sound';
@@ -114,7 +115,7 @@ export function describe(content: Content, ref: string): Shown | null {
   if (kind === 'letter') {
     const l = content.letter(ref);
     if (!l) return null;
-    return { ref, kind, letter: l, thai: l.char, roman: l.name, en: `${l.keyword} · sounds ${l.initial}`, tones: [], label: `${l.char} ${l.name}` };
+    return { ref, kind, letter: l, thai: l.char, roman: l.name, en: `${l.keyword} · sounds ${sp(l.initial)}`, tones: [], label: `${l.char} ${l.name}` };
   }
   if (kind === 'pattern') {
     const p = content.pattern(ref);

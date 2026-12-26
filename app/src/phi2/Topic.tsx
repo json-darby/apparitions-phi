@@ -39,8 +39,9 @@ export default function Topic({ params }: { params: Record<string, string> }) {
   if (!t || !view.byId[t.id]) {
     return (
       <Screen top={<TopBar mid="Topic" parent="/path" />} narrow>
-        <h1 className="h-l">Not here</h1>
+        <h1 className="h-l" style={{ margin: '16px 0 12px' }}>Not here</h1>
         <p className="body">That topic does not exist, or sits behind the 18+ setting.</p>
+        <Link to="/path" className="pill" style={{ alignSelf: 'flex-start', textDecoration: 'none', marginTop: 12 }}>Path</Link>
       </Screen>
     );
   }
