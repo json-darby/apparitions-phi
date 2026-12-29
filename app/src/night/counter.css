@@ -1,0 +1,20 @@
+/* across the counter: two lines of theirs, four of yours, every box one size from start to end */
+.nr-counter .nr-vhead { gap: 6px; }
+.nr .nr-counter .nr-chelp { display: grid; padding: 0 11px; min-height: 44px; align-content: center; justify-items: center; line-height: 1; }
+.nr .nr-counter .nr-chelp b { font-family: var(--thai); font-weight: 500; font-size: 14px; line-height: 20px; } .nr .nr-counter .nr-chelp i { font-style: normal; font-size: 11px; line-height: 13px; color: #c8c8c8; }
+.nr .nr-counter .nr-chelp:disabled { opacity: 0.4; } .nr .nr-counter .nr-vhead .nr-ghost { min-height: 44px; } .nr .nr-counter .nr-vhead .nr-ghost[aria-pressed] { padding: 0 13px; }
+.nr .nr-cline { display: grid; grid-template-rows: 1fr 1fr; align-content: end; height: 124px; text-align: left; background: none; border: 0; padding: 0; width: 100%; color: inherit; }
+.nr-csaid { display: grid; grid-template-rows: 28px 17px 15px; height: 60px; } .nr-csaid:only-child { grid-row: 2; }
+.nr-csaid b { font-family: var(--thai); font-weight: 500; font-size: 21px; line-height: 28px; height: 28px; color: #c9c9c9; } .nr-csaid[data-last] b { color: #f2f2f2; }
+.nr-csaid .rom { font-size: 14px; line-height: 17px; height: 17px; color: #d8d8d8; } .nr-csaid .eng { font-size: 12px; line-height: 15px; height: 15px; color: #b4b4b4; }
+.nr-cyou { grid-row: 2; align-self: center; font-size: 17px; font-weight: 600; color: #f2f2f2; }
+.nr .nr-counter .nr-vreps .nr-cmore { display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #d8d8d8; background: none; border-style: dashed; }
+[data-shape="wide"] .nr-counter .nr-vreps .nr-reply:not([data-tight]):not(.nr-cmore) { grid-template-rows: 24px 16px 14px !important; } [data-shape="wide"] .nr-counter .nr-vreps b { line-height: 24px; height: 24px; }
+[data-shape="wide"] .nr .nr-cline, [data-shape="wide"] .nr-cline { height: 116px; } [data-shape="wide"] .nr-csaid { height: 56px; grid-template-rows: 26px 16px 14px; }
+/* a tablet or a big screen: everything grows, not only the room */
+[data-shape="roomy"] .nr-counter > * { max-width: 640px !important; }
+[data-shape="roomy"] .nr-counter .nr-who { font-size: 22px; }
+[data-shape="roomy"] .nr-counter .nr-vhead .nr-ghost { min-height: 58px; } [data-shape="roomy"] .nr-counter .nr-vhead .nr-ghost[aria-pressed] { min-width: 58px; font-size: 17px; } [data-shape="roomy"] .nr-counter .nr-chelp { padding: 0 18px; } [data-shape="roomy"] .nr-counter .nr-chelp b { font-size: 19px !important; line-height: 27px !important; } [data-shape="roomy"] .nr-counter .nr-chelp i { font-size: 14px !important; line-height: 17px !important; }
+[data-shape="roomy"] .nr-cline { height: 188px !important; } [data-shape="roomy"] .nr-csaid { height: 92px; grid-template-rows: 45px 25px 21px; } [data-shape="roomy"] .nr-csaid b { font-size: 34px; line-height: 45px; height: 45px; } [data-shape="roomy"] .nr-csaid .rom { font-size: 20px; line-height: 25px; height: 25px; } [data-shape="roomy"] .nr-csaid .eng { font-size: 16px; line-height: 21px; height: 21px; } [data-shape="roomy"] .nr-cyou { font-size: 24px; }
+[data-shape="roomy"] .nr-counter .nr-vreps .nr-reply:not(.nr-cmore) { grid-template-rows: 35px 22px 19px !important; padding: 0 20px !important; } [data-shape="roomy"] .nr-counter .nr-vreps b { font-size: 26px; line-height: 35px; height: 35px; } [data-shape="roomy"] .nr-counter .nr-vreps .rom { font-size: 17px; line-height: 22px; height: 22px; } [data-shape="roomy"] .nr-counter .nr-vreps .eng { font-size: 15px; line-height: 19px; height: 19px; }
+[data-shape="roomy"] .nr-counter .nr-vreps .nr-reply[data-tight] { grid-template-rows: 32px 22px !important; } [data-shape="roomy"] .nr-counter .nr-vreps .nr-cmore { font-size: 18px; }

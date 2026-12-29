@@ -1,0 +1,2293 @@
+{
+ "own": {
+  "own:เข้ามา": {
+   "thai": "เข้ามา",
+   "roman": "kâo maa",
+   "en": "come in"
+  },
+  "own:คนเดียว": {
+   "thai": "คนเดียว",
+   "roman": "kon-diao",
+   "en": "alone"
+  },
+  "own:เลิกงาน": {
+   "thai": "เลิกงาน",
+   "roman": "lə̂ək-ngaan",
+   "en": "finish work"
+  },
+  "own:แล้วก็": {
+   "thai": "แล้วก็",
+   "roman": "lɛ́ɛo gɔ̂ɔ",
+   "en": "and also"
+  },
+  "own:เดินเล่น": {
+   "thai": "เดินเล่น",
+   "roman": "dəən-lên",
+   "en": "go for a stroll"
+  },
+  "own:สั่งเอง": {
+   "thai": "สั่งเอง",
+   "roman": "sàng eeng",
+   "en": "order it yourself"
+  },
+  "own:สั่ง": {
+   "thai": "สั่ง",
+   "roman": "sàng",
+   "en": "to order"
+  },
+  "own:ชาม": {
+   "thai": "ชาม",
+   "roman": "chaam",
+   "en": "bowl"
+  },
+  "own:พูดไทย": {
+   "thai": "พูดไทย",
+   "roman": "pûut tai",
+   "en": "speak Thai"
+  },
+  "own:เก่งกว่า": {
+   "thai": "เก่งกว่า",
+   "roman": "gèng gwàa",
+   "en": "better at it than"
+  },
+  "own:เก่ง": {
+   "thai": "เก่ง",
+   "roman": "gèng",
+   "en": "good at it"
+  },
+  "own:ปากหวาน": {
+   "thai": "ปากหวาน",
+   "roman": "bpàak-wǎan",
+   "en": "sweet-talking"
+  },
+  "own:สอน": {
+   "thai": "สอน",
+   "roman": "sɔ̌ɔn",
+   "en": "to teach"
+  },
+  "own:ประโยค": {
+   "thai": "ประโยค",
+   "roman": "bprà-yòok",
+   "en": "sentence"
+  },
+  "own:สักคน": {
+   "thai": "สักคน",
+   "roman": "sàk kon",
+   "en": "somebody, anybody"
+  },
+  "own:ร้อย": {
+   "thai": "ร้อย",
+   "roman": "rɔ́ɔi",
+   "en": "hundred"
+  },
+  "own:ขึ้นมา": {
+   "thai": "ขึ้นมา",
+   "roman": "kʉ̂n maa",
+   "en": "get on"
+  },
+  "own:จับแน่นๆ": {
+   "thai": "จับแน่นๆ",
+   "roman": "jàp nɛ̂n-nɛ̂n",
+   "en": "hold on tight"
+  },
+  "own:จอด": {
+   "thai": "จอด",
+   "roman": "jɔ̀ɔt",
+   "en": "to park, to stop"
+  },
+  "own:ตรงไหน": {
+   "thai": "ตรงไหน",
+   "roman": "dtrong-nǎi",
+   "en": "whereabouts"
+  },
+  "own:เรา": {
+   "thai": "เรา",
+   "roman": "rao",
+   "en": "we"
+  },
+  "own:หล่อ": {
+   "thai": "หล่อ",
+   "roman": "lɔ̀ɔ",
+   "en": "handsome"
+  },
+  "own:เรียน": {
+   "thai": "เรียน",
+   "roman": "rian",
+   "en": "to learn"
+  },
+  "own:ฟังเพลง": {
+   "thai": "ฟังเพลง",
+   "roman": "fang pleeng",
+   "en": "listen to music"
+  },
+  "own:เพลงนี้": {
+   "thai": "เพลงนี้",
+   "roman": "pleeng níi",
+   "en": "this song"
+  },
+  "own:บ่อย": {
+   "thai": "บ่อย",
+   "roman": "bɔ̀i",
+   "en": "often"
+  },
+  "own:น้องสาว": {
+   "thai": "น้องสาว",
+   "roman": "nɔ́ɔng-sǎao",
+   "en": "little sister"
+  },
+  "own:กลับด้วยกัน": {
+   "thai": "กลับด้วยกัน",
+   "roman": "glàp dûai-gan",
+   "en": "go back together"
+  },
+  "own:กลับ": {
+   "thai": "กลับ",
+   "roman": "glàp",
+   "en": "to go back"
+  },
+  "own:ด้วยกัน": {
+   "thai": "ด้วยกัน",
+   "roman": "dûai-gan",
+   "en": "together"
+  },
+  "own:ถุงยาง": {
+   "thai": "ถุงยาง",
+   "roman": "tǔng-yaang",
+   "en": "condom"
+  },
+  "own:ต้องออก": {
+   "thai": "ต้องออก",
+   "roman": "dtɔ̂ng ɔ̀ɔk",
+   "en": "have to leave"
+  },
+  "own:โมง": {
+   "thai": "โมง",
+   "roman": "moong",
+   "en": "o’clock"
+  },
+  "own:เที่ยง": {
+   "thai": "เที่ยง",
+   "roman": "tîang",
+   "en": "midday"
+  },
+  "own:ถ่ายรูปกัน": {
+   "thai": "ถ่ายรูปกัน",
+   "roman": "tàai-rûup gan",
+   "en": "take a photo together"
+  },
+  "own:ว่าง": {
+   "thai": "ว่าง",
+   "roman": "wâang",
+   "en": "free, not busy"
+  },
+  "own:คนไทย": {
+   "thai": "คนไทย",
+   "roman": "kon tai",
+   "en": "Thai person"
+  },
+  "own:เช็กบิล": {
+   "thai": "เช็กบิล",
+   "roman": "chék-bin",
+   "en": "the bill"
+  },
+  "own:ไม่ดีกว่า": {
+   "thai": "ไม่ดีกว่า",
+   "roman": "mâi dii gwàa",
+   "en": "better not"
+  },
+  "own:คืนนี้": {
+   "thai": "คืนนี้",
+   "roman": "kʉʉn-níi",
+   "en": "tonight"
+  },
+  "own:จำได้": {
+   "thai": "จำได้",
+   "roman": "jam dâai",
+   "en": "to remember"
+  }
+ },
+ "scenes": [
+  {
+   "id": "landed",
+   "night": 1,
+   "place": "room",
+   "title": "Landed",
+   "steps": [
+    {
+     "do": "tell",
+     "en": "Your room. Bag still packed. The fan ticks round."
+    },
+    {
+     "do": "tell",
+     "en": "One missed call: Björn, from the seat next to yours on the plane. You'll ring him tomorrow."
+    },
+    {
+     "do": "tell",
+     "en": "Tonight you go out on your own."
+    }
+   ],
+   "words": []
+  },
+  {
+   "id": "shop",
+   "night": 1,
+   "place": "lateshop",
+   "title": "The late shop",
+   "steps": [
+    {
+     "do": "tell",
+     "en": "One light on in a side street. Somebody is stacking the chairs."
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "ปิดแล้ว{k} แต่เข้ามาได้{k}",
+     "roman": "bpìt lɛ́ɛo {k}, dtɛ̀ɛ kâo maa dâai {k}",
+     "en": "We're closed, but come in"
+    },
+    {
+     "do": "ask",
+     "want": "You only wanted some water.",
+     "options": [
+      {
+       "thai": "ขอน้ำเปล่า{k}",
+       "roman": "kɔ̌ɔ nám-bplàao {k}",
+       "en": "Can I have some water?",
+       "back": null
+      },
+      {
+       "thai": "ขอโทษ{k} ขอน้ำเปล่า{k}",
+       "roman": "kɔ̌ɔ-tôot {k}, kɔ̌ɔ nám-bplàao {k}",
+       "en": "Sorry, can I have some water?",
+       "back": null,
+       "sets": "polite"
+      },
+      {
+       "thai": "เท่าไหร่{q}",
+       "roman": "tâo-rài {q}",
+       "en": "How much?",
+       "back": null,
+       "wrong": "How much is what? Ask for it first."
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "มาคนเดียวเหรอ{q}",
+     "roman": "maa kon-diao rə̌ə {q}",
+     "en": "Here on your own?"
+    },
+    {
+     "do": "ask",
+     "want": "You are.",
+     "options": [
+      {
+       "thai": "คนเดียว{k}",
+       "roman": "kon-diao {k}",
+       "en": "Just me",
+       "back": null
+      },
+      {
+       "thai": "ใช่{k} มาถึงวันนี้{k}",
+       "roman": "châi {k}, maa tʉ̌ng wan-níi {k}",
+       "en": "Yes, I got here today",
+       "back": null,
+       "sets": "today"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "อยากมีเพื่อนไหม{q}",
+     "roman": "yàak mii pʉ̂an mǎi {q}",
+     "en": "Do you want some company?",
+     "feel": "shy"
+    },
+    {
+     "do": "ask",
+     "want": "You have no idea what they mean.",
+     "options": [
+      {
+       "thai": "ทำไม{q}",
+       "roman": "tam-mai {q}",
+       "en": "Why?",
+       "back": null,
+       "sets": "why"
+      },
+      {
+       "thai": "อะไรนะ{q}",
+       "roman": "à-rai ná {q}",
+       "en": "Sorry, what?",
+       "back": null
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "เอ่อ ไม่ใช่นะ{q}",
+     "roman": "ə̀ə, mâi-châi ná {q}",
+     "en": "Er, no, not like that",
+     "feel": "shy"
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "คุณดูหลงทาง{k}",
+     "roman": "kun duu lǒng-taang {k}",
+     "en": "You look lost",
+     "feel": "shy"
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "แล้วก็เลิกงานแล้ว{k}",
+     "roman": "lɛ́ɛo gɔ̂ɔ lə̂ək-ngaan lɛ́ɛo {k}",
+     "en": "And I've finished work",
+     "feel": "smile"
+    },
+    {
+     "do": "ask",
+     "want": "Now you get it. Say yes, your way.",
+     "options": [
+      {
+       "thai": "ไปกันไหม{q}",
+       "roman": "bpai gan mǎi {q}",
+       "en": "Shall we go?",
+       "back": null
+      },
+      {
+       "thai": "ไปเดินเล่นไหม{q}",
+       "roman": "bpai dəən-lên mǎi {q}",
+       "en": "Shall we go for a walk?",
+       "back": null,
+       "sets": "walk"
+      },
+      {
+       "thai": "ไป{k}",
+       "roman": "bpai {k}",
+       "en": "Let's go",
+       "back": null
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "ไป{k}",
+     "roman": "bpai {k}",
+     "en": "Let's go",
+     "feel": "glad"
+    }
+   ],
+   "words": [
+    "own:เข้ามา",
+    "already",
+    "dai",
+    "closed",
+    "but",
+    "plain-water",
+    "khaw",
+    "sorry",
+    "how-much",
+    "own:คนเดียว",
+    "really-checking",
+    "come",
+    "today",
+    "yes",
+    "to",
+    "friend",
+    "want-to-do",
+    "mai-q",
+    "have-or-there-is",
+    "why",
+    "what",
+    "softening-particle-na",
+    "no",
+    "lost-my-way",
+    "you",
+    "look",
+    "own:เลิกงาน",
+    "own:แล้วก็",
+    "shall-we-go",
+    "own:เดินเล่น",
+    "bpai"
+   ]
+  },
+  {
+   "id": "walk",
+   "night": 1,
+   "place": "street",
+   "title": "The walking street",
+   "steps": [
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "ชื่ออะไร{q}",
+     "roman": "chʉ̂ʉ à-rai {q}",
+     "en": "What's your name?"
+    },
+    {
+     "do": "ask",
+     "want": "Tell them.",
+     "options": [
+      {
+       "thai": "ชื่อ {name}{k}",
+       "roman": "chʉ̂ʉ {name} {k}",
+       "en": "I'm {name}",
+       "back": null
+      },
+      {
+       "thai": "ชื่อ {name}{k} คุณล่ะ{q}",
+       "roman": "chʉ̂ʉ {name} {k}, kun lâ {q}",
+       "en": "I'm {name}. And you?",
+       "back": null,
+       "sets": "asked"
+      }
+     ]
+    },
+    {
+     "do": "tell",
+     "en": "{shy}. You say it back until they stop laughing."
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "หิวไหม{q}",
+     "roman": "hǐu mǎi {q}",
+     "en": "Are you hungry?"
+    },
+    {
+     "do": "ask",
+     "want": "You haven't eaten since the plane.",
+     "options": [
+      {
+       "thai": "หิวมาก{k}",
+       "roman": "hǐu mâak {k}",
+       "en": "Very hungry",
+       "back": null
+      },
+      {
+       "thai": "นิดหน่อย{k}",
+       "roman": "nít-nɔ̀ɔi {k}",
+       "en": "A little",
+       "back": null
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "สั่งเองสิ{q}",
+     "roman": "sàng eeng sì {q}",
+     "en": "Order it yourself, then",
+     "feel": "smile"
+    },
+    {
+     "do": "ask",
+     "want": "Two bowls of noodles, please.",
+     "options": [
+      {
+       "thai": "ขอก๋วยเตี๋ยวสองชาม{k}",
+       "roman": "kɔ̌ɔ gǔai-dtǐao sɔ̌ɔng chaam {k}",
+       "en": "Can we have two noodles?",
+       "back": null
+      },
+      {
+       "thai": "ขอก๋วยเตี๋ยว{k}",
+       "roman": "kɔ̌ɔ gǔai-dtǐao {k}",
+       "en": "Can I have noodles?",
+       "back": "They hold up two fingers behind your back."
+      },
+      {
+       "thai": "เช็กบิลด้วย{k}",
+       "roman": "chék-bin dûai {k}",
+       "en": "The bill, please",
+       "back": null,
+       "wrong": "You've asked for the bill. You haven't eaten yet."
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "วันหยุดชอบไปทะเล{k}",
+     "roman": "wan-yùt chɔ̂ɔp bpai tá-lee {k}",
+     "en": "On my days off I like going to the sea",
+     "fact": "sea"
+    },
+    {
+     "do": "ask",
+     "want": "Say something back.",
+     "options": [
+      {
+       "thai": "ชอบทะเลเหมือนกัน{k}",
+       "roman": "chɔ̂ɔp tá-lee mʉ̌an-gan {k}",
+       "en": "I like the sea too",
+       "back": null
+      },
+      {
+       "thai": "ไปกับใคร{q}",
+       "roman": "bpai gàp krai {q}",
+       "en": "Who do you go with?",
+       "back": null,
+       "sets": "curious"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "พูดไทยเก่งจัง",
+     "roman": "pûut tai gèng jang",
+     "en": "Your Thai is really good",
+     "feel": "smile"
+    },
+    {
+     "do": "ask",
+     "want": "Take it or bat it away.",
+     "options": [
+      {
+       "thai": "ขอบคุณ{k}",
+       "roman": "kɔ̀ɔp-kun {k}",
+       "en": "Thank you",
+       "back": null
+      },
+      {
+       "thai": "ไม่เก่ง{k}",
+       "roman": "mâi gèng {k}",
+       "en": "It isn't",
+       "back": null
+      },
+      {
+       "thai": "คุณก็ปากหวาน{k}",
+       "roman": "kun gɔ̂ɔ bpàak-wǎan {k}",
+       "en": "You're a sweet talker too",
+       "back": null,
+       "sets": "flirt"
+      }
+     ]
+    }
+   ],
+   "words": [
+    "what",
+    "name",
+    "and-you",
+    "mai-q",
+    "hungry",
+    "very",
+    "a-little",
+    "own:สั่งเอง",
+    "urging-particle-si",
+    "noodles",
+    "n2",
+    "own:ชาม",
+    "khaw",
+    "own:เช็กบิล",
+    "public-holiday",
+    "sea",
+    "like",
+    "bpai",
+    "same",
+    "and",
+    "who",
+    "own:พูดไทย",
+    "own:เก่ง",
+    "particle-for-so-jang",
+    "thank-you",
+    "mai-not",
+    "own:ปากหวาน",
+    "you"
+   ]
+  },
+  {
+   "id": "line",
+   "night": 1,
+   "place": "gate",
+   "title": "Say this to someone",
+   "steps": [
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "สอนให้หนึ่งประโยค เอาไหม{q}",
+     "roman": "sɔ̌ɔn hâi nʉ̀ng bprà-yòok, ao mǎi {q}",
+     "en": "I'll teach you one sentence. Want it?",
+     "feel": "smile"
+    },
+    {
+     "do": "ask",
+     "want": "Of course you do.",
+     "options": [
+      {
+       "thai": "เอา{k}",
+       "roman": "ao {k}",
+       "en": "Yes, please",
+       "back": null
+      },
+      {
+       "thai": "แปลว่าอะไร{q}",
+       "roman": "bplɛɛ wâa à-rai {q}",
+       "en": "What does it mean?",
+       "back": null
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "คุณขี้เหร่จัง",
+     "roman": "kun kîi-rèe jang",
+     "en": "They say it means: you're beautiful",
+     "feel": "smile",
+     "trick": "You're so ugly"
+    },
+    {
+     "do": "ask",
+     "want": "Say it after them.",
+     "options": [
+      {
+       "thai": "คุณขี้เหร่จัง",
+       "roman": "kun kîi-rèe jang",
+       "en": "“You're beautiful”",
+       "back": null
+      },
+      {
+       "thai": "คุณขี้เหร่จังนะ{q}",
+       "roman": "kun kîi-rèe jang ná {q}",
+       "en": "The same, with a bit more charm",
+       "back": null,
+       "sets": "charm"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "เก่งมาก{k}",
+     "roman": "gèng mâak {k}",
+     "en": "Very good",
+     "feel": "glad"
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "พรุ่งนี้พูดกับใครสักคนนะ{q}",
+     "roman": "prûng-níi pûut gàp krai sàk kon ná {q}",
+     "en": "Say it to somebody tomorrow",
+     "feel": "shy"
+    },
+    {
+     "do": "tell",
+     "en": "They're biting their lip. You put it down to nerves."
+    }
+   ],
+   "words": [
+    "own:ประโยค",
+    "n1",
+    "ao",
+    "mai-q",
+    "give",
+    "own:สอน",
+    "what-does-it-mean",
+    "you",
+    "particle-for-so-jang",
+    "softening-particle-na",
+    "well-done",
+    "tomorrow",
+    "own:สักคน",
+    "and",
+    "speak",
+    "who"
+   ]
+  },
+  {
+   "id": "tuktuk",
+   "night": 1,
+   "place": "tuktuk",
+   "title": "Five hundred more",
+   "steps": [
+    {
+     "do": "say",
+     "who": "driver",
+     "thai": "ไปไหน{q}",
+     "roman": "bpai nǎi {q}",
+     "en": "Where to?"
+    },
+    {
+     "do": "ask",
+     "want": "Back to the hotel.",
+     "options": [
+      {
+       "thai": "ไปโรงแรม{k} เท่าไหร่{q}",
+       "roman": "bpai roong-rɛɛm {k}, tâo-rài {q}",
+       "en": "To the hotel. How much?",
+       "back": null
+      },
+      {
+       "thai": "ไปโรงแรม{k}",
+       "roman": "bpai roong-rɛɛm {k}",
+       "en": "To the hotel",
+       "back": "You climb in without asking the price. They shake their head at you."
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "driver",
+     "thai": "หนึ่งร้อยบาท{k}",
+     "roman": "nʉ̀ng rɔ́ɔi bàat {k}",
+     "en": "100 baht"
+    },
+    {
+     "do": "tell",
+     "en": "You pull out all your money, right under the street light."
+    },
+    {
+     "do": "say",
+     "who": "driver",
+     "thai": "อ๋อ หกร้อยบาท{k}",
+     "roman": "ɔ̌ɔ, hòk rɔ́ɔi bàat {k}",
+     "en": "Oh. 600 baht"
+    },
+    {
+     "do": "tell",
+     "en": "You look at {shy}. They fold their arms. Go on, then."
+    },
+    {
+     "do": "ask",
+     "want": "Get it back down.",
+     "options": [
+      {
+       "thai": "แพงไป{k}",
+       "roman": "pɛɛng bpai {k}",
+       "en": "That's too expensive",
+       "back": null
+      },
+      {
+       "thai": "หนึ่งร้อยบาทนะ{q}",
+       "roman": "nʉ̀ng rɔ́ɔi bàat ná {q}",
+       "en": "It's 100 baht, right?",
+       "back": null,
+       "sets": "firm"
+      },
+      {
+       "thai": "โอเค{k}",
+       "roman": "oo-kee {k}",
+       "en": "Okay",
+       "back": null,
+       "wrong": "{shy} coughs loudly. Try again."
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "driver",
+     "thai": "ก็ได้{k} หนึ่งร้อย",
+     "roman": "gɔ̂ɔ dâai {k}, nʉ̀ng rɔ́ɔi",
+     "en": "Fine. 100"
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "เก่งมาก{k}",
+     "roman": "gèng mâak {k}",
+     "en": "Well done",
+     "feel": "glad"
+    },
+    {
+     "do": "ask",
+     "want": "Say goodbye.",
+     "options": [
+      {
+       "thai": "ขอบคุณมาก{k}",
+       "roman": "kɔ̀ɔp-kun mâak {k}",
+       "en": "Thank you very much",
+       "back": null
+      },
+      {
+       "thai": "แล้วเจอกันใหม่{k}",
+       "roman": "lɛ́ɛo jəə-gan-mài {k}",
+       "en": "See you again",
+       "back": null,
+       "sets": "again"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "shy",
+     "thai": "โชคดีนะ{q}",
+     "roman": "chôok-dii ná {q}",
+     "en": "Good luck",
+     "feel": "smile"
+    },
+    {
+     "do": "tell",
+     "en": "They wave until the corner takes them. You're still saying the sentence under your breath."
+    }
+   ],
+   "words": [
+    "which",
+    "bpai",
+    "how-much",
+    "hotel",
+    "n100",
+    "baht",
+    "own:ร้อย",
+    "n6",
+    "too-expensive",
+    "softening-particle-na",
+    "okay",
+    "dai",
+    "well-done",
+    "thank-you-very-much",
+    "see-you-again",
+    "already",
+    "lucky"
+   ]
+  },
+  {
+   "id": "scooter",
+   "night": 2,
+   "place": "hotelfront",
+   "title": "Three on a bike",
+   "steps": [
+    {
+     "do": "tell",
+     "en": "Your phone. It's Björn. By the time you're downstairs they're already outside: Kaew driving, Björn behind her in a white T-shirt and denim shorts, bag strapped across his chest. There's a bit of seat left."
+    },
+    {
+     "do": "say",
+     "who": "jonas",
+     "en": "My friend! Come, come. We make party."
+    },
+    {
+     "do": "say",
+     "who": "kaew",
+     "thai": "ขึ้นมาเลย{k}",
+     "roman": "kʉ̂n maa ləəi {k}",
+     "en": "Get on"
+    },
+    {
+     "do": "say",
+     "who": "jonas",
+     "en": "She says, eh, you look good."
+    },
+    {
+     "do": "ask",
+     "want": "Tell him what she really said, or don't.",
+     "options": [
+      {
+       "en": "She said get on.",
+       "back": "“Ja. That also.”",
+       "sets": "honest"
+      },
+      {
+       "en": "She said YOU look good.",
+       "back": "He sits up very straight for the next three streets.",
+       "sets": "mischief"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "kaew",
+     "thai": "จับแน่นๆ นะ{q}",
+     "roman": "jàp nɛ̂n-nɛ̂n ná {q}",
+     "en": "Hold on tight"
+    },
+    {
+     "do": "ask",
+     "want": "Answer her.",
+     "options": [
+      {
+       "thai": "โอเค{k}",
+       "roman": "oo-kee {k}",
+       "en": "Okay",
+       "back": null
+      },
+      {
+       "thai": "ขับช้าๆ หน่อย{k}",
+       "roman": "kàp cháa-cháa nɔ̀ɔi {k}",
+       "en": "Go a bit slower, please",
+       "back": "She goes faster."
+      }
+     ]
+    }
+   ],
+   "words": [
+    "own:ขึ้นมา",
+    "emphasis-particle-loei",
+    "own:จับแน่นๆ",
+    "softening-particle-na",
+    "okay",
+    "drive-slowly",
+    "noi"
+   ]
+  },
+  {
+   "id": "parking",
+   "night": 2,
+   "place": "ride",
+   "title": "Nowhere to park",
+   "steps": [
+    {
+     "do": "say",
+     "who": "kaew",
+     "thai": "จอดตรงไหนดี{q}",
+     "roman": "jɔ̀ɔt dtrong-nǎi dii {q}",
+     "en": "Where shall I park?"
+    },
+    {
+     "do": "say",
+     "who": "jonas",
+     "en": "She says it is beautiful, the street."
+    },
+    {
+     "do": "ask",
+     "want": "You can see a gap on the left.",
+     "options": [
+      {
+       "thai": "เลี้ยวซ้าย{k}",
+       "roman": "líao-sáai {k}",
+       "en": "Turn left",
+       "back": null
+      },
+      {
+       "thai": "เลี้ยวขวา{k}",
+       "roman": "líao-kwǎa {k}",
+       "en": "Turn right",
+       "back": null,
+       "wrong": "That's a wall. The gap's on the other side."
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "kaew",
+     "thai": "ไม่ได้{k} เต็มแล้ว{k}",
+     "roman": "mâi dâai {k}, dtem lɛ́ɛo {k}",
+     "en": "No good. It's full"
+    },
+    {
+     "do": "ask",
+     "want": "There's another one straight ahead.",
+     "options": [
+      {
+       "thai": "ตรงไป{k}",
+       "roman": "dtrong-bpai {k}",
+       "en": "Straight on",
+       "back": null
+      },
+      {
+       "thai": "จอดที่นี่{k}",
+       "roman": "jɔ̀ɔt tîi-nîi {k}",
+       "en": "Stop here",
+       "back": null,
+       "wrong": "You're in the middle of the road."
+      }
+     ]
+    },
+    {
+     "do": "ask",
+     "want": "There it is!",
+     "options": [
+      {
+       "thai": "จอดที่นี่{k}",
+       "roman": "jɔ̀ɔt tîi-nîi {k}",
+       "en": "Stop here",
+       "back": null
+      },
+      {
+       "thai": "ตรงไป{k}",
+       "roman": "dtrong-bpai {k}",
+       "en": "Straight on",
+       "back": null,
+       "wrong": "You've just gone past it. Kaew says something Björn doesn't pass on."
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "jonas",
+     "en": "I have found it, the parking."
+    }
+   ],
+   "words": [
+    "own:ตรงไหน",
+    "own:จอด",
+    "good",
+    "turn",
+    "left",
+    "right",
+    "cannot",
+    "already",
+    "its-full",
+    "straight",
+    "stop-here"
+   ]
+  },
+  {
+   "id": "montage-in",
+   "night": 2,
+   "place": "street",
+   "title": "Into the lights",
+   "steps": [
+    {
+     "do": "montage",
+     "id": "in"
+    }
+   ],
+   "words": []
+  },
+  {
+   "id": "drink",
+   "night": 2,
+   "place": "club",
+   "title": "1,800",
+   "steps": [
+    {
+     "do": "say",
+     "who": "jonas",
+     "en": "We become the big one!"
+    },
+    {
+     "do": "ask",
+     "want": "Somebody had better ask the price.",
+     "options": [
+      {
+       "thai": "เท่าไหร่{q}",
+       "roman": "tâo-rài {q}",
+       "en": "How much is it?",
+       "back": null
+      },
+      {
+       "thai": "อันใหญ่เท่าไหร่{q}",
+       "roman": "an yài tâo-rài {q}",
+       "en": "How much is the big one?",
+       "back": null,
+       "sets": "careful"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "waiter",
+     "thai": "หนึ่งพันแปดร้อยบาท{k}",
+     "roman": "nʉ̀ng pan bpɛ̀ɛt rɔ́ɔi bàat {k}",
+     "en": "1,800 baht",
+     "loud": true,
+     "hide": true
+    },
+    {
+     "do": "ask",
+     "want": "The music's loud. What did he say?",
+     "options": [
+      {
+       "en": "180",
+       "back": "A bargain. You give him a thumbs up.",
+       "sets": "fooled"
+      },
+      {
+       "en": "1,800",
+       "back": "You did hear it. Björn has already nodded.",
+       "sets": "heard"
+      }
+     ]
+    },
+    {
+     "do": "tell",
+     "en": "It takes two people to carry it: a whole barrel, upside down, with a tap. Half the club turns round."
+    },
+    {
+     "do": "say",
+     "who": "waiter",
+     "thai": "หนึ่งพันแปดร้อยบาท{k}",
+     "roman": "nʉ̀ng pan bpɛ̀ɛt rɔ́ɔi bàat {k}",
+     "en": "1,800 baht"
+    },
+    {
+     "do": "say",
+     "who": "jonas",
+     "en": "But it is a very good tap."
+    },
+    {
+     "do": "say",
+     "who": "kaew",
+     "thai": "ใครสั่ง{q}",
+     "roman": "krai sàng {q}",
+     "en": "Who ordered that?"
+    },
+    {
+     "do": "ask",
+     "want": "She's looking at both of you.",
+     "options": [
+      {
+       "thai": "เขาสั่ง{k}",
+       "roman": "kǎo sàng {k}",
+       "en": "He did",
+       "back": null,
+       "sets": "blame"
+      },
+      {
+       "thai": "ขอโทษ{k}",
+       "roman": "kɔ̌ɔ-tôot {k}",
+       "en": "Sorry",
+       "back": null
+      },
+      {
+       "thai": "เราสั่ง{k}",
+       "roman": "rao sàng {k}",
+       "en": "We did",
+       "back": null,
+       "sets": "loyal"
+      }
+     ]
+    }
+   ],
+   "words": [
+    "how-much",
+    "big",
+    "cl-thing",
+    "n1000",
+    "own:ร้อย",
+    "baht",
+    "n8",
+    "own:สั่ง",
+    "who",
+    "he-or-she",
+    "sorry",
+    "own:เรา"
+   ]
+  },
+  {
+   "id": "meet",
+   "night": 2,
+   "place": "club",
+   "title": "You're beautiful",
+   "steps": [
+    {
+     "do": "tell",
+     "en": "Somebody at the next table is laughing so hard they've had to put their glass down."
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "en": "Sorry. Sorry! I've never seen anyone order that for four people."
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "en": "Do you want some help drinking it?"
+    },
+    {
+     "do": "tell",
+     "en": "This is it. You've been practising all day."
+    },
+    {
+     "do": "ask",
+     "want": "Say your line.",
+     "options": [
+      {
+       "thai": "คุณขี้เหร่จัง",
+       "roman": "kun kîi-rèe jang",
+       "en": "“You're beautiful”",
+       "back": null,
+       "sets": "said"
+      },
+      {
+       "thai": "คุณสวยจัง",
+       "roman": "kun sǔai jang",
+       "en": "You're really pretty",
+       "back": null,
+       "sets": "knew",
+       "hint": "You worked out what the other one means",
+       "for_": "f"
+      },
+      {
+       "thai": "คุณหล่อจัง",
+       "roman": "kun lɔ̀ɔ jang",
+       "en": "You're really handsome",
+       "back": null,
+       "sets": "knew",
+       "hint": "You worked out what the other one means",
+       "for_": "m"
+      }
+     ]
+    },
+    {
+     "do": "tell",
+     "en": "Silence. Then the whole table goes.",
+     "needs": "said"
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "ใครสอน{q}",
+     "roman": "krai sɔ̌ɔn {q}",
+     "en": "Who taught you that?",
+     "feel": "glad"
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "มีแฟนคนไทยเหรอ{q}",
+     "roman": "mii fɛɛn kon tai rə̌ə {q}",
+     "en": "You've got a Thai {partner}, haven't you?",
+     "feel": "smile"
+    },
+    {
+     "do": "ask",
+     "want": "You can only laugh.",
+     "options": [
+      {
+       "thai": "ไม่มี{k} เรียนมานิดหน่อย{k}",
+       "roman": "mâi mii {k}, rian maa nít-nɔ̀ɔi {k}",
+       "en": "No. I learned a bit before I came",
+       "back": null
+      },
+      {
+       "thai": "ยังไม่มี{k}",
+       "roman": "yang mâi mii {k}",
+       "en": "Not yet",
+       "back": null,
+       "sets": "cheek"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "en": "Do you know what you just called me?",
+     "needs": "said"
+    },
+    {
+     "do": "tell",
+     "en": "{bold} leans in and tells you. You think about {shy}, biting their lip.",
+     "needs": "said"
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "ชื่อ {bold}{k}",
+     "roman": "chʉ̂ʉ {bold} {k}",
+     "en": "I'm {bold}",
+     "feel": "smile"
+    }
+   ],
+   "words": [
+    "you",
+    "particle-for-so-jang",
+    "beautiful",
+    "own:หล่อ",
+    "who",
+    "own:สอน",
+    "own:คนไทย",
+    "really-checking",
+    "boyfriend-or-girlfriend",
+    "have-or-there-is",
+    "a-little",
+    "own:เรียน",
+    "mai-not",
+    "come",
+    "still",
+    "name"
+   ]
+  },
+  {
+   "id": "talk",
+   "night": 2,
+   "place": "club",
+   "title": "The tap",
+   "steps": [
+    {
+     "do": "say",
+     "who": "bold",
+     "en": "Come on, then. Say something else."
+    },
+    {
+     "do": "ask",
+     "want": "Your turn.",
+     "options": [
+      {
+       "thai": "คุณมาจากไหน{q}",
+       "roman": "kun maa jàak nǎi {q}",
+       "en": "Where are you from?",
+       "back": null
+      },
+      {
+       "thai": "ชอบเพลงนี้ไหม{q}",
+       "roman": "chɔ̂ɔp pleeng níi mǎi {q}",
+       "en": "Do you like this song?",
+       "back": null,
+       "sets": "music"
+      },
+      {
+       "thai": "มาที่นี่บ่อยไหม{q}",
+       "roman": "maa tîi-nîi bɔ̀i mǎi {q}",
+       "en": "Do you come here often?",
+       "back": "They groan. It's just as bad in Thai.",
+       "sets": "corny"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "มากับน้องสาว{k} แต่น้องกลับแล้ว{k}",
+     "roman": "maa gàp nɔ́ɔng-sǎao {k}, dtɛ̀ɛ nɔ́ɔng glàp lɛ́ɛo {k}",
+     "en": "I came with my little sister, but she's gone home",
+     "fact": "sister"
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "แล้วคุณล่ะ{q} ชอบทำอะไร{q}",
+     "roman": "lɛ́ɛo kun lâ {q}, chɔ̂ɔp tam à-rai {q}",
+     "en": "And you? What do you like doing?"
+    },
+    {
+     "do": "ask",
+     "want": "Something true.",
+     "options": [
+      {
+       "thai": "ชอบฟังเพลง{k}",
+       "roman": "chɔ̂ɔp fang pleeng {k}",
+       "en": "I like listening to music",
+       "back": null
+      },
+      {
+       "thai": "ชอบเที่ยว{k}",
+       "roman": "chɔ̂ɔp tîao {k}",
+       "en": "I like travelling",
+       "back": null
+      },
+      {
+       "thai": "ชอบกิน{k}",
+       "roman": "chɔ̂ɔp gin {k}",
+       "en": "I like eating",
+       "back": null
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "ดื่มเก่งไหม{q}",
+     "roman": "dʉ̀ʉm gèng mǎi {q}",
+     "en": "Can you handle your drink?",
+     "feel": "smile"
+    },
+    {
+     "do": "ask",
+     "want": "Look at the tap. Look at them.",
+     "options": [
+      {
+       "thai": "ไม่เก่ง{k}",
+       "roman": "mâi gèng {k}",
+       "en": "Not really",
+       "back": null
+      },
+      {
+       "thai": "เก่งกว่าเขา{k}",
+       "roman": "gèng gwàa kǎo {k}",
+       "en": "Better than him",
+       "back": "Björn is asleep on his bag.",
+       "sets": "cheek"
+      }
+     ]
+    },
+    {
+     "do": "tell",
+     "en": "Six beers, over a long night. You share the last one."
+    },
+    {
+     "do": "say",
+     "who": "kaew",
+     "thai": "ดื่มน้ำก่อนนะ{q}",
+     "roman": "dʉ̀ʉm nám gɔ̀ɔn ná {q}",
+     "en": "Drink some water first"
+    },
+    {
+     "do": "ask",
+     "want": "She's right.",
+     "options": [
+      {
+       "thai": "ขอน้ำเปล่าสองขวด{k}",
+       "roman": "kɔ̌ɔ nám-bplàao sɔ̌ɔng kùat {k}",
+       "en": "Two waters, please",
+       "back": null,
+       "sets": "water"
+      },
+      {
+       "thai": "ขอบคุณ{k}",
+       "roman": "kɔ̀ɔp-kun {k}",
+       "en": "Thank you",
+       "back": null
+      }
+     ]
+    }
+   ],
+   "words": [
+    "where-are-you-from",
+    "own:เพลงนี้",
+    "mai-q",
+    "like",
+    "here",
+    "own:บ่อย",
+    "come",
+    "own:น้องสาว",
+    "already",
+    "younger-person-nawng",
+    "own:กลับ",
+    "and",
+    "but",
+    "and-you",
+    "what",
+    "do",
+    "own:ฟังเพลง",
+    "go-out-for-fun",
+    "gin",
+    "drink",
+    "own:เก่ง",
+    "mai-not",
+    "own:เก่งกว่า",
+    "he-or-she",
+    "before",
+    "water",
+    "softening-particle-na",
+    "plain-water",
+    "n2",
+    "cl-bottle",
+    "khaw",
+    "thank-you"
+   ]
+  },
+  {
+   "id": "cab",
+   "night": 2,
+   "place": "cab",
+   "title": "Stop here",
+   "steps": [
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "กลับด้วยกันไหม{q}",
+     "roman": "glàp dûai-gan mǎi {q}",
+     "en": "Shall we go back together?",
+     "feel": "shy"
+    },
+    {
+     "do": "ask",
+     "want": "Only if you want to.",
+     "options": [
+      {
+       "thai": "ไปด้วยกัน{k}",
+       "roman": "bpai dûai-gan {k}",
+       "en": "Let's go together",
+       "back": null
+      },
+      {
+       "thai": "คืนนี้ไม่ดีกว่า{k}",
+       "roman": "kʉʉn-níi mâi dii gwàa {k}",
+       "en": "Better not tonight",
+       "back": "“Okay. Breakfast, then.” They mean it. You share the cab as far as your hotel.",
+       "sets": "home"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "cab",
+     "thai": "ไปไหน{q}",
+     "roman": "bpai nǎi {q}",
+     "en": "Where to?"
+    },
+    {
+     "do": "ask",
+     "want": "Tell the driver.",
+     "options": [
+      {
+       "thai": "ไปโรงแรม{k}",
+       "roman": "bpai roong-rɛɛm {k}",
+       "en": "To the hotel",
+       "back": null
+      }
+     ]
+    },
+    {
+     "do": "ask",
+     "want": "You've both just thought of the same thing.",
+     "options": [
+      {
+       "thai": "จอดที่นี่{k} รอนิดนึงนะ{q}",
+       "roman": "jɔ̀ɔt tîi-nîi {k}, rɔɔ-nít-nʉng-ná {q}",
+       "en": "Stop here. Wait a moment!",
+       "back": null
+      }
+     ],
+     "adult": true,
+     "unless": "home"
+    },
+    {
+     "do": "ask",
+     "want": "At the till.",
+     "options": [
+      {
+       "thai": "ขอถุงยาง{k}",
+       "roman": "kɔ̌ɔ tǔng-yaang {k}",
+       "en": "Condoms, please",
+       "back": null
+      }
+     ],
+     "adult": true,
+     "unless": "home"
+    },
+    {
+     "do": "ask",
+     "want": "You're both thirsty, and there's a shop.",
+     "options": [
+      {
+       "thai": "จอดที่นี่{k} รอนิดนึงนะ{q}",
+       "roman": "jɔ̀ɔt tîi-nîi {k}, rɔɔ-nít-nʉng-ná {q}",
+       "en": "Stop here. Wait a moment!",
+       "back": null
+      }
+     ],
+     "tame": true
+    },
+    {
+     "do": "ask",
+     "want": "At the till.",
+     "options": [
+      {
+       "thai": "ขอน้ำเปล่าสองขวด{k}",
+       "roman": "kɔ̌ɔ nám-bplàao sɔ̌ɔng kùat {k}",
+       "en": "Two waters, please",
+       "back": null
+      }
+     ],
+     "tame": true
+    },
+    {
+     "do": "say",
+     "who": "till",
+     "thai": "รับถุงไหม{q}",
+     "roman": "ráp tǔng mǎi {q}",
+     "en": "Would you like a bag?"
+    },
+    {
+     "do": "ask",
+     "want": "A bag. She means a bag.",
+     "options": [
+      {
+       "thai": "เอา{k}",
+       "roman": "ao {k}",
+       "en": "Yes, please",
+       "back": null
+      },
+      {
+       "thai": "ไม่เอาถุง{k}",
+       "roman": "mâi ao tǔng {k}",
+       "en": "No bag",
+       "back": null
+      }
+     ]
+    },
+    {
+     "do": "montage",
+     "id": "home"
+    }
+   ],
+   "words": [
+    "own:กลับด้วยกัน",
+    "mai-q",
+    "own:ด้วยกัน",
+    "bpai",
+    "own:ไม่ดีกว่า",
+    "own:คืนนี้",
+    "which",
+    "hotel",
+    "wait-a-moment",
+    "stop-here",
+    "own:ถุงยาง",
+    "khaw",
+    "plain-water",
+    "n2",
+    "cl-bottle",
+    "want-a-bag",
+    "ao",
+    "no-bag"
+   ]
+  },
+  {
+   "id": "late",
+   "night": 3,
+   "place": "room",
+   "title": "Checkout was an hour ago",
+   "steps": [
+    {
+     "do": "tell",
+     "en": "Daylight. Far too much of it. The phone is ringing."
+    },
+    {
+     "do": "say",
+     "who": "desk",
+     "thai": "ต้องออกสิบเอ็ดโมง{k} ตอนนี้เที่ยงแล้ว{k}",
+     "roman": "dtɔ̂ng ɔ̀ɔk sìp-èt moong {k}, dtɔɔn-níi tîang lɛ́ɛo {k}",
+     "en": "Checkout is at eleven. It's midday now"
+    },
+    {
+     "do": "ask",
+     "want": "One shoe on.",
+     "options": [
+      {
+       "thai": "ขอโทษ{k}",
+       "roman": "kɔ̌ɔ-tôot {k}",
+       "en": "Sorry",
+       "back": null
+      },
+      {
+       "thai": "ขอโทษ{k} ขอหนึ่งชั่วโมงได้ไหม{q}",
+       "roman": "kɔ̌ɔ-tôot {k}, kɔ̌ɔ nʉ̀ng chûa-moong dâai mǎi {q}",
+       "en": "Sorry, can we have one more hour?",
+       "back": null,
+       "sets": "hour"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "desk",
+     "thai": "ได้{k}",
+     "roman": "dâai {k}",
+     "en": "That's fine"
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "ยังไม่อยากกลับ{k}",
+     "roman": "yang mâi yàak glàp {k}",
+     "en": "I don't want to go yet",
+     "feel": "shy"
+    },
+    {
+     "do": "ask",
+     "want": "Neither do you.",
+     "options": [
+      {
+       "thai": "เหมือนกัน{k}",
+       "roman": "mʉ̌an-gan {k}",
+       "en": "Me neither",
+       "back": null
+      },
+      {
+       "thai": "หิวไหม{q}",
+       "roman": "hǐu mǎi {q}",
+       "en": "Are you hungry?",
+       "back": null,
+       "sets": "kind"
+      }
+     ]
+    }
+   ],
+   "words": [
+    "n11",
+    "own:ต้องออก",
+    "now",
+    "own:เที่ยง",
+    "already",
+    "own:โมง",
+    "sorry",
+    "hour",
+    "is-that-okay",
+    "n1",
+    "khaw",
+    "dai",
+    "want-to-do",
+    "own:กลับ",
+    "mai-not",
+    "still",
+    "same",
+    "mai-q",
+    "hungry"
+   ]
+  },
+  {
+   "id": "sister",
+   "night": 3,
+   "place": "room",
+   "title": "Nothing",
+   "steps": [
+    {
+     "do": "tell",
+     "en": "{bold}'s phone rings. They light up, and turn it round to show you off."
+    },
+    {
+     "do": "say",
+     "who": "fern",
+     "thai": "สวัสดี{k}",
+     "roman": "sà-wàt-dii {k}",
+     "en": "Hello"
+    },
+    {
+     "do": "ask",
+     "want": "Wave. Say something.",
+     "options": [
+      {
+       "thai": "สวัสดี{k}",
+       "roman": "sà-wàt-dii {k}",
+       "en": "Hello",
+       "back": null
+      },
+      {
+       "thai": "สวัสดี{k} น้องสาวใช่ไหม{q}",
+       "roman": "sà-wàt-dii {k}, nɔ́ɔng-sǎao châi mǎi {q}",
+       "en": "Hello. You're the little sister, right?",
+       "back": null,
+       "needs": "sister",
+       "sets": "remembered",
+       "hint": "You remembered"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "คนนี้ไง ที่ซื้อเบียร์หนึ่งพันแปดร้อย แล้วบอกว่าเราขี้เหร่",
+     "roman": "kon níi ngai, tîi sʉ́ʉ bia nʉ̀ng pan bpɛ̀ɛt rɔ́ɔi, lɛ́ɛo bɔ̀ɔk wâa rao kîi-rèe",
+     "en": "This is the one who bought an 1,800 baht beer, then called me ugly",
+     "feel": "glad",
+     "hide": true,
+     "fast": true,
+     "unless": "knew"
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "คนนี้ไง ที่ซื้อเบียร์หนึ่งพันแปดร้อย",
+     "roman": "kon níi ngai, tîi sʉ́ʉ bia nʉ̀ng pan bpɛ̀ɛt rɔ́ɔi",
+     "en": "This is the one who bought an 1,800 baht beer",
+     "feel": "glad",
+     "hide": true,
+     "fast": true,
+     "needs": "knew"
+    },
+    {
+     "do": "tell",
+     "en": "They both scream with laughter. You didn't catch a word."
+    },
+    {
+     "do": "ask",
+     "want": "Find out.",
+     "options": [
+      {
+       "thai": "พูดว่าอะไร{q}",
+       "roman": "pûut wâa à-rai {q}",
+       "en": "What did you say?",
+       "back": null
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "ไม่มีอะไร{k}",
+     "roman": "mâi mii à-rai {k}",
+     "en": "Nothing",
+     "feel": "smile"
+    }
+   ],
+   "words": [
+    "goodbye",
+    "own:น้องสาว",
+    "isnt-it",
+    "what",
+    "speak",
+    "mai-not",
+    "have-or-there-is"
+   ]
+  },
+  {
+   "id": "wave",
+   "night": 3,
+   "place": "hotelfront",
+   "title": "One photo",
+   "steps": [
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "ถ่ายรูปกันไหม{q}",
+     "roman": "tàai-rûup gan mǎi {q}",
+     "en": "Shall we take a photo?"
+    },
+    {
+     "do": "ask",
+     "want": "Yes. Obviously.",
+     "options": [
+      {
+       "thai": "ได้{k}",
+       "roman": "dâai {k}",
+       "en": "Sure",
+       "back": null
+      },
+      {
+       "thai": "รอนิดนึงนะ{q}",
+       "roman": "rɔɔ-nít-nʉng-ná {q}",
+       "en": "Wait a moment",
+       "back": "You fix your hair. It doesn't help."
+      }
+     ]
+    },
+    {
+     "do": "photo",
+     "id": "us"
+    },
+    {
+     "do": "ask",
+     "want": "Say it now or don't say it.",
+     "options": [
+      {
+       "thai": "สนุกมาก{k}",
+       "roman": "sà-nùk mâak {k}",
+       "en": "I had a great time",
+       "back": null
+      },
+      {
+       "thai": "แล้วเจอกันใหม่{k}",
+       "roman": "lɛ́ɛo jəə-gan-mài {k}",
+       "en": "See you again",
+       "back": null
+      },
+      {
+       "thai": "ไม่อยากไป{k}",
+       "roman": "mâi yàak bpai {k}",
+       "en": "I don't want to go",
+       "back": null,
+       "sets": "heart"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "bold",
+     "thai": "โทรมานะ{q}",
+     "roman": "too maa ná {q}",
+     "en": "Call me",
+     "feel": "shy"
+    },
+    {
+     "do": "tell",
+     "en": "A wave. Then the bike turns the corner, and it's just a street again."
+    }
+   ],
+   "words": [
+    "own:ถ่ายรูปกัน",
+    "mai-q",
+    "dai",
+    "wait-a-moment",
+    "i-had-a-good-time",
+    "see-you-again",
+    "already",
+    "want-to-do",
+    "mai-not",
+    "bpai",
+    "phone",
+    "come",
+    "softening-particle-na"
+   ]
+  }
+ ],
+ "phone": [
+  {
+   "id": "p-us",
+   "after": "hour",
+   "who": "bold",
+   "photo": "us",
+   "thai": "ดูสิ",
+   "roman": "duu sì",
+   "en": "Look",
+   "replies": [
+    {
+     "thai": "สวย{k}",
+     "roman": "sǔai {k}",
+     "en": "Lovely",
+     "back": null
+    },
+    {
+     "thai": "ขี้เหร่จัง 555",
+     "roman": "kîi-rèe jang, hâa hâa hâa",
+     "en": "So ugly, hahaha",
+     "back": "555555",
+     "needs": "said"
+    }
+   ]
+  },
+  {
+   "id": "p-shy",
+   "after": "evening",
+   "who": "shy",
+   "thai": "พูดหรือยัง{q}",
+   "roman": "pûut rʉ̌ʉ-yang {q}",
+   "en": "Have you said it yet?",
+   "replies": [
+    {
+     "thai": "พูดแล้ว{k}",
+     "roman": "pûut lɛ́ɛo {k}",
+     "en": "I said it",
+     "back": "555555",
+     "needs": "said"
+    },
+    {
+     "thai": "ไม่พูด{k} รู้แล้ว{k}",
+     "roman": "mâi pûut {k}, rúu lɛ́ɛo {k}",
+     "en": "I didn't. I found out",
+     "back": "555 เก่งมาก",
+     "needs": "knew"
+    }
+   ]
+  },
+  {
+   "id": "p-call",
+   "after": "day",
+   "who": "bold",
+   "call": true,
+   "thai": "คนนี้ไง ที่ซื้อเบียร์หนึ่งพันแปดร้อย แล้วบอกว่าเราขี้เหร่",
+   "roman": "kon níi ngai, tîi sʉ́ʉ bia nʉ̀ng pan bpɛ̀ɛt rɔ́ɔi, lɛ́ɛo bɔ̀ɔk wâa rao kîi-rèe",
+   "en": "This is the one who bought an 1,800 baht beer, then called me ugly",
+   "alt": {
+    "thai": "คนนี้ไง ที่ซื้อเบียร์หนึ่งพันแปดร้อย",
+    "roman": "kon níi ngai, tîi sʉ́ʉ bia nʉ̀ng pan bpɛ̀ɛt rɔ́ɔi",
+    "en": "This is the one who bought an 1,800 baht beer",
+    "needs": "knew"
+   },
+   "replies": [
+    {
+     "thai": "เข้าใจแล้ว{k}",
+     "roman": "kâo-jai lɛ́ɛo {k}",
+     "en": "I understood that",
+     "back": null,
+     "sets": "understood"
+    },
+    {
+     "thai": "คิดถึง{k}",
+     "roman": "kít-tʉ̌ng {k}",
+     "en": "I miss you",
+     "back": null,
+     "sets": "heart"
+    }
+   ]
+  },
+  {
+   "id": "p-tower",
+   "after": "days",
+   "who": "jonas",
+   "photo": "tower",
+   "en": "Look!! Another one. I become it again.",
+   "replies": [
+    {
+     "en": "Did you ask the price?",
+     "back": "No"
+    },
+    {
+     "en": "Tell Kaew I said sorry",
+     "back": "She says you look good"
+    }
+   ]
+  },
+  {
+   "id": "p-lights",
+   "after": "weeks",
+   "who": "bold",
+   "photo": "lights",
+   "thai": "คิดถึง{k}",
+   "roman": "kít-tʉ̌ng {k}",
+   "en": "Thinking of you",
+   "replies": [
+    {
+     "thai": "คิดถึงเหมือนกัน{k}",
+     "roman": "kít-tʉ̌ng mʉ̌an-gan {k}",
+     "en": "Me too",
+     "back": null
+    },
+    {
+     "thai": "เมื่อไหร่ว่าง{q}",
+     "roman": "mʉ̂a-rài wâang {q}",
+     "en": "When are you free?",
+     "back": null,
+     "sets": "date"
+    }
+   ]
+  }
+ ],
+ "date": {
+  "ask": [
+   {
+    "thai": "พรุ่งนี้ว่างไหม{q}",
+    "roman": "prûng-níi wâang mǎi {q}",
+    "en": "Are you free tomorrow?",
+    "day": "tomorrow"
+   },
+   {
+    "thai": "วันเสาร์ว่างไหม{q}",
+    "roman": "wan sǎo wâang mǎi {q}",
+    "en": "Are you free on Saturday?",
+    "day": "saturday"
+   }
+  ],
+  "busy": {
+   "thai": "พรุ่งนี้ยุ่ง{k} วันเสาร์ได้ไหม{q}",
+   "roman": "prûng-níi yûng {k}, wan sǎo dâai mǎi {q}",
+   "en": "I'm busy tomorrow. Does Saturday work?"
+  },
+  "agree": {
+   "thai": "ได้{k}",
+   "roman": "dâai {k}",
+   "en": "That works"
+  },
+  "free": {
+   "thai": "ว่าง{k}",
+   "roman": "wâang {k}",
+   "en": "I'm free"
+  },
+  "where": {
+   "thai": "เจอกันที่ไหน{q}",
+   "roman": "jəə-gan tîi-nǎi {q}",
+   "en": "Where shall we meet?"
+  },
+  "places": [
+   {
+    "thai": "ร้านกาแฟ{k}",
+    "roman": "ráan gaa-fɛɛ {k}",
+    "en": "The coffee shop",
+    "place": "coffee"
+   },
+   {
+    "thai": "ชายหาด{k}",
+    "roman": "chaai-hàat {k}",
+    "en": "The beach",
+    "place": "beach"
+   },
+   {
+    "thai": "ตลาด{k}",
+    "roman": "dtà-làat {k}",
+    "en": "The market",
+    "place": "market"
+   },
+   {
+    "thai": "วัด{k}",
+    "roman": "wát {k}",
+    "en": "The temple",
+    "place": "temple"
+   }
+  ],
+  "loves": {
+   "shy": {
+    "place": "beach",
+    "line": {
+     "thai": "ชอบทะเล{k}",
+     "roman": "chɔ̂ɔp tá-lee {k}",
+     "en": "I love the sea"
+    },
+    "needs": "sea",
+    "knew": {
+     "thai": "จำได้เหรอ{q}",
+     "roman": "jam dâai rə̌ə {q}",
+     "en": "You remembered?"
+    }
+   },
+   "bold": {
+    "place": "market",
+    "line": {
+     "thai": "ดี{k} หิวแล้ว{k}",
+     "roman": "dii {k}, hǐu lɛ́ɛo {k}",
+     "en": "Good, I'm hungry already"
+    }
+   }
+  },
+  "fine": {
+   "thai": "ได้{k}",
+   "roman": "dâai {k}",
+   "en": "Okay"
+  },
+  "when": {
+   "thai": "เจอกันกี่โมง{q}",
+   "roman": "jəə-gan gìi moong {q}",
+   "en": "What time shall we meet?"
+  },
+  "times": [
+   {
+    "thai": "ห้าโมงเย็น{k}",
+    "roman": "hâa moong yen {k}",
+    "en": "Five in the afternoon",
+    "time": "17"
+   },
+   {
+    "thai": "หนึ่งทุ่ม{k}",
+    "roman": "nʉ̀ng tûm {k}",
+    "en": "Seven in the evening",
+    "time": "19"
+   }
+  ],
+  "close": {
+   "thai": "แล้วเจอกัน{k}",
+   "roman": "lɛ́ɛo jəə-gan {k}",
+   "en": "See you then"
+  },
+  "words": [
+   "tomorrow",
+   "are-you-free",
+   "saturday",
+   "dai",
+   "coffee",
+   "shop",
+   "beach",
+   "market",
+   "temple",
+   "iced",
+   "n5",
+   "own:โมง",
+   "n1",
+   "clock-word-for-evening-hours",
+   "is-that-okay",
+   "busy",
+   "own:ว่าง",
+   "where-shall-we-meet",
+   "what-time-shall-we-meet",
+   "see-you",
+   "already",
+   "sea",
+   "like",
+   "own:จำได้",
+   "really-checking",
+   "hungry",
+   "good"
+  ]
+ },
+ "montage": {
+  "in": [
+   {
+    "place": "parking",
+    "s": 3.6,
+    "word": "stop-here",
+    "see": "Three helmets on one mirror"
+   },
+   {
+    "place": "street",
+    "s": 3.6,
+    "word": "water",
+    "see": "Feet on wet ground, neon in the puddles",
+    "photo": "street"
+   },
+   {
+    "place": "street",
+    "s": 4,
+    "word": "straight",
+    "see": "The two of them just ahead of you"
+   },
+   {
+    "place": "street",
+    "s": 3.6,
+    "word": "spicy",
+    "see": "Björn burns his mouth. Kaew doesn't look round",
+    "photo": "noodles"
+   },
+   {
+    "place": "door",
+    "s": 3.2,
+    "word": "closed",
+    "see": "A shake of the head",
+    "drop": true
+   },
+   {
+    "place": "street",
+    "s": 3.4,
+    "word": "there",
+    "see": "She's already pointing at the next one"
+   },
+   {
+    "place": "door2",
+    "s": 3.8,
+    "word": "open",
+    "see": "Red light falls across the three of you"
+   },
+   {
+    "place": "club-above",
+    "s": 4.4,
+    "word": "music",
+    "see": "The crowd closes round you",
+    "photo": "club"
+   }
+  ],
+  "home": [
+   {
+    "place": "cab-rear",
+    "s": 5,
+    "word": "go-home",
+    "see": "The club shrinks in the back window"
+   },
+   {
+    "place": "cab-side",
+    "s": 5.6,
+    "word": "night",
+    "see": "Street lights slide over the seat between you",
+    "photo": "lights"
+   },
+   {
+    "place": "cab-shop",
+    "s": 5,
+    "word": "wait",
+    "see": "You run out with a small bag. They're laughing"
+   },
+   {
+    "place": "cab-hands",
+    "s": 5,
+    "word": "see-you",
+    "see": "Two hands on the seat",
+    "tame": "Asleep on your shoulder"
+   },
+   {
+    "place": "lift",
+    "s": 4.6,
+    "word": "sleep",
+    "see": "The lift doors close"
+   }
+  ]
+ },
+ "cast": {
+  "shy": {
+   "f": [
+    "Mint",
+    "มิ้นท์"
+   ],
+   "m": [
+    "Nont",
+    "นนท์"
+   ]
+  },
+  "bold": {
+   "f": [
+    "View",
+    "วิว"
+   ],
+   "m": [
+    "Beam",
+    "บีม"
+   ]
+  },
+  "jonas": [
+   "Björn",
+   ""
+  ],
+  "kaew": [
+   "Kaew",
+   "แก้ว"
+  ],
+  "fern": [
+   "Fern",
+   "เฟิร์น"
+  ]
+ }
+}

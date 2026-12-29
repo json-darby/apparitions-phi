@@ -129,12 +129,12 @@ function Run({ ts, again }: { ts: TopicStep | null; again: () => void }) {
   // the answer goes with its question: left for the effect, the next one would be drawn once with this one's answer
   const go = () => { setAns(null); setPicks([]); setTyped(''); setAt((n) => n + 1); };
   const title = ts ? `${ts.topic.title} · Hear` : 'By ear';
-  const frame = { title, parent, n: at, total: queue.length, face };
+  const frame = { title, parent, n: at, total: queue.length, face, className: 'ears' };
   const l0 = lines[0];
 
   if (step.t === 'look') {
     return (
-      <Shell {...frame} className="look" right="New word" foot={<Next onNext={() => { meet(step.id); go(); }} note="You’ll be asked for this one in a moment." label="Got it" />}>
+      <Shell {...frame} className="ears look" right="New word" foot={<Next onNext={() => { meet(step.id); go(); }} note="You’ll be asked for this one in a moment." label="Got it" />}>
         <div className="stall-look">
           <FitText className="thai-xl" lang="th" min={24}><ThaiLine thai={l0.req.thai} /></FitText>
           <FitText className="roman" min={12}>{l0.req.roman ?? ''}</FitText>

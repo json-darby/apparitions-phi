@@ -67,6 +67,25 @@ def weld(s):
     bm = bmesh.new(); bm.from_mesh(s.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.00004); bm.to_mesh(s.data); bm.free()
 
 
+def silvered(A, J, k, much):
+    """black hair that has begun to go grey: a few silver hairs at the temples, over the ears and along the parting, and none anywhere else"""
+    A = A.copy(); mid = np.array([0, J["head"].y + .012 * k, J["head"].z + .062 * k]); q = (A[:, :3] - mid) / k; b = lambda c, r: np.exp(-(((np.abs(q[:, 0]) - c[0]) / r[0]) ** 2 + ((q[:, 1] - c[1]) / r[1]) ** 2 + ((q[:, 2] - c[2]) / r[2]) ** 2))
+    g = np.clip(np.maximum.reduce([b((.068, -.060, -.005), (.030, .030, .034)), .75 * b((.072, -.020, -.010), (.030, .035, .028)), .50 * b((.012, -.070, .085), (.016, .045, .040)), .85 * b((.034, -.074, .074), (.016, .026, .030)) * (q[:, 0] > 0)]) * much, 0, 1)[:, None]
+    A[:, 11:14] = np.array([.024, .0195, .018]) * (1 - g) + np.array([.120, .114, .110]) * g; return A
+
+
+def studs(o, head, k):
+    """a small gold ball in each ear"""
+    out = []; E = np.array([o.data.vertices[int(i)].co[:] for i in body.ids(o, "ears")]); n, m = 10, 7; r = .0024 * k; pt = lambda i, j: np.array([np.sin(i / m * np.pi) * np.cos(j / n * 2 * np.pi), np.sin(i / m * np.pi) * np.sin(j / n * 2 * np.pi), np.cos(i / m * np.pi)])
+    for s in (-1, 1):
+        e = E[E[:, 0] * s > 0]; low = e[e[:, 2] < e[:, 2].min() + .009 * k]; c = np.array([s * (np.abs(low[:, 0]).max() + .0002), np.median(low[:, 1]), e[:, 2].min() + .0062 * k])
+        for i in range(m):
+            for j in range(n):
+                q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)]
+                for z in (0, 1, 2, 0, 2, 3): u = q[z]; out.append([*(c + u * r), *u, *u, 0, 0, .62, .36, .085, 2.6, head, 0, 0, 0, 1, 0, 0, 0])
+    A = np.array(out, "<f4").reshape(-1, 3, 23); f = np.linalg.norm(np.cross(A[:, 1, :3] - A[:, 0, :3], A[:, 2, :3] - A[:, 0, :3]), axis=1) > 1e-10; return A[f].reshape(-1, 23)
+
+
 def carve(g, keep, ratio, factor=6, mirror=True):
     """cut a part into planes. keep: per point, 1 holds its detail, 0 becomes clean facets"""
     c = g.copy(); c.data = g.data.copy(); bpy.context.collection.objects.link(c); c.modifiers.clear(); vg = c.vertex_groups.new(name="keep")
@@ -175,7 +194,7 @@ def person(n, p=None):
             if nm[w.group] in at: W[v, at[nm[w.group]]] += w.weight
     i4 = np.argsort(-W, 1)[:, :4]; w4 = np.take_along_axis(W, i4, 1); w4 /= np.maximum(w4.sum(1, keepdims=True), 1e-6); parts.append(("head", np.c_[co[V], no[V], no[V], uv.reshape(-1, 2), np.ones((len(V), 3)), np.repeat(np.where(fine, .3, 0), 3), i4[V], w4[V]].astype("<f4")))
     g = planes.cap(o, J, p)
-    if g: d, names = carve(g, np.zeros(len(g.data.vertices)), .42, 0, True); parts.append(("cap", pack(d, names, bones, 2.4, np.array(skin.HAIR[p["hair"]["colour"]]) * .8)))
+    if g: d, names = carve(g, np.zeros(len(g.data.vertices)), 1. if p["hair"].get("sheet") else .42, 0, True); parts.append(("cap", pack(d, names, bones, 2.4, np.array(skin.HAIR[p["hair"]["colour"]]) * .8)))
     g = planes.grow(o, J, p, [x for x in worn if x.name.startswith("top")])
     if g:
         a, b = J["neck"].z, J["head"].z
@@ -193,6 +212,8 @@ def person(n, p=None):
                 q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)]
                 for z in ((0, 1, 2, 0, 2, 3) if i else (0, 1, 2)): u = q[z]; out.append([*(c + u * R), *u, *u, u[0], u[2], *skin.IRIS[p["eyes"]], 3, at["head"], 0, 0, 0, 1, 0, 0, 0])
         parts.append(("eye", np.array(out, "<f4")))
+    if p["hair"].get("silver"): parts = [(a, silvered(q, J, k, p["hair"]["silver"])) if a in ("cap", "hair") else (a, q) for a, q in parts]
+    if p["hair"].get("studs"): parts.append(("studs", studs(o, at["head"], k)))
     wide, layer = 1 + .06 * (1 - p["lean"]["frame"]) + .20 * (p["build"].get("muscle", .5) - .5) + .35 * max(0, p["build"]["weight"] - .4), 0
     for i, (a, b) in enumerate(parts):
         if a in ("skin", "top"): layer += a == "top"; parts[i] = (a, shoulders.shape(b, bones, J, k, wide, .0 if a == "skin" else .007 + .004 * layer).astype("<f4"))

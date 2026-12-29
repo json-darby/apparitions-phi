@@ -387,7 +387,7 @@ export default function NewItems() {
             className={`np-who ${handed ? 'off' : ''}`}
           />
           {art.mode === 'word' && !reducedMotion && (
-            <FaceToWord key={art.cue} who={art.who} thai={cur.item ? sayForm(cur.item, settings.identity).thai : cur.thai} colour={colour} onFace={() => setHandOver({ cue: art.cue, at: 'on' })} style={{ position: 'absolute', inset: 0, opacity: handed ? 1 : 0, transition: 'opacity 0.2s linear' }} />
+            <FaceToWord key={art.cue} who={art.who} thai={cur.item ? sayForm(cur.item, settings.identity).thai : cur.thai} colour={colour} back onDone={() => setArt((a) => (a.mode === 'word' ? { ...a, mode: 'idle', cue: a.cue - 1 } : a))} onFace={() => setHandOver({ cue: art.cue, at: 'on' })} style={{ position: 'absolute', inset: 0, opacity: handed ? 1 : 0, transition: 'opacity 0.2s linear' }} />
           )}
         </>
       )}
@@ -410,13 +410,14 @@ export default function NewItems() {
 
   const hookBlock = <HookBlock shown={cur} />;
   // a landscape tablet has the width for a side panel with the hook; portrait keeps it on the card, as phones do
-  const hookInPanel = (device === 'tablet' && w > h) || (device === 'desktop' && !replay);
+  const hookInPanel = (device === 'tablet' && w > h && !cur.item) || (device === 'desktop' && !replay);
   // on a phone a word's hook comes before the polite forms, so it is seen without scrolling
-  const hookInFace = device === 'phone' && !!cur.item;
+  const hookInFace = device !== 'desktop' && !!cur.item;
 
   const main = (
     <div
       className="stack gap-4 fade-in np-card"
+      data-kind={cur.kind}
       key={cur.ref}
       onPointerDown={(e) => {
         if (e.pointerType === 'touch') swipe.current = { x: e.clientX, y: e.clientY };
@@ -490,7 +491,7 @@ export default function NewItems() {
         n={replay ? 1 : at}
         total={shown.length}
         left={replay ? 'Replay' : peek ? `Day ${peekDay} · peek ${at + 1} of ${shown.length}` : `New · ${at + 1} of ${shown.length}`}
-        right={peeked.has(cur.ref) ? 'Seen in a sneak peek' : cur.kind === 'item' ? cur.item?.theme : cur.kind}
+        right={peeked.has(cur.ref) ? 'Seen in a sneak peek' : cur.kind === 'item' ? (cur.item?.theme === 'tonepairs' ? 'tone pairs' : cur.item?.theme) : cur.kind}
       />
       {main}
       {nav}
@@ -620,6 +621,7 @@ function PatternFace({ pattern, voices }: { pattern: Pattern; voices: ReactNode 
 
 function HookBlock({ shown }: { shown: Shown }) {
   const { engine } = useApp();
+  const phone = useDevice().device !== 'desktop';
   const hook = engine.hookFor(shown.ref);
   const text =
     hook ??
@@ -633,7 +635,7 @@ function HookBlock({ shown }: { shown: Shown }) {
       <Label>Memory hook</Label>
       {/* three lines kept for every hook, short or long */}
       {text ? (
-        <FitText as="p" className="body hook" lines={3} min={11} valign="top">{text}</FitText>
+        <FitText as="p" className="body hook" lines={shown.item && phone ? 2 : 3} min={12} valign="top">{text}</FitText>
       ) : (
         <FitText as="p" className="small" lines={3} min={10} valign="top">No hook yet. Make one up as you go; your own sticks best.</FitText>
       )}

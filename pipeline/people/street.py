@@ -4,7 +4,7 @@ import copy, json, os, sys, time, zlib
 sys.path.insert(0, os.path.dirname(__file__)); import bpy, numpy as np, body, cast, export, features, join, planes, recipe, skin
 from mathutils.bvhtree import BVHTree
 OUT = sys.argv[-1]; TO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../app/public/packs/people"))
-KIND = {0: 0, .3: 1, 1: 2, 1.2: 8, 1.4: 3, 2: 4, 2.05: 5, 2.4: 6, 3: 7}; TONES = [[238, 204, 184], [224, 180, 150], [203, 152, 116], [164, 111, 78], [104, 66, 46], [60, 38, 29]]
+KIND = {0: 0, .3: 1, 1: 2, 1.2: 8, 1.4: 3, 2: 4, 2.05: 5, 2.4: 6, 2.6: 9, 3: 7}; TONES = [[238, 204, 184], [224, 180, 150], [203, 152, 116], [164, 111, 78], [104, 66, 46], [60, 38, 29]]
 C = dict(navy=(.030, .062, .235), black=(.012, .012, .014), white=(.66, .67, .68), cream=(.60, .55, .44), green=(.022, .11, .045), sky=(.16, .36, .60), red=(.42, .02, .02), rose=(.60, .16, .24), gold=(.55, .32, .06), plum=(.14, .025, .12), orange=(.80, .17, .015), denim=(.045, .095, .20), pale=(.22, .33, .48), sand=(.36, .27, .16), grey=(.16, .17, .18), teal=(.02, .20, .22), mint=(.30, .56, .44), brown=(.075,.040,.026), lilac=(.36, .28, .55), pink=(.72, .10, .30), khaki=(.17, .15, .08), olive=(.07, .085, .03))
 
 
@@ -101,7 +101,7 @@ def person(n):
     if n in cast.CAST:
         p = cast.person(n)
         if p["gender"] == "woman": p["body"] = {k: W.get(k, 0) for k in p["body"]}; p["build"].update(bust=.62, proportions=.72); p["wear"] = [dainty(w) for w in p["wear"]]; p["hair"]["style"] = p["hair"]["style"] if features.traced(n) else {"low_bun": "waves"}.get(p["hair"]["style"], p["hair"]["style"])
-        p["true"] = ([(n, 1.0)], ()); solved(p, n); features.give(p, n); return p, n
+        p["true"] = ([(n, 1.0)], ()); solved(p, n); p["fit"] = list(p["fit"]) + list(cast.CAST[n].get("more", ())); features.give(p, n); return p, n
     base, mix, role, gender, frm, age, cm, tone, hair, colour, wear, x = CROWD[n]; mix = features.W[n][0]; base = "theo" if x.get("african") else features.W[n][6] if features.W[n][6] in cast.CAST else base; r = np.random.default_rng(sum(map(ord, n)) * 77); fem = gender in (F, "trans_woman"); mid = gender == "nonbinary"
     p = recipe.person(sum(map(ord, n)) * 13, role=role, gender=gender, ancestry=frm, age=age, skin=tone, frame=x.get("frame", .95 if fem else .5 if mid else .04), face=.92 if fem else .5 if mid else .10, style=.94 if fem else .5 if mid else .10, move=float(r.uniform(.78, .92) if fem else .5 if mid else r.uniform(.08, .24)))
     old = [(w[0], dict(w[1], slack=min(w[1]["slack"], .30)), *w[2:]) if w[0] == "top" and not fem else dainty(w) if fem else w for w in wear]  # a man's shirt drops straight from the chest
@@ -234,11 +234,13 @@ def one(n):
     blob, at, lod = [], 0, []
     # the closest version carries the face rig: the points that can move come first, and an older reader still sees a body
     import face_rig
-    F_ = np.load(skin.WORK + "/std.npz")["T"]; eye_ = np.concatenate([A for a, A in parts if a == "eye"]); vs[0], ix[0], rig_, morph = face_rig.pack(vs[0], ix[0], eye_, co, p["race"], F_, lambda *a: print("STREET", n, *a))
+    F_ = np.load(skin.WORK + "/std.npz")["T"]; eye_ = np.concatenate([A for a, A in parts if a == "eye"]); vs[0], ix[0], rig_, morph = face_rig.pack(vs[0], ix[0], eye_, co, p["race"], F_, lambda *a: print("STREET", n, *a), own=n)
+    import drape; fold_, folds = drape.pack(n, vs, ix, rig_["n"]) if drape.ready(n) else (None, b"")  # the two friends' shirts are cloth: how it lies wherever an arm goes
     for q, f in zip(vs, ix):
         a, b = q.tobytes(), f.tobytes(); b += b"\0" * (-len(b) % 4); lod.append(dict(v=at, nv=len(q), i=at + len(a), ni=int(f.size))); blob += [a, b]; at += len(a) + len(b)
     pal = np.c_[(NP * 127).round(), np.zeros(256)].astype("i1").tobytes(); blob.append(pal); rig_["at"] = at + len(pal); blob.append(morph)
-    h = json.dumps(dict(name=n, base=list(cast.CAST).index(base), person=head["person"], bones=[dict(name=b["name"], parent=b["parent"], head=[round(v, 5) for v in b["head"]], tail=[round(v, 5) for v in b["tail"]]) for b in head["bones"]], head=head["head"], tall=p["cm"] / 100, wear=[[w[0], [round(float(v), 4) for v in w[2]]] for w in p["wear"]], hair=p["hair"]["style"], shoe=next(w[1] for w in p["wear"] if w[0] == "shoes"), lod=lod, pal=at, face=rig_)).encode(); h += b" " * (-len(h) % 4); os.makedirs(TO, exist_ok=True); z = zlib.compressobj(9, zlib.DEFLATED, -15); raw = z.compress(np.uint32(len(h)).tobytes() + h + b"".join(blob)) + z.flush(); open(f"{TO}/{n}.bin", "wb").write(raw); print("STREET", n, [(len(q), len(f)) for q, f in zip(vs, ix)], "KB", len(raw) // 1024, round(time.time() - t0, 1), "s", flush=True)
+    if fold_: pad = -len(morph) % 4; blob += [b"\0" * pad, folds]; fold_["at"] = at + len(pal) + len(morph) + pad
+    h = json.dumps(dict(name=n, base=list(cast.CAST).index(base), person=head["person"], bones=[dict(name=b["name"], parent=b["parent"], head=[round(v, 5) for v in b["head"]], tail=[round(v, 5) for v in b["tail"]]) for b in head["bones"]], head=head["head"], tall=p["cm"] / 100, wear=[[w[0], [round(float(v), 4) for v in w[2]]] for w in p["wear"]], hair=p["hair"]["style"], shoe=next(w[1] for w in p["wear"] if w[0] == "shoes"), lod=lod, pal=at, face=rig_, **(dict(fold=fold_) if fold_ else {}))).encode(); h += b" " * (-len(h) % 4); os.makedirs(TO, exist_ok=True); z = zlib.compressobj(9, zlib.DEFLATED, -15); raw = z.compress(np.uint32(len(h)).tobytes() + h + b"".join(blob)) + z.flush(); open(f"{TO}/{n}.bin", "wb").write(raw); print("STREET", n, [(len(q), len(f)) for q, f in zip(vs, ix)], "KB", len(raw) // 1024, round(time.time() - t0, 1), "s", flush=True)
 
 
 if __name__ == "__main__":

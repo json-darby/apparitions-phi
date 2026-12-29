@@ -107,7 +107,7 @@ def hairline(P, kind, lop=0.):
 
 
 # where a sideburn ends (metres up the head: 1.370 is level with the hole of the ear, 1.395 its top) and how far its front edge stands forward of the usual, read off their portraits
-BURN = dict(fah=(1.392, 0), pim=(1.391, .001), mai=(1.392, 0), nok=(1.389, .002), ton=(1.380, .001), bank=(1.371, .002), lek=(1.384, -.001), theo=(1.366, .001))
+BURN = dict(fah=(1.392, 0), pim=(1.391, .001), mai=(1.392, 0), nok=(1.402, -.003), ton=(1.380, .001), bank=(1.371, .002), lek=(1.384, -.001), theo=(1.366, .001))
 
 
 def burn_of(name, fem):
@@ -147,7 +147,7 @@ CAST_LINE = dict(ploy="ploy_own", fah="round", pim="pim_own", mai="mai_own", nok
 # how each kind of eye is made up of lid: how high the lid folds and how deep (0: a single lid, no fold), how thick the lash roots look, how long the lashes are. Millimetres
 LID = dict(almond=dict(high=2.8, crease=.68, line=.42, lash=2.1), round=dict(high=3.4, crease=.78, line=.40, lash=2.5), mono=dict(high=1.4, crease=.08, line=.34, lash=1.4), fox=dict(high=2.5, crease=.64, line=.52, lash=2.3), hooded=dict(high=1.8, crease=.62, line=.46, lash=1.6),
            soft=dict(high=2.9, crease=.42, line=.34, lash=1.9), deep=dict(high=4.3, crease=.92, line=.44, lash=2.2), narrow=dict(high=1.9, crease=.40, line=.38, lash=1.5), set_wide=dict(high=3.1, crease=.66, line=.40, lash=2.2))
-CAST_LID = dict(ploy=dict(high=3.0, crease=.62, line=.92, lash=2.8), fah=dict(high=2.4, crease=.60, line=.46, lash=2.4), pim=dict(high=2.7, crease=.82, line=.48, lash=2.5), mai=dict(high=2.5, crease=.78, line=.44, lash=2.2), nok=dict(high=1.8, crease=.80, line=.30, lash=1.5),
+CAST_LID = dict(ploy=dict(high=3.0, crease=.62, line=.92, lash=2.8), fah=dict(high=2.4, crease=.60, line=.46, lash=2.4), pim=dict(high=2.7, crease=.82, line=.48, lash=2.5), mai=dict(high=2.5, crease=.78, line=.44, lash=2.2), nok=dict(high=1.8, crease=.80, line=.52, lash=2.0),
                 ton=dict(high=1.8, crease=.58, line=.30, lash=1.3), theo=dict(high=3.3, crease=.74, line=.34, lash=1.7), bank=dict(high=1.9, crease=.76, line=.32, lash=1.5), lek=dict(high=2.1, crease=.78, line=.32, lash=1.5))  # the nine with a portrait: read off it
 
 

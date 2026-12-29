@@ -1,6 +1,7 @@
 // Settings: speaking identity, daily minutes, trip date, 18+, motion,
 // romanisation, desktop drills. Plus backup, reset and the 30-day simulator.
 
+import { load as loadTale, save as saveTale } from '../night/story/kept';
 import { useEffect, useState } from 'react';
 import initSqlJs from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url';
@@ -180,6 +181,7 @@ export default function Settings() {
       <Line title="18+ content" note="After Hours and nightlife words, non-explicit">
         <Toggle label="18+ content" on={s.adult} onChange={(v) => set({ adult: v })} />
       </Line>
+      <WhoYouMeet />
       <Line title="Fading romanisation" note="Fades as each word gets stronger. Tap to see it">
         <Toggle label="Fading romanisation" on={s.romanFade} onChange={(v) => set({ romanFade: v })} />
       </Line>
@@ -273,5 +275,19 @@ export default function Settings() {
         <Label>APPARITIONS: PHI · build {__BUILD__}</Label>
       </div>
     </Screen>
+  );
+}
+
+/** The story in the ride: who it introduces you to. Only once it has begun; before that it asks you itself */
+function WhoYouMeet() {
+  const { store } = useApp();
+  const [k, setK] = useState(() => loadTale(store));
+  if (!k) return null;
+  const now = k.choice.friends ? 'x' : k.choice.meet;
+  const pick = (v: string) => { const n = { ...k, choice: { ...k.choice, meet: v === 'm' ? 'm' as const : v === 'f' ? 'f' as const : k.choice.meet, friends: v === 'x' } }; saveTale(store, n); setK(n); };
+  return (
+    <Line title="Two nights: who you meet" note="The story in the night ride. Everybody in it is made up">
+      <Seg label="Who you meet" value={now} onChange={pick} options={[{ v: 'f', label: 'A woman' }, { v: 'm', label: 'A man' }, { v: 'x', label: 'Friends' }]} />
+    </Line>
   );
 }

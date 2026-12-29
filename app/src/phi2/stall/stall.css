@@ -181,3 +181,32 @@
 .stall-foot .btn-row > :only-child { flex: 1; width: 100%; }
 
 /* meeting a word: the face keeps the size it has when the question comes, so it never grows or shrinks between the two */
+
+/* By ear, at any size and either way up. As on a word card, everything is counted in --u, a pixel on a 360 by 700
+   screen, and the face takes whatever is left */
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears { --u: min(100vw / 360, 100dvh / 700); }
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stage { padding-bottom: calc(10 * var(--u) + env(safe-area-inset-bottom)); }
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall { flex: 1 1 auto; align-items: stretch; padding-top: 0; }
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-work { min-height: 0; width: 100%; max-width: calc(480 * var(--u)); margin-inline: auto; }
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-look { --t-thai-xl: clamp(48px, calc(72 * var(--u)), 190px); gap: calc(5 * var(--u)); padding-top: calc(4 * var(--u)); }
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-look .roman { font-size: clamp(18px, calc(22 * var(--u)), 48px); color: var(--fg); } :is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-look .h-m { font-size: clamp(21px, calc(26 * var(--u)), 58px); }
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-replay .pill { height: clamp(36px, calc(36 * var(--u)), 60px); min-height: 0; font-size: clamp(14px, calc(15 * var(--u)), 24px); padding-inline: calc(18 * var(--u)); }
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-look .stall-replay { margin-top: calc(6 * var(--u)); }
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-foot { margin-top: 0; padding-top: calc(12 * var(--u)); min-height: calc(90 * var(--u)); justify-content: flex-end; }
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-foot .pill.big { height: clamp(46px, calc(54 * var(--u)), 80px); min-height: 0; font-size: clamp(17px, calc(18 * var(--u)), 28px); }
+/* four words that sound alike: read by their script, so it is the biggest thing on the line */
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-line { min-height: clamp(48px, calc(54 * var(--u)), 96px); }
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-lines.close .stall-line > .thai { font-size: clamp(23px, calc(28 * var(--u)), 54px); line-height: 1.35; } :is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-lines.close .stall-line > .roman { font-size: clamp(15px, calc(17 * var(--u)), 30px); color: var(--fg); }
+@media (orientation: portrait) {
+  :is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall { flex-direction: column; gap: 0; }
+  :is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-face { flex: 1 1 0; width: 100%; height: auto; min-height: 120px; }
+  :is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-work { flex: none; }
+}
+@media (orientation: landscape) {
+  :is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears { --u: min(100vw / 720, 100dvh / 400); }
+  :is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall { flex-direction: row; gap: calc(20 * var(--u)); }
+  :is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-face { flex: 1 1 0; height: auto; min-height: 0; }
+  :is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-work { flex: 0 0 54%; justify-content: center; }
+}
+.device-desktop .stall-screen.ears { --u: min((100vw - 260px) / 700, 100dvh / 560); }
+:is(.device-phone, .device-tablet, .device-desktop) .stall-screen.ears .stall-foot .small { font-size: clamp(13px, calc(14 * var(--u)), 22px); }

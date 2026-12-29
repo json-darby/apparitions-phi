@@ -123,22 +123,14 @@ export const GRID: GridData = {
    "adult": false,
    "needs": [],
    "refs": [
+    "item:near",
+    "item:far",
     "item:shirt",
-    "item:dog",
-    "item:horse",
-    "item:tiger",
     "item:white",
-    "item:galangal",
+    "item:mai-new",
     "item:value-or-fee",
-    "item:trade",
-    "item:leg",
-    "item:mat",
-    "item:unlucky",
-    "item:forest",
-    "item:rice-field",
     "item:face",
-    "item:younger-aunt",
-    "item:thick"
+    "item:dog"
    ],
    "scenes": [],
    "order": 0
@@ -229,10 +221,18 @@ export const GRID: GridData = {
    "adult": false,
    "needs": [],
    "refs": [
-    "item:mai-new",
     "item:mai-wood",
-    "item:far",
-    "item:near"
+    "item:tiger",
+    "item:horse",
+    "item:unlucky",
+    "item:mat",
+    "item:forest",
+    "item:younger-aunt",
+    "item:thick",
+    "item:trade",
+    "item:leg",
+    "item:galangal",
+    "item:rice-field"
    ],
    "scenes": [],
    "order": 3

@@ -120,6 +120,25 @@
 /* quick check: the question box holds a two-line meaning or the play row, same size either way */
 .qc-prompt { height: calc(2 * 0.95 * var(--h-l) + 26px); margin-bottom: var(--s4); display: flex; flex-direction: column; gap: 10px; }
 .qc-fb { margin-top: 14px; }
+/* The quick check, the same way: the answers share whatever height the question leaves them, and their words grow with the screen */
+:is(.device-phone, .device-tablet, .device-desktop) .stage:has(> .qc-prompt) { --u: min(100vw / 360, 100dvh / 700); padding-bottom: calc(6 * var(--u) + env(safe-area-inset-bottom)); }
+.device-desktop .stage:has(> .qc-prompt) { --u: min((100vw - 260px) / 640, 100dvh / 740); }
+:is(.device-phone, .device-tablet, .device-desktop) .stage:has(> .qc-prompt) > .run-rail { margin-bottom: calc(18 * var(--u)); }
+:is(.device-phone, .device-tablet, .device-desktop) .qc-prompt { height: auto; min-height: calc(82 * var(--u)); flex: none; margin-bottom: calc(12 * var(--u)); }
+:is(.device-phone, .device-tablet, .device-desktop) .qc-prompt + .choices { flex: 1 1 auto; min-height: 0; }
+:is(.device-phone, .device-tablet, .device-desktop) .qc-prompt + .choices .choice { flex: 1 1 0; height: auto; min-height: 46px; max-height: calc(104 * var(--u)); }
+:is(.device-phone, .device-tablet, .device-desktop) .qc-prompt + .choices .choice-main { font-size: clamp(17px, calc(20 * var(--u)), 34px); } :is(.device-phone, .device-tablet, .device-desktop) .qc-prompt + .choices .choice-main.thai { font-size: clamp(24px, calc(32 * var(--u)), 58px); }
+:is(.device-phone, .device-tablet, .device-desktop) .qc-fb { flex: none; margin-top: calc(10 * var(--u)); font-size: clamp(14px, calc(15 * var(--u)), 24px); }
+:is(.device-phone, .device-tablet, .device-desktop) .stage:has(> .qc-prompt) > .learn-foot { flex: none; margin-top: 0; padding-top: calc(8 * var(--u)); gap: calc(2 * var(--u)); } :is(.device-phone, .device-tablet, .device-desktop) .stage:has(> .qc-prompt) > .learn-foot .pill { height: clamp(42px, calc(46 * var(--u)), 66px); min-height: 0; font-size: clamp(15px, calc(15 * var(--u)), 24px); }
+:is(.device-phone, .device-tablet, .device-desktop) .stage:has(> .qc-prompt) > .learn-foot .textlink { min-height: 40px; padding: 4px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  :is(.device-phone, .device-tablet) .stage:has(> .qc-prompt) { --u: min(100vw / 780, 100dvh / 370); } :is(.device-phone, .device-tablet) .stage:has(> .qc-prompt) > .run-rail { margin-bottom: 4px; } :is(.device-phone, .device-tablet) .stage:has(> .qc-prompt) { padding-bottom: env(safe-area-inset-bottom); }
+  :is(.device-phone, .device-tablet) .qc-prompt { min-height: 0; gap: 2px; margin-bottom: 5px; } :is(.device-phone, .device-tablet) .qc-prompt .iconbtn { width: 44px; height: 44px; }
+  :is(.device-phone, .device-tablet) .qc-prompt + .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(44px, 1fr); gap: 6px; } :is(.device-phone, .device-tablet) .qc-prompt + .choices .choice { min-height: 44px; }
+  :is(.device-phone, .device-tablet) .qc-fb { --fit-lines: 1 !important; margin-top: 2px; }
+  :is(.device-phone, .device-tablet) .stage:has(> .qc-prompt) > .learn-foot { flex-direction: row; align-items: center; padding-top: 2px; gap: 14px; } :is(.device-phone, .device-tablet) .stage:has(> .qc-prompt) > .learn-foot .btn-row { flex: 1; }
+}
+
 
 /* checkpoint: question, answer area and verdict line, each one size for every kind of task */
 .cp-prompt {
@@ -213,6 +232,53 @@
 /* a phone's card is as tall as its words; the face above it takes what is left */
 .device-phone .np-rest { height: auto; }
 .device-phone .np-face { gap: 10px; }
+/* A word card, at any size and either way up. One unit, --u, is a pixel on a 360 by 700 screen and grows and
+   shrinks with the real one, whichever of its sides runs out first; type, gaps and buttons are counted in it. The face is
+   given no size at all: it takes everything the words leave. Nothing here knows any device */
+:is(.device-phone, .device-tablet, .device-desktop) .stage:has(> .np-card[data-kind='item']) { --u: min(100vw / 360, 100dvh / 700); padding-bottom: calc(8 * var(--u) + env(safe-area-inset-bottom)); }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] {
+  --t-thai-xl: clamp(38px, calc(58 * var(--u)), 150px); --h-l: clamp(21px, calc(27 * var(--u)), 58px);
+  flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; gap: calc(6 * var(--u)); text-align: center;
+}
+/* the drawing keeps a margin round a face: it reaches up under the bar and down to the script, so that the face itself fills the room */
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .np-art { flex: 1 1 0; height: auto; min-height: 112px; margin: calc(-44 * var(--u)) 0 calc(-22 * var(--u)); pointer-events: none; }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .np-face { flex: none; width: 100%; max-width: calc(480 * var(--u)); margin-inline: auto; gap: calc(8 * var(--u)); }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .np-script { order: -2; height: auto; }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .np-script .roman { margin-top: calc(5 * var(--u)); font-size: clamp(16px, calc(19 * var(--u)), 40px); color: var(--fg); }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] h1.h-l { --fit-lines: 1 !important; }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .np-voices > .label, :is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .np-face .label:not(.tone-cell .label) { display: none; }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .voices .pill { height: clamp(36px, calc(36 * var(--u)), 58px); min-height: 0; font-size: clamp(13px, calc(14.5 * var(--u)), 23px); }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .np-rest { height: auto; gap: calc(7 * var(--u)); }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .np-shape { height: 46px; } :is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .tone-row { justify-content: center; } :is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .tone-syl { display: none; }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .hook.fit { border-left: 0; padding: 0; font-size: clamp(14.5px, calc(15.5 * var(--u)), 27px); line-height: 1.42; }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .np-example.fit { font-size: clamp(13px, calc(13.5 * var(--u)), 23px); line-height: 1.42; }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] :is(.hook, .np-example) > .fit-in { text-wrap: balance; }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .np-detail { gap: calc(4 * var(--u)); }
+:is(.device-phone, .device-tablet, .device-desktop) .stage:has(> .np-card[data-kind='item']) > .learn-foot.dock { margin-top: 0; padding-top: calc(16 * var(--u)); padding-bottom: calc(6 * var(--u)); }
+:is(.device-phone, .device-tablet, .device-desktop) .stage:has(> .np-card[data-kind='item']) > .learn-foot.dock .pill { height: clamp(42px, calc(44 * var(--u)), 66px); min-height: 0; font-size: clamp(15px, calc(15 * var(--u)), 24px); padding-block: 0; }
+:is(.device-phone, .device-tablet, .device-desktop) .stage:has(> .np-card[data-kind='item']) > .learn-foot.dock .btn-row { width: 100%; max-width: calc(480 * var(--u)); margin-inline: auto; }
+:is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .tone-row { --tone-w: calc(56 * var(--u)) !important; } :is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .np-shape { height: auto; } :is(.device-phone, .device-tablet, .device-desktop) .np-card[data-kind='item'] .tone-cell .label { font-size: clamp(11px, calc(11 * var(--u)), 17px); height: 1.45em; line-height: 1.45em; }
+/* a computer, or a big tablet on its side, has a menu and a list beside the card: the unit counts only what is left between them */
+.device-desktop .stage:has(> .np-card[data-kind='item']) { --u: min((100vw - 620px) / 400, 100dvh / 740); }
+/* on its side the face stands beside the words instead of over them */
+@media (orientation: landscape) {
+  :is(.device-phone, .device-tablet) .stage:has(> .np-card[data-kind='item']) { --u: min(100vw / 720, 100dvh / 400); }
+  :is(.device-phone, .device-tablet) .np-card[data-kind='item'].np-card { flex-direction: row; align-items: stretch; gap: calc(20 * var(--u)); }
+  :is(.device-phone, .device-tablet) .np-card[data-kind='item'] .np-art { height: auto; margin: calc(-24 * var(--u)) 0; min-height: 0; }
+  :is(.device-phone, .device-tablet) .np-card[data-kind='item'] .np-face { flex: 0 0 56%; justify-content: center; --t-thai-xl: clamp(36px, calc(50 * var(--u)), 130px); --h-l: clamp(20px, calc(23 * var(--u)), 50px); gap: calc(6 * var(--u)); }
+  :is(.device-phone, .device-tablet) .np-card[data-kind='item'] .np-script { height: auto; } :is(.device-phone, .device-tablet) .np-card[data-kind='item'] .np-rest { height: auto; margin-top: 0; }
+}
+/* and on a phone on its side there is room for three: the face, the word, and what helps you keep it */
+@media (orientation: landscape) and (max-height: 500px) {
+  :is(.device-phone, .device-tablet) .stage:has(> .np-card[data-kind='item']) { --u: min(100vw / 780, 100dvh / 370); }
+  :is(.device-phone, .device-tablet) .np-card[data-kind='item'].np-card { gap: calc(14 * var(--u)); }
+  :is(.device-phone, .device-tablet) .np-card[data-kind='item'] .np-face { flex: 0 0 70%; max-width: none; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: calc(18 * var(--u)); row-gap: calc(5 * var(--u)); --t-thai-xl: clamp(34px, calc(46 * var(--u)), 80px); --h-l: clamp(19px, calc(22 * var(--u)), 40px); }
+  :is(.device-phone, .device-tablet) .np-card[data-kind='item'] .np-script { grid-column: 1; grid-row: 2; } :is(.device-phone, .device-tablet) .np-card[data-kind='item'] h1.h-l { grid-column: 1; grid-row: 3; } :is(.device-phone, .device-tablet) .np-card[data-kind='item'] .np-voices { grid-column: 1; grid-row: 4; }
+  :is(.device-phone, .device-tablet) .np-card[data-kind='item'] .np-rest { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+  :is(.device-phone, .device-tablet) .np-card[data-kind='item'] .voices .pill { height: 36px; padding: 0 2px; font-size: 13px; }
+  :is(.device-phone, .device-tablet) .stage:has(> .np-card[data-kind='item']) > .learn-foot.dock { padding-top: calc(6 * var(--u)); padding-bottom: calc(2 * var(--u)); }
+  :is(.device-phone, .device-tablet) .stage:has(> .np-card[data-kind='item']) > .learn-foot.dock .pill { height: 42px; }
+}
 /* room under the script for a low vowel (พรุ่งนี้) before the romanisation */
 .device-phone .np-script { height: calc(var(--t-thai-xl) * 1.15 + 29px); }
 .device-phone .np-script .roman { margin-top: 8px; }

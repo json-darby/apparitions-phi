@@ -138,7 +138,7 @@ def cap(o, J, p):
     old = [v.co.copy() for v in bm.verts]
     if "coil" in s: move = crown(old, far, mid, s, k, .90)
     else:
-        h = CAP.get(st, .005); move = []; full = room(o, p, k) if not s.get("rope") and not s.get("only") else None; part_ = SLEEK.get(st, .96)
+        h = CAP.get(st, .005); move = []; full = room(o, p, k) if not s.get("rope") and not s.get("only") else None; part_ = SLEEK.get(st, .96) * (.86 if p["hair"].get("sheet") else 1)
         for v, a in zip(bm.verts, far):
             if parted(s): a = min(a, max(0, parting(v.co, mid, k)) * 1.6)
             high = (v.co.z - mid.z) / (.075 * k); f = min(1, a / ((.034 if s.get("len", 0) >= .3 else .022) * k)) ** .7
@@ -191,6 +191,102 @@ def whisk(o, k, p, shells):
     full = [math.exp(-((c.z - V[554][2] + .030 * k) / (.022 * k)) ** 2) * math.exp(-(c.x / (.036 * k)) ** 2) for c in co]; g = [float(skin.ss(0, .010, np.float64(max(0, a)))) for a in e]
     lift = [a * (.0010 + .0042 * f) * k if p["beard"] == "short_beard" else 0. for a, f in zip(g, full)]  # planes.whiskers has already filled the jaw out by this much
     shells([([c + m * (h + ln * k * a * (.25 + .75 * f) * (.45 + .75 * q) + .0004) for c, m, h, q, f in zip(co, nn, lift, full, g)], w) for a, w in ((.18, .10), (.45, .38), (.75, .66), (1.05, .92))], tr, [.12 + .95 * a for a in g])
+
+
+from close import HAIRLINE  # where the hair by the face lies on her portrait
+
+
+def tucked(o, J, p, k, mid, tree, r):
+    """a chin-length bob combed from a parting and tucked behind the ears: one body of hair from the parting to its ends, each half one sheet, strand beside strand, so there is never a join between the hair on the head and the hair that hangs.
+    By the face it follows the line it takes on the portrait. Over the head it lies on the cap; where the head turns under it lets go, is widest behind the ear, falls and turns in to the neck. Returns points, their numbers and faces with soft normals"""
+    import skin; g = cap(o, J, p); g.data.calc_loop_triangles(); T = BVHTree.FromPolygons([v.co.copy() for v in g.data.vertices], [t.vertices[:] for t in g.data.loop_triangles]); bpy.data.objects.remove(g); P, F, U, NN = [], [], [], []; ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1., max(0., (x - a) / (b - a)))); px = p["hair"].get("part", .010) * k
+    E = [o.data.vertices[int(i)].co for i in body.ids(o, "ears")]; ear = {sd: [e for e in E if e.x * sd > 0] for sd in (-1, 1)}; low = J["jaw"].z - .004 * k; nc, nr, n1 = 60, 32, 18; std = np.nan_to_num(np.load(skin.WORK + "/std.npz")["co"]); m_ = min(len(std), len(o.data.vertices)); std = std[:m_]; front_ = std[:, 1] < -.02; bi = np.zeros(m_, bool); bi[[i for i in body.ids(o, "body") if i < m_]] = True; bi &= front_
+    def out(u):
+        """how far out the hair is that way, from the middle of the head: on the cap, or on the skin where there is none"""
+        q = T.ray_cast(mid + u * .3 * k, -u, .3 * k)[0]; h = tree.ray_cast(mid + u * .3 * k, -u, .3 * k)[0]; return max((q - mid).length if q is not None else 0, (h - mid).length + .001 * k if h is not None else 0)
+    def spot(x, z): i = np.flatnonzero(bi); i = i[np.argsort((std[i, 0] - x) ** 2 + (std[i, 2] - z) ** 2)[:4]]; return sum((o.data.vertices[int(j)].co for j in i), Vector()) / 4
+    for sd in (-1, 1):
+        ez = max(e.z for e in ear[sd]); front = min(e.y for e in ear[sd]); back = max(e.y for e in ear[sd]); away = max(abs(e.x) for e in ear[sd]); wob = [r.uniform(0, 6.28) for _ in range(6)]
+        over_ear = Vector((sd * (away + .001 * k), front + .20 * (back - front), ez - .013 * k)); rim = [spot(x / 1000, z / 1000) for x, z in HAIRLINE[sd]] + [over_ear]; run = [0.]; [run.append(run[-1] + (b_ - a_).length) for a_, b_ in zip(rim, rim[1:])]
+        def edge(t): t *= run[-1]; j = min(len(rim) - 2, max(0, int(np.searchsorted(run, t)) - 1)); return (rim[j].lerp(rim[j + 1], (t - run[j]) / (run[j + 1] - run[j])) - mid).normalized()
+        sharp = edge; edge = lambda t: sum((sharp(min(1., max(0., t + q * .035))) for q in (-2, -1, 0, 1, 2)), Vector()).normalized()  # no corner where it turns back over the ear
+        f0 = math.atan2(over_ear.x * sd, -(over_ear.y - mid.y))
+        for lay in range(2):
+            G_ = []
+            for i in range(nc):
+                a = (i / (nc - 1)) ** .92  # 0 by the face, 1 down the middle of the back
+                S_ = (Vector((px, mid.y + (-.070 + .088 * min(1, a / .62)) * k, mid.z + .09 * k)) - mid).normalized(); az = f0 + (math.pi - f0) * ss(0, 1, a) ** .85; M_ = Vector((math.sin(az) * sd, -math.cos(az), (over_ear.z - mid.z) / (.088 * k))).normalized(); ang = S_.angle(M_); by = 1 - ss(0, .42, a); pts = []
+                for j in range(n1): t = j / (n1 - 1); u = (S_ * math.sin((1 - t) * ang) + M_ * math.sin(t * ang)) / math.sin(ang); u = (u * (1 - by) + edge(t) * by).normalized(); pts.append(mid + u * (out(u) + .013 * k * ss(.45, 1, t) * ss(.03, .22, a) * (1 - .6 * ss(.55, 1, a))))
+                e_ = pts[-1]; tuck = 1 - ss(0, .22, a); go = Vector((0, 1, 0)) * max(0, back - e_.y + .003 * k) * tuck; n2 = nr - n1; L = e_.z - low + (.010 * ss(.3, 1, a) - .0055 * math.sin(a * 17 + wob[0]) - .0050 * math.sin(a * 43 + wob[1]) - .0035 * math.sin(a * 97 + wob[4])) * k; rad = Vector((e_.x, e_.y - mid.y, 0)).normalized()  # set free: round the back of the ear, then down
+                for j in range(1, n2 + 1):
+                    t = j / n2; q = e_ + go * ss(0, .42, t) + rad * ((.013 * math.sin(math.pi * min(1, t * 1.4)) * ss(0, .1, a)) - (.024 - .006 * ss(.4, 1, a)) * ss(.34, 1.05, t) ** 1.2 - .010 * tuck * ss(0, .35, t) * (1 - ss(.45, .9, t))) * k + Vector((0, 0, -L * t)); at, nn, _i, d_ = tree.find_nearest(q); need = (.0050 + .004 * t) * k
+                    if (q - at).dot(nn) < need and d_ < .05: q = at + nn * need
+                    pts.append(q)
+                G_.append(pts)
+            for _ in range(5): G_ = [[(G_[max(0, i - 1)][j] + G_[i][j] * 2 + G_[min(nc - 1, i + 1)][j]) / 4 if 0 < i < nc - 1 else G_[i][j] for j in range(nr)] for i in range(nc)]
+            for _ in range(12): G_ = [[c[0]] + [c[j - 1] * .25 + c[j] * .5 + c[j + 1] * .25 for j in range(1, nr - 1)] + [c[-1]] for c in G_]
+            def normals(G):
+                N_ = []
+                for i in range(nc):
+                    row = []
+                    for j in range(nr): a_, b_ = G[min(nc - 1, i + 1)][j] - G[max(0, i - 1)][j], G[i][min(nr - 1, j + 1)] - G[i][max(0, j - 1)]; n_ = a_.cross(b_); n_ = n_.normalized() if n_.length > 1e-12 else Vector((0, 0, 1)); h = G[i][j] - mid; h.z *= .5 if j < n1 else 0.; row.append(-n_ if n_.dot(h) < 0 else n_)
+                    N_.append(row)
+                return N_
+            N_ = normals(G_)
+            for i in range(nc):
+                a = i / (nc - 1)
+                for j in range(nr): t = j / (nr - 1); q = G_[i][j]; clump = (math.sin(a * 31 + wob[2] + t * 2) + .7 * math.sin(a * 67 + wob[3] - t * 3)) * .0008 * ss(.2, 1, t); up = (.0016 + .0036 * ss(0, .22, t) * (.55 + .45 * ss(0, .10, a)) - .0026 * lay + clump * (1 if not lay else -1) + (.0050 if sd < 0 else .0020) * ss(0, .10, t) * ss(.62, .22, t) * (.35 + .65 * ss(0, .16, a)) * (1 - .8 * ss(.45, .9, a))) * k; at = T.find_nearest(q); low_ = (q - at[0]).dot(at[1]) if at[0] is not None and j < n1 else 0.; G_[i][j] = q + N_[i][j] * (up + max(0., -low_)); at, nn, _i, d_ = tree.find_nearest(G_[i][j]); G_[i][j] = G_[i][j] + nn * max(0., .0017 * k - (G_[i][j] - at).dot(nn)) if j < n1 and at is not None else G_[i][j]  # never under the cap nor the skin: smoothing cuts corners
+            for _ in range(3):  # the cap under it has flat sides: smooth over them, off the skin
+                G_ = [[(G_[max(0, i - 1)][j] + G_[i][j] * 2 + G_[min(nc - 1, i + 1)][j]) / 4 if 0 < i < nc - 1 else G_[i][j] for j in range(nr)] for i in range(nc)]; G_ = [[c[0]] + [c[j - 1] * .25 + c[j] * .5 + c[j + 1] * .25 for j in range(1, nr - 1)] + [c[-1]] for c in G_]
+                for i in range(nc):
+                    for j in range(n1): at, nn, _i, d_ = tree.find_nearest(G_[i][j]); G_[i][j] = G_[i][j] + nn * max(0., (.0017 + .0026 * ss(6, 11, j) * ss(14, 3, i)) * k - (G_[i][j] - at).dot(nn)) if at is not None else G_[i][j]  # and clear of the temple and the top of the ear, which came through it
+            N_ = normals(G_); b = len(P); top = G_ if not lay else top
+            for i in range(nc):
+                for j in range(nr): P.append(G_[i][j]); U.append((1.36 + .185 * (i + .37 * lay) / nc, 1.24 * j / (nr - 1)))
+            for i in range(nc - 1):
+                for j in range(nr - 1):
+                    for tri in (((i, j), (i, j + 1), (i + 1, j + 1)), ((i, j), (i + 1, j + 1), (i + 1, j))):
+                        c = [G_[x][y] for x, y in tri]; n_ = (c[1] - c[0]).cross(c[2] - c[0]); tri = tri if n_.dot(N_[i][j]) >= 0 else tri[::-1]; F.append(tuple(b + x * nr + y for x, y in tri)); NN.append([N_[x][y] for x, y in tri])
+        loose(o, k, mid, tree, r, sd, top, edge, (P, U, F, NN), ss)
+    return P, U, F, NN
+
+
+def loose(o, k, mid, tree, r, sd, G, edge, out_, ss):
+    """the hairs that keep a head of hair from being a cap: short ones growing out of the skin along the hairline and over into the hair, a few down on the forehead, some standing off the crown, thin ones before the ear, and ends that do not all agree.
+    Each is a strip half a millimetre wide that comes to a point"""
+    P, U, F, NN = out_; nc, nr = len(G), len(G[0])
+    def strand(pts, w):
+        b = len(P); n = len(pts); u0 = r.uniform(.72, 1.30)
+        for i, q in enumerate(pts):
+            t = i / (n - 1); d = (pts[min(n - 1, i + 1)] - pts[max(0, i - 1)]); h = (q - mid); h.z *= .5; h = h.normalized(); s_ = d.cross(h); s_ = s_.normalized() if s_.length > 1e-9 else Vector((1, 0, 0)); half = w * .5 * k * (1 - .80 * t ** 1.6) * (.55 + .45 * ss(0, .12, t))
+            P.extend((q - s_ * half, q + s_ * half)); U.extend(((u0, .12 + .86 * t), (u0 + .004, .12 + .86 * t))); nn = (d.normalized().cross(s_)); nn = nn if nn.dot(h) > 0 else -nn
+            if i:
+                for tri, ns in (((b + 2 * i - 2, b + 2 * i - 1, b + 2 * i + 1), (last, last, nn)), ((b + 2 * i - 2, b + 2 * i + 1, b + 2 * i), (last, nn, nn))):
+                    c = [P[x] for x in tri]; ok = (c[1] - c[0]).cross(c[2] - c[0]).dot(nn) >= 0; F.append(tri if ok else tri[::-1]); NN.append(list(ns if ok else ns[::-1]))
+            last = nn
+    def skin_(u, up):
+        h = tree.ray_cast(mid + u * .3 * k, -u, .3 * k)[0]; return (h if h is not None else mid + u * .09 * k) + u * up * k
+    into = lambda t: (G[max(1, int(nc * .16))][min(17, int(round(t * 17)))] - mid).normalized()
+    for n in range(90):  # along the hairline
+        t = r.random() ** 1.35 * .60; e = edge(t); back = into(t); wide = max(.01, e.angle(back)); f0 = -r.uniform(.0002, .0014 if n % 4 else .0026) / (.09 * wide); f1 = r.uniform(.008, .020) / (.09 * wide); go = r.uniform(.05, .22); lift = r.uniform(.0008, .0030); pts = []
+        for i in range(7): q = i / 6; f = f0 + (f1 - f0) * q ** .85; e_ = edge(min(1, t + go * q ** 1.4)); b_ = into(min(1, t + go * q ** 1.4)); u = (e_ + (b_ - e_) * f).normalized(); pts.append(skin_(u, .0003 + (.0040 + lift) * ss(0, .75, q)))
+        strand(pts, r.uniform(.00022, .00040))
+    for n in range(0):  # short ones that fall forward on to the forehead beside the parting
+        t = r.random() * .30; ln = r.uniform(.006, .014) / .09; dt = r.uniform(-.02, .10); pts = []
+        for i in range(6): q = i / 5; e_ = edge(max(0, t + dt * q)); b_ = into(max(0, t + dt * q)); a_ = (e_ - b_).normalized(); pts.append(skin_((e_ - a_ * .035 + a_ * (.035 + ln) * q).normalized(), .0040 * (1 - q) ** 1.5 + .0007))
+        strand(pts, r.uniform(.00030, .00045))
+    for n in range(26):  # standing off the crown
+        i = r.uniform(.04, .85) * (nc - 1); j0 = r.randrange(0, 7); ln = r.randrange(6, 12); di = r.uniform(-3, 5); hi = r.uniform(.0015, .0065); pts = []
+        for m in range(8): q = m / 7; j = min(nr - 1, int(j0 + ln * q)); c = G[int(min(nc - 1, max(0, i + di * q)))][j]; pts.append(c + (c - mid).normalized() * (.0012 + hi * math.sin(math.pi * min(1, q * 1.05) ** .8)) * k)
+        strand(pts, r.uniform(.00030, .00045))
+    for n in range(12):  # thin ones before the ear
+        e = edge(r.uniform(.70, .84)); ln = r.uniform(.016, .034) / .09; back = r.uniform(.0, .10); pts = []
+        for i in range(7): q = i / 6; u = (e + Vector((0, back * q, -ln * q))).normalized(); pts.append(skin_(u, .0008 + .0022 * (1 - q)))
+        strand(pts, r.uniform(.00030, .00050))
+    for n in range(74):  # ends
+        i = int(r.random() * (nc - 1)); m = r.randrange(5, 9); a_, b_ = G[i][nr - m], G[i][nr - 1]; d = (b_ - a_); c0 = Vector((a_.x, a_.y - mid.y, 0)).normalized(); side = Vector((-c0.y, c0.x, 0)); fan = (c0 * r.uniform(-.10, .55) + side * r.uniform(-.40, .40)); ln = r.uniform(.75, 1.30); pts = []
+        for h in range(7): q = h / 6; pts.append(a_ + d * q * ln + fan * d.length * ss(.15, 1.1, q) * .75 + c0 * .0008 * k)
+        strand(pts, r.uniform(.00040, .00080))
 
 
 def _tris(me): me.calc_loop_triangles(); return me.loop_triangles
@@ -372,6 +468,7 @@ def grow(o, J, p, cloth=()):
         rim = [V[i] for e, c in count.items() if c == 1 for i in e]; far = lambda x: min((x - q).length_squared for q in rim) ** .5
         roots = [x for x in roots if (own[tuple(x)] < .011 if own[tuple(x)] < .0199 else far(x) < .013 * k) or (part is not None and abs(x.x - part) < .010 * k and x.z > mid.z and x.y < mid.y + .02)]
     if s.get("puff") or parted(s): roots = []  # sleek: one smooth body of hair, no loose ribbons on it
+    if p["hair"].get("sheet"): P_, U_, F_, N_ = tucked(o, J, p, k, mid, tree, r); P += P_; U += U_; F += F_; NN += N_; return finish()
     roots.sort(key=lambda x: x.z)
     framing = set()
     if s.get("rope"):  # a few thin ones fall loose at the temples; everything else is swept back off the face

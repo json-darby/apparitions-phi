@@ -52,15 +52,16 @@ describe('the crowd', () => {
   it('everybody is an adult', () => { for (const seed of [1, 2]) for (const p of new Crowd(world, city, { seed }).souls) expect(p.who.age).toBeGreaterThanOrEqual(25); });
 
   it('keeps out of your way while crossing, even when you change lane and ride straight at them', () => {
-    const met: number[] = []; for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    // twenty rides, and every one out of eighty that ever came too close: with eight, luck could pass it
+    const met: number[] = [], seeds = [...Array.from({ length: 20 }, (_, i) => i + 1), 31, 33, 36, 42, 50, 60, 68, 70, 72, 73, 79, 80]; for (const seed of seeds) {
       const at = all[(seed * 5) % all.length], r = new Ride(world, { st: at.street, s: at.s }, seed), c = new Crowd(world, city, { seed }), q = rnd(seed * 97 + 5), min = new Map<Soul, number>(); r.go(); r.free = true; r.cruise = 0.5; let lane = -2;
       for (let i = 0; i < 60 * 130; i++) {
         if (!r.next && r.ahead < 80) { const w = r.ways; r.next = w[Math.floor(q() * w.length)]; } const on = c.people.filter((p) => p.mode === 'cross' && p.st.base === r.st.base), z = r.st.z(r.s), g = r.st.dir, x = r.x * g; let best = 60; for (const p of on) { const d = (p.z - z) * g; if (d > 14 && d < best) { best = d; lane = Math.max(-r.st.half + 0.9, Math.min(-0.6, p.x * g)); } }
         r.step(DT, { gas: r.v > 11 ? 0 : 0.6, brake: 0, steer: r.turn ? 0 : Math.max(-0.66, Math.min(0.66, (lane - r.x) * 0.75 - r.vx * 0.32)) }); if (i % 2) continue; c.frame(DT * 2, r);
         for (const p of on) if (p.mode !== 'cross') { if (min.has(p)) met.push(min.get(p)!); min.delete(p); } else if (r.v > 3 && !r.turn && Math.abs(p.z - z) < 1.2) min.set(p, Math.min(min.get(p) ?? 99, Math.abs(p.x - x)));
       }
-    } expect(met.length).toBeGreaterThan(8); expect(Math.min(...met)).toBeGreaterThan(0.55); expect(met.filter((m) => m < 1).length).toBeLessThan(3);
-  }, 60000);
+    } expect(met.length).toBeGreaterThan(8); expect(Math.min(...met)).toBeGreaterThan(0.55); expect(met.filter((m) => m < 1).length).toBeLessThan((3 / 8) * seeds.length);
+  }, 240000);
   it('is the same people when you turn round, and they remember', () => {
     const c = new Crowd(world, city, { seed: 5 }), { st, s } = place('bar'), you = { st, s, x: -4, v: 0 }; for (let i = 0; i < 1200; i++) c.frame(DT, you); const near = c.people.filter((p) => p.d < 60).map((p) => p.id), met = c.people.filter((p) => p.met > 0); expect(met.length).toBeGreaterThan(0);
     const back = { st: st.rev, s: st.L - s, x: 4, v: 0 }; c.frame(DT, back); const now = new Set(c.people.map((p) => p.id)); expect(near.every((id) => now.has(id))).toBe(true); expect(met.every((p) => p.warm > 0)).toBe(true);

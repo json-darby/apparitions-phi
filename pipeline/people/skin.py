@@ -8,6 +8,8 @@ import zlib
 
 import numpy as np
 
+import close
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.join(HERE, "..", "work", "people")
 _map = None
@@ -188,13 +190,13 @@ def paint(p, which="body"):
     c *= 1 - st_ * shade[..., None] * np.array([.55, .72, .62], "f")
     c *= 1 - st_ * .75 * (blob(P, (.0085, -.1465, 1.3535), (.0036, .012, .0026)))[..., None]  # nostrils
     # spots, moles, freckles: first their own, every one where it is
-    if which == "head" and p["marks"].get("own", 1) and own_look(p) is not None:
+    if which == "head" and p["marks"].get("own", 1) and own_look(p) is not None and not close.has(p.get("name")):
         for x0, y0, z0, r0, k0 in own_look(p)["marks"]:
             f = np.exp(-(((P - np.array([x0, y0, z0], "f")) ** 2).sum(-1) / (1.15 * r0) ** 2) ** 1.3) * min(.75, 1.7 * k0); c = c * (1 - f[..., None] * np.array([.78, 1.05, 1.15], "f"))
     if p["marks"]["freckles"] > 0:
         f = ss(.66, .78, noise(P, 520, 9)) * ss(.35, .7, big + .25) * (blob(P, (.03, -.13, 1.368), (.035, .06, .025)) + .25 * (z < 1.25))
         c *= 1 - f[..., None] * p["marks"]["freckles"] * np.array([.22, .42, .52], "f")
-    for _ in range(p["marks"]["moles"] + int(old * 4)):
+    for _ in range(0 if close.has(p.get("name")) else p["marks"]["moles"] + int(old * 4)):
         a = r.uniform(-.06, .06), r.uniform(1.31, 1.44)
         if abs(a[0]) < .037 and 1.328 < a[1] < 1.426: a = np.copysign(.041 + .4 * abs(a[0]), a[0]), a[1]  # out on the cheek or the temple, never on a nose, a lip, an eye or in a brow
         d = np.hypot(P[..., 0] - a[0], z - a[1]) / r.uniform(.0008, .0015)
@@ -208,7 +210,7 @@ def paint(p, which="body"):
         for k in range(3):
             f += np.exp(-((z - 1.396 - (k - 1) * .16 * (x - .044) * 3) / .0006) ** 2) * ss(.046, .049, x) * ss(.062, .055, x)
         f += 1.3 * np.exp(-((x - .020 - (1.362 - z) * .42) / .0011) ** 2) * ss(1.330, 1.340, z) * ss(1.366, 1.357, z)
-        c *= 1 - (f * face * min(.5, old * .5))[..., None] * np.array([.55, .7, .7], "f")
+        c *= 1 - (f * face * min(.5, old * .5) * (close.WHO[p["name"]]["lines"] if close.has(p.get("name")) else 1))[..., None] * np.array([.55, .7, .7], "f")
     # scalp and body hair shadow, stubble and beards
     hair = np.asarray(HAIR[p["hair"]["colour"]], "f")
     if p["hair"]["colour"] == "greying": hair = hair * .25 + np.asarray(HAIR["black"], "f") * .75  # brows keep their colour long after the head has started to go grey
@@ -303,7 +305,7 @@ def paint(p, which="body"):
         if which == "head":
             import nose  # the soft dark of the creases, from this person's own finished nose
             if p.get("name") in nose.NOSES: f_ = nose.creases(np.load(f"{WORK}/out/{p['name']}-co.npy").astype("f8")); f_ = np.r_[f_, np.zeros(max(0, int(m["ti"].max()) + 1 - len(f_)))]; q_ = blur(((f_[m["ti"]] * m["tw"]).sum(-1) / np.maximum(m["tw"].sum(-1), 1e-6)).astype("f"), 2); c = c * (1 - q_[..., None] * np.array([.30, .37, .36], "f"))
-        if which == "head": import features; c = brow_hairs(c, P, features.brow_of(own_ or ft["brows"], p["lean"]["style"] > .5, own_ is not None, bool(ft.get("deep"))), bc, True, p["lean"]["style"] <= .5)
+        if which == "head" and not close.has(p.get("name")): import features; c = brow_hairs(c, P, features.brow_of(own_ or ft["brows"], p["lean"]["style"] > .5, own_ is not None, bool(ft.get("deep"))), bc, True, p["lean"]["style"] <= .5)
         c = mouth(c, m["ring"], P, base, raw if which == "head" else rgb, p, mk, stick, which == "head")
     else:
         c = mouth(c, m["ring"], P, base, None, p, mk, stick)

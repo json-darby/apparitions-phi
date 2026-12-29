@@ -2,6 +2,13 @@
 import { ADS, buildCity, SIGN_ROWS, STRIP, TALL, WIDE, TALL2, type City, type Mesh, type Sign } from './city';
 import { BIKE_FS, BIKE_VS } from '../ride/bike';
 import { Folk, RIDDEN, type One } from './people/folk';
+import { Rooms } from './rooms/draw';
+import { DRINK_FS, DRINK_VS, pour } from './drinks';
+import { GEM_FS, GEM_VS, lotus, type Gem } from './gem';
+import { WHOLE } from './rooms/plan';
+import { ROOM_FS, ROOM_VS } from './rooms/glsl';
+import { middle } from './middle';
+import { light, type Place } from './rooms/places';
 import * as S from './shaders';
 import { KIND, OPEN, PATH_N, SEA, TUBE, World, type Street } from './world';
 
@@ -20,12 +27,15 @@ export interface Frame {
   fov: number; /** the bike: world place and heading */ bike: { x: number; z: number; yaw: number; s: number; off: number }; speed: number; rush: number; cars: Car[]; trains: { on: Street; z: number }[];
   signals: Signal[]; words: Word[]; board?: { on: Street; end: 0 | 1 }; haze: [number, number, number];
   cockpit: { on: boolean; eye: [number, number]; turn: number; roll: number; bob: number; kmh: number; gas: number; brake: number; /** how far the head is turned away from the bars */ look?: number; dive?: number };
-  hit: number; fade: number; rain: number;
+  /** somewhere of its own instead of the city: a walking street, a club, a room (rooms/places.ts) */ place?: Place;
+  hit: number; fade: number; rain: number; /** the lotuses at the doors you can go in by */ gems?: Gem[]; /** 0..1: you are bent over something small, and what is behind it goes soft */ close?: number; /** 0..1: you are face to face with somebody, and their shade is smooth instead of dots */ soft?: number;
 }
 /** one street as seen from here */
+const SOFT_FS = `#version 300 es
+precision highp float; in vec2 vQ; out vec4 o; uniform sampler2D uT; uniform float uK; void main(){ o=vec4(texture(uT,vQ).rgb*mix(1.,.55,uK),uK); }`;
 interface View { /** which way the camera looks, on the street you are on: what is behind it is never drawn */ look: [number, number] | null; st: Street; cam: [number, number, number]; bike: [number, number, number]; head: [number, number]; dir: 1 | -1; lo: number; hi: number; pz: number; path: Float32Array; aux: Float32Array; near: number; by: Record<string, Car[]>; g0: number; g1: number }
 type P = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
-interface Target { fb: WebGLFramebuffer; t: WebGLTexture; w: number; h: number }
+export interface Target { fb: WebGLFramebuffer; t: WebGLTexture; w: number; h: number }
 interface Drawn { vao: WebGLVertexArrayObject; count: number; type: number; inst?: WebGLBuffer; z?: Float32Array; near?: number; stand?: number }
 
 /** the others out at this hour are not quite there */
@@ -81,8 +91,8 @@ export class RideGL {
   private quad!: WebGLVertexArrayObject; private road!: Drawn; private wire!: Drawn; private shade!: Drawn; private glow!: Drawn; private rain!: Drawn; private far!: Drawn; private shore!: Drawn; private prang!: Drawn;
   private glowBuf = new Float32Array(8 * 4096); private carBuf = new Float32Array(16 * 64); private carGl!: WebGLBuffer; private glowGl!: WebGLBuffer; private wireZ!: Float32Array; private lightZ!: Float32Array;
   private tex: Record<string, WebGLTexture> = {}; private scene: Target[] = []; private refl!: Target; private depth: WebGLRenderbuffer[] = []; private bloom: Target[] = []; private flip = 0;
-  private spare: { path: Float32Array; aux: Float32Array }[] = []; private float: number; private hdr = true; private ms: { fb: WebGLFramebuffer; c: WebGLRenderbuffer } | null = null; samples = 4;
-  private parked!: Car[]; folk: Folk; private gone = false; private feet = new Float32Array(8 * 130); private cuts = new Map<Street, { a: number[]; b: number[]; ways: [number, number] }>();
+  private spare: { path: Float32Array; aux: Float32Array }[] = []; private float: number; private hdr = true; private ms: { fb: WebGLFramebuffer; c: WebGLRenderbuffer } | null = null; /** the same for the picture upside down: without smooth edges a thin strip of neon creeps from dot to dot as you walk, and the wet ground shows that large */ private msWet: { fb: WebGLFramebuffer; c: WebGLRenderbuffer; d: WebGLRenderbuffer } | null = null; samples = 4;
+  private parked!: Car[]; folk: Folk; rooms: Rooms; private gone = false; private feet = new Float32Array(8 * 130); private cuts = new Map<Street, { a: number[]; b: number[]; ways: [number, number] }>();
   w = 0; h = 0; scale = 1; far_ = 340; ink = 1; detail = 100; pitch = 5; stats = { draws: 0, tris: 0 };
 
   constructor(readonly canvas: HTMLCanvasElement, art: Art, readonly world: World) {
@@ -93,11 +103,11 @@ export class RideGL {
     this.gl = gl; this.float = gl.getExtension('EXT_color_buffer_float') ? gl.R11F_G11F_B10F : gl.getExtension('EXT_color_buffer_half_float') ? gl.RGBA16F : gl.RGBA8; this.hdr = this.float !== gl.RGBA8; gl.getExtension('OES_texture_float_linear');
     const mk = (n: string, v: string, f: string) => (this.pr[n] = this.program(v, f, n));
     mk('city', S.CITY_VS, S.CITY_FS); mk('road', S.ROAD_VS, S.ROAD_FS); mk('car', S.CAR_VS, S.CAR_FS); mk('shade', S.SHADE_VS, S.SHADE_FS); mk('dust', S.DUST_VS, S.DUST_FS); mk('bike', BIKE_VS, BIKE_FS); mk('wire', S.WIRE_VS, S.WIRE_FS); mk('glow', S.GLOW_VS, S.GLOW_FS); mk('rain', S.RAIN_VS, S.RAIN_FS); mk('shore', S.SHORE_VS, S.SHORE_FS);
-    mk('sky', S.SKY_VS, S.SKY_FS); mk('far', S.FAR_VS, S.FAR_FS); mk('gold', S.FAR_VS, S.GOLD_FS); mk('down', S.QUAD_VS, S.DOWN_FS); mk('up', S.QUAD_VS, S.UP_FS); mk('last', S.QUAD_VS, S.LAST_FS);
+    mk('sky', S.SKY_VS, S.SKY_FS); mk('far', S.FAR_VS, S.FAR_FS); mk('gold', S.FAR_VS, S.GOLD_FS); mk('down', S.QUAD_VS, S.DOWN_FS); mk('up', S.QUAD_VS, S.UP_FS); mk('last', S.QUAD_VS, S.LAST_FS); mk('room', ROOM_VS, ROOM_FS); mk('gem', GEM_VS, GEM_FS); mk('drink', DRINK_VS, DRINK_FS); mk('soft', S.QUAD_VS, SOFT_FS); { const d = lotus(), vao = gl.createVertexArray()!, b = gl.createBuffer()!; gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); for (const [l, n, o] of [[0, 3, 0], [1, 3, 12], [2, 1, 24]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 28, o); } gl.bindVertexArray(null); this.bud = { vao, n: d.length / 7 }; }
     this.folk = new Folk(gl, world, this.city, art.folk, art.base, (v, f, n) => this.program(v, f, n)); void this.folk.load(() => !this.gone).catch(() => { /* no people tonight: the ride still works */ });
-    this.build(art);
+    this.build(art); this.rooms = new Rooms(gl, this.city.things, (navigator as { deviceMemory?: number }).deviceMemory! <= 4);
   }
-  private program(v: string, f: string, name: string): P {
+  program(v: string, f: string, name: string): P {
     const gl = this.gl, p = gl.createProgram()!;
     for (const [t, src] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const s = gl.createShader(t)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(`${name} ${gl.isContextLost() ? "context lost" : ""}: ${gl.getShaderInfoLog(s)}`); gl.attachShader(p, s); }
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`${name} link ${gl.isContextLost() ? "context lost" : ""}: ${gl.getProgramInfoLog(p)}`);
@@ -113,14 +123,14 @@ export class RideGL {
   }
   private cityVao(m: Mesh) {
     const gl = this.gl, vao = gl.createVertexArray()!; gl.bindVertexArray(vao); this.buf(new Float32Array(m.v)); const st = 14 * 4;
-    ([[0, 3, 0], [1, 3, 3], [2, 4, 6], [3, 2, 10]] as const).forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, st, o * 4); });
+    ([[0, 3, 0], [1, 3, 3], [2, 4, 6], [3, 4, 10]] as const).forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, st, o * 4); });
     this.buf(new Uint32Array(m.i), gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null); return vao;
   }
   private build(art: Art) {
     const gl = this.gl, c = this.city;
     for (const k in c.things) {
       const base = c.things[k], data = new Float32Array(base.flatMap((t) => [...t.a, ...t.b, ...t.c])), z = new Float32Array(base.map((t) => t.a[0])), inst = this.buf(data);
-      this.static_[k] = { vao: this.cityVao(c.meshes[k]), count: c.meshes[k].i.length, type: gl.UNSIGNED_INT, inst, z }; if (c.meshes[`${k}far`]) this.static_[`${k}far`] = { vao: this.cityVao(c.meshes[`${k}far`]), count: c.meshes[`${k}far`].i.length, type: gl.UNSIGNED_INT, inst, z };
+      this.static_[k] = { vao: this.cityVao(c.meshes[k]), count: c.meshes[k].i.length, type: gl.UNSIGNED_INT, inst, z }; for (const e of ['far', 'near']) { const m = c.meshes[k + e]; if (m) this.static_[k + e] = { vao: this.cityVao(m), count: m.i.length, type: gl.UNSIGNED_INT, inst, z }; }
     }
     const train = { vao: this.cityVao(c.meshes.train), count: c.meshes.train.i.length, type: gl.UNSIGNED_INT, inst: this.buf(12 * 4 * 8, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW), z: new Float32Array(8) }; this.static_.train = train;
     { const m = new (c.meshes.lamp.constructor as new () => Mesh)(); { const b = new (c.meshes.lamp.constructor as new () => Mesh)(); b.quad([0, 0, 0.5], [0, 0, -0.5], [0, 1, -0.5], [0, 1, 0.5], 24, 0); b.quad([0.05, 0, 0.5], [0.05, 0, -0.5], [0.05, 1, -0.5], [0.05, 1, 0.5], 6, 0); this.static_.board = { vao: this.cityVao(b), count: 12, type: gl.UNSIGNED_INT, inst: this.buf(48, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW), z: new Float32Array(1) }; } m.quad([0, 0, 0.5], [0, 0, -0.5], [0, 0.375, -0.5], [0, 0.375, 0.5], 23, 0); this.static_.word = { vao: this.cityVao(m), count: 6, type: gl.UNSIGNED_INT, inst: this.buf(48, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW), z: new Float32Array(1) }; this.say('', '', ''); this.say('', '', '', 'goal'); this.board([]); }
@@ -154,6 +164,8 @@ export class RideGL {
     this.prang = mk(v, q, [0, 0, 62, 62, 82, 0, 0, 1, 34, 14, 22, 22, 34, 0, 0, 2, -34, 14, 22, 22, 34, 0, 0, 3, 30, -26, 20, 20, 30, 0, 0, 4, -30, -26, 20, 20, 30, 0, 0, 5]);
   }
   private target(w: number, h: number, levels = 1): Target { const gl = this.gl, t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, levels, this.float, w, h); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, levels > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); const fb = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { fb, t, w, h }; }
+  /** the upside-down picture out of its smooth buffer */
+  private settle() { const gl = this.gl, m = this.msWet, r = this.refl; if (!m) return; gl.bindFramebuffer(gl.READ_FRAMEBUFFER, m.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, r.fb); gl.blitFramebuffer(0, 0, r.w, r.h, 0, 0, r.w, r.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); }
   resize(w: number, h: number) {
     w = Math.max(64, Math.round(w)); h = Math.max(64, Math.round(h)); if (w === this.w && h === this.h) return; const gl = this.gl; this.w = w; this.h = h; this.canvas.width = w; this.canvas.height = h;
     for (const t of [...this.scene, ...(this.refl ? [this.refl] : []), ...this.bloom]) { gl.deleteFramebuffer(t.fb); gl.deleteTexture(t.t); } this.depth.forEach((d) => gl.deleteRenderbuffer(d));
@@ -161,8 +173,24 @@ export class RideGL {
     this.scene = [this.target(w, h), this.target(w, h)]; const rw = Math.ceil(w / 2), rh = Math.ceil(h / 2); this.refl = this.target(rw, rh, 6); if (!this.rear) { this.rear = this.target(640, 224, 6); this.rearWet = this.target(320, 112, 5); depth([this.rear], 640, 224); depth([this.rearWet], 320, 112); }
     // smooth edges: draw into a multisampled buffer, then resolve
     if (this.ms) { gl.deleteFramebuffer(this.ms.fb); gl.deleteRenderbuffer(this.ms.c); } const n = this.samples ? Math.min(this.samples, ...(gl.getInternalformatParameter(gl.RENDERBUFFER, this.float, gl.SAMPLES) as Int32Array).subarray(0, 1)) : 0;
+    if (this.msWet) { gl.deleteFramebuffer(this.msWet.fb); gl.deleteRenderbuffer(this.msWet.c); gl.deleteRenderbuffer(this.msWet.d); this.msWet = null; }
+    if (n > 1) { const c = gl.createRenderbuffer()!, d = gl.createRenderbuffer()!, fb = gl.createFramebuffer()!; gl.bindRenderbuffer(gl.RENDERBUFFER, c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, this.float, rw, rh); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT24, rw, rh); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) this.msWet = { fb, c, d }; else { gl.deleteFramebuffer(fb); gl.deleteRenderbuffer(c); gl.deleteRenderbuffer(d); } }
     if (n > 1) { const c = gl.createRenderbuffer()!, d = gl.createRenderbuffer()!, fb = gl.createFramebuffer()!; gl.bindRenderbuffer(gl.RENDERBUFFER, c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, this.float, w, h); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT24, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); this.ms = { fb, c }; this.depth = [d, depth([this.refl], rw, rh)]; if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE && !this.ms) return; } else { this.ms = null; this.depth = [depth(this.scene, w, h), depth([this.refl], rw, rh)]; }
     this.bloom = []; let bw = Math.ceil(w / 2), bh = Math.ceil(h / 2); for (let i = 0; i < 6 && Math.min(bw, bh) > 6; i++) { this.bloom.push(this.target(bw, bh)); bw = Math.ceil(bw / 2); bh = Math.ceil(bh / 2); }
+  }
+  private bud!: { vao: WebGLVertexArrayObject; n: number }; private cups: { vao: WebGLVertexArrayObject; part: number[] } | null = null;
+  /** the drinks on the coffee shop's counter, poured the first time you come near one */
+  private drinks(views: View[], common: (u: P['u'], v: View) => void, T: Target, time: number, close: number) {
+    const gl = this.gl, at = views.flatMap((v) => this.rooms.spots('house5', v, this.detail < 80 ? 8 : 11).map((t) => ({ v, t }))); if (!at.length) return;
+    if (!this.cups) { const d = pour(), vao = gl.createVertexArray()!; gl.bindVertexArray(vao); this.buf(d.v); for (const [l, n, o] of [[0, 3, 0], [1, 3, 12], [2, 4, 24], [3, 1, 40]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 48, o); } this.buf(d.i, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null); this.cups = { vao, part: d.part }; }
+    if (close > 0.02) { // what is behind goes soft: the picture so far, made small twice and laid back over itself
+      const back = this.ms?.fb ?? T.fb; if (this.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.ms.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.fb); gl.blitFramebuffer(0, 0, T.w, T.h, 0, 0, T.w, T.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); }
+      gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.bindVertexArray(this.quad); let src = T; const n = Math.min(4, this.bloom.length); { const u = this.use('down'); gl.uniform1f(u.uCut, 0); for (let i = 0; i < n; i++) { const b = this.bloom[i]; gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb); gl.viewport(0, 0, b.w, b.h); this.bindTex(u.uT, 0, src.t); gl.uniform2f(u.uPx, 1 / src.w, 1 / src.h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); src = b; } }
+      { const u = this.use('up'); gl.uniform1f(u.uK, 1); for (let i = n - 1; i > 0; i--) { const a = this.bloom[i], b = this.bloom[i - 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb); gl.viewport(0, 0, b.w, b.h); this.bindTex(u.uT, 0, a.t); gl.uniform2f(u.uPx, 0.5 / a.w, 0.5 / a.h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, back); gl.viewport(0, 0, T.w, T.h); { const u = this.use('soft'); this.bindTex(u.uT, 0, this.bloom[0].t); gl.uniform1f(u.uK, close); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND); } gl.enable(gl.DEPTH_TEST); gl.depthMask(true); }
+    const u = this.use('drink'), [a, b, c, d] = this.cups.part; gl.bindVertexArray(this.cups.vao); gl.uniform1f(u.uTime, time);
+    for (const { v, t } of at) { common(u, v); gl.uniform1f(u.uTime, time); gl.uniform4fv(u.iA, t.row.subarray(0, 4)); gl.uniform4fv(u.iC, t.row.subarray(8, 12)); const go = (n: number, from: number) => { gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, from * 4); this.stats.tris += n / 3; this.stats.draws++; };
+      gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); go(c, a + b); gl.disable(gl.BLEND); gl.depthMask(true); go(a, 0); gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); go(c, a + b); gl.blendFunc(gl.ONE, gl.ONE); go(b, a); go(d, a + b + c); gl.depthMask(true); gl.disable(gl.BLEND); }
   }
   private use(n: string) { const p = this.pr[n]; this.gl.useProgram(p.p); return p.u; }
   private bindTex(u: WebGLUniformLocation | null | undefined, unit: number, t: WebGLTexture) { if (!u) return; const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, unit); }
@@ -189,7 +217,7 @@ export class RideGL {
     };
     const facing = Math.cos(f.on.at(f.s).yaw) * cy + Math.sin(f.on.at(f.s).yaw) * sy >= 0, me = facing ? f.on : f.on.rev, s0 = facing ? f.s : f.on.L - f.s;
     if (!facing) { f = { ...f, on: me, s: s0, x: -f.x, bike: { ...f.bike, s: f.on.L - f.bike.s, off: -f.bike.off } }; }
-    add(me, 0, this.far_, true);
+    add(me, 0, this.far_, true); if (f.place) return out;
     const side = (d: number) => Math.min(260, 14 + (15 * (d + 11)) / Math.max(1.2, d - 11));
     const beyond = (from: Street, d: number, depth: number) => { // d: how far to the junction at the end of `from`
       if (d > this.far_ * 0.92) return; const n = from.b; for (const k of [0, 1, 2, 3] as const) { const q = n.arms[k]; if (!q || q === from.rev) continue; const straight = k === (from.db + 2) % 4; const reach = straight ? this.far_ - d : side(d); add(q, d, Math.min(q.L + 16, reach), false); if (straight) { if (depth < 2) beyond(q, d + q.L, depth + 1); } else if (d < 26) beyond(q, d + q.L, depth + 1); }
@@ -200,7 +228,7 @@ export class RideGL {
   }
 
   /** what is behind you, for the mirrors: the street, and the same upside down for its wet road */ private rear!: Target; private rearWet!: Target; private behind = 0;
-  /** pixels to a metre, one metre away */ private ppm = 900;
+  /** pixels to a metre, one metre away */ private ppm = 900; /** the place whose light lies on the strip */ private lit: Place | null = null;
   draw(f: Frame) {
     const gl = this.gl, { cam } = f; if (!this.scene.length) return; this.stats = { draws: 0, tris: 0 };
     const eye = cam, haze = f.haze, vp = new Float32Array(16), n = 0.12, fr = 1500, A = (fr + n) / (fr - n), B = (-2 * fr * n) / (fr - n); let F = [0, 0, 1], R = [1, 0, 0], U = [0, 1, 0], fx = 1, fy = 1, views: View[] = [], rough = false;
@@ -213,7 +241,7 @@ export class RideGL {
     const common = (u: P['u'], v: View, mirror: number, dots: number, res: Target) => {
       const st = v.st, c = this.cuts.get(st)!; gl.uniform4fv(u.uPath, v.path); gl.uniform4fv(u.uAux, v.aux); gl.uniform1f(u.uPz, v.pz); gl.uniform1f(u.uStep, st.step); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uMirror, mirror); gl.uniform3f(u.uCam, v.cam[0], v.cam[1] * mirror, v.cam[2]); gl.uniform3f(u.uBike, v.bike[0], v.bike[1], v.bike[2]); gl.uniform2f(u.uHead, v.head[0], v.head[1]);
       gl.uniform4f(u.uStreet, st.z0, st.L, KIND[st.zone.id], st.water); gl.uniform4fv(u.uCutA, c.a); gl.uniform4fv(u.uCutB, c.b); gl.uniform2f(u.uWays, c.ways[0], c.ways[1]);
-      gl.uniform1f(u.uTime, f.time); gl.uniform3f(u.uHaze, haze[0], haze[1], haze[2]); gl.uniform1f(u.uPitch, this.pitch); gl.uniform1f(u.uDots, dots); gl.uniform1f(u.uInk, this.ink); gl.uniform1f(u.uFar, this.far_); gl.uniform2f(u.uRes, res.w, res.h);
+      gl.uniform1f(u.uTime, f.time); gl.uniform1f(u.uRain, f.rain || 0); gl.uniform3f(u.uHaze, haze[0], haze[1], haze[2]); gl.uniform1f(u.uPitch, this.pitch); gl.uniform1f(u.uDots, dots); gl.uniform1f(u.uInk, this.ink); gl.uniform1f(u.uFar, this.far_); gl.uniform2f(u.uRes, res.w, res.h);
       this.bindTex(u.uStrip, 0, this.tex.strip); this.bindTex(u.uSigns, 1, this.tex.signs); this.bindTex(u.uFaces, 3, this.tex.faces); this.bindTex(u.uWord, 6, this.tex.say); this.bindTex(u.uBoard, 5, this.tex.board);
     };
     const lower = (z: ArrayLike<number>, v: number) => { let a = 0, b = z.length; while (a < b) { const m = (a + b) >> 1; if (z[m] < v) a = m + 1; else b = m; } return a; };
@@ -224,22 +252,28 @@ export class RideGL {
       for (const c of f.cars) if (c.on === v.st && c.z > v.lo - 4 && c.z < v.hi + 4) (v.by[c.model] ??= []).push(c);
       const still = this.detail < 80 ? 70 : 110; for (const c of span(this.parked, v, still)) (v.by.scooter ??= []).push(c);
       v.g0 = g; const L = this.city.lights; for (let i = lower(this.lightZ, v.lo - 4); i < L.length && L[i].z < v.hi + 20; i++) { const l = L[i]; add(l.x, l.y, l.z, l.size, l.r, l.g, l.b, l.star ? 1 : 0.5); }
+      for (const q of f.gems ?? []) if (q.on === v.st && q.size > 0.02) { const s = q.size * (1 + q.near * 0.35); add(q.x, q.y, q.z, 1.5 * s, q.c[0] ** 2 * 0.5, q.c[1] ** 2 * 0.5, q.c[2] ** 2 * 0.5, 0.5); add(q.x, q.y, q.z, 5 * s, q.c[0] ** 2 * 0.09, q.c[1] ** 2 * 0.09, q.c[2] ** 2 * 0.09, 0.5); }
       for (const k in v.by) { const spec = LAMPS[k]; if (spec) for (const c of v.by[k]) if (c.burst < 0.4) { const cs = Math.cos(c.yaw), sn = Math.sin(c.yaw), away = sn * (c.x - v.cam[0]) + cs * (c.z - v.cam[2]) > 0; for (const [lx, ly, lz, t] of spec) { const x = c.x + lx * cs + lz * sn, z = c.z - lx * sn + lz * cs; if (t === 'r' && away) { add(x, ly + c.y, z, 0.30 + c.brake * 0.3, 0.55 + c.brake * 0.9, 0.02, 0.012, 0.5); add(x, ly + c.y, z, 1.6 + c.brake, 0.035 + c.brake * 0.05, 0.002, 0.001, 0.5); } if (t === 'w' && !away) { add(x, ly + c.y, z, 2.2, 0.75, 0.68, 0.55, 1); add(x, ly + c.y, z, 0.55, 0.6, 0.57, 0.5, 0.5); } if (t === 'p') add(x, ly + c.y, z, 1.2, 0.05, 0.02, 0.008, 0.5); if (c.blink && t !== 'p' && Math.sign(lx || c.blink) === c.blink && f.time % 0.72 < 0.38) { add(x, ly + c.y, z, 0.34, 1, 0.42, 0.04, 0.5); add(x, ly + c.y, z, 1.5, 0.12, 0.045, 0.004, 0.5); } } } }
       for (const q of f.signals) if (q.on === v.st) { const e = q.end ? v.st.to : v.st.from, z = q.end ? v.st.z0 + v.st.L + e.cross + 1.1 : v.st.z0 - e.cross - 1.1, sd = q.end ? -1 : 1, k = q.lamp, c = k === 0 ? [0.04, 1, 0.34] : k === 1 ? [1, 0.5, 0.04] : [1, 0.05, 0.03]; if ((z - v.cam[2]) * (q.end ? 1 : -1) < 0) continue; for (const [out, y] of [[4.3, 5.35], [0.2, 2.5]]) { const x = sd * (v.st.half + 0.9 - out), yy = y + 0.2 + k * 0.36, zz = z - (q.end ? 0.2 : -0.2); add(x, yy, zz, 0.42, c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, 0.5); add(x, yy, zz, 2.6, c[0] * 0.10, c[1] * 0.10, c[2] * 0.10, 0.5); } }
       v.g1 = g;
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, this.glowGl); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G, 0, g * 8); };
 
-    const cityPass = (mirror: number, dots: number, to: Target) => {
+    /** what stands behind the rest is drawn after it, and after the road: most of it is hidden, and what is hidden then costs nothing */ const LATE = /^(apron|backs|alley|filler|fence)$/;
+    const cityPass = (mirror: number, dots: number, to: Target, late = false) => {
       const u = this.use('city'), far = mirror < 0 ? this.far_ * 0.72 : this.far_;
+      gl.uniform1f(u.uLow, 0);
       const run = (d: Drawn, i0: number, i1: number, back = false): void => { if (back && i1 - i0 > 12) { const n = 3, q = (i1 - i0) / n; for (let k = n - 1; k >= 0; k--) run(d, Math.round(i0 + q * k), Math.round(i0 + q * (k + 1))); return; } if (i1 <= i0) return; gl.bindVertexArray(d.vao); gl.bindBuffer(gl.ARRAY_BUFFER, d.inst!); for (const [l, q] of [[4, 0], [5, 16], [6, 32]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i0 * 48 + q); gl.vertexAttribDivisor(l, 1); } gl.drawElementsInstanced(gl.TRIANGLES, d.count, d.type, 0, i1 - i0); this.stats.draws++; this.stats.tris += (d.count / 3) * (i1 - i0); };
       for (const v of views) {
         common(u, v, mirror, dots, to); const zc = v.cam[2], past = v.look && Math.abs(v.look[1]) > 0.85 ? -16 : -40; const range = (z: Float32Array, back: number, a: number, b: number): [number, number] => { const lo = v.dir > 0 ? Math.max(v.lo - back, zc + a) : Math.max(v.lo - back, zc - b), hi = v.dir > 0 ? Math.min(v.hi + back, zc + b) : Math.min(v.hi + back, zc - a); return [lower(z, lo), lower(z, hi)]; };
         for (const k in this.static_) {
-          const d = this.static_[k]; if (!d.inst || k === 'person' || k === 'train' || k === 'word' || k === 'board' || (k.startsWith('house') && k.endsWith('far'))) continue; const z = d.z!, back = k.startsWith('over') ? 60 : k === 'temple' || k.startsWith('tower') || k === 'deck' || k === 'tube' ? 16 : 4, lo = this.static_[`${k}far`], reach = k === 'seat' ? 60 : k === 'plants' || k.startsWith('stall') || k === 'lantern' ? 130 : far;
-          if ((mirror < 0 || rough) && (k === 'plants' || k === 'pole' || k === 'seat')) continue;
-          const rev = v.dir < 0; if (lo) { const cut = mirror < 0 || rough ? 0 : this.detail; run(d, ...range(z, back, past, cut), rev); run(lo, ...range(z, back, cut, far), rev); } else run(d, ...range(z, back, past, reach));
+          const d = this.static_[k]; if (mirror > 0 && !rough && LATE.test(k) !== late) continue; if (late) gl.uniform1f(u.uLow, k === 'alley' ? 0 : 1); if (!d.inst || k === 'person' || k === 'train' || k === 'word' || k === 'board' || (k !== 'far' && /(far|near)$/.test(k))) continue; const z = d.z!, back = k.startsWith('over') ? 60 : k === 'temple' || k === 'apron' || k.startsWith('tower') || k === 'deck' || k === 'tube' ? 16 : 4, lo = this.static_[`${k}far`]; gl.uniform1f(u.uRoom, mirror > 0 && !rough && this.rooms.has(k) ? (WHOLE.test(k) ? -1 : 1) * this.rooms.open(k) : 0); const reach = k === 'seat' ? 60 : k === 'plants' || k.startsWith('stall') || k === 'lantern' ? 130 : k === 'alley' || k === 'apron' ? 80 : far;
+          if ((mirror < 0 || rough) && (k === 'plants' || k === 'pole' || k === 'seat' || k === 'alley' || k === 'backs' || k === 'filler')) continue; /* the wet road never shows what is that far in */
+          const rev = v.dir < 0, cut = mirror < 0 || rough ? 0 : this.detail, close = cut && this.detail * (this.detail < 80 ? 0.36 : 0.34), fine = this.static_[`${k}near`], up = /^up\d/.test(k); // close: how far off a rail still has all its bars
+          if (up && !cut) continue; if (k === 'floors') run(d, ...range(z, back, cut ? cut : past, far), rev); else if (fine) { if (cut) { run(d, ...range(z, back, past, -close)); run(fine, ...range(z, back, -close, close), rev); } run(d, ...range(z, back, cut ? close : past, up ? cut : lo ? cut : far), rev); if (lo && !up) run(lo, ...range(z, back, cut, far), rev); }
+          else if (lo) { run(d, ...range(z, back, past, cut), rev); run(lo, ...range(z, back, cut, far), rev); } else run(d, ...range(z, back, past, reach));
         }
+        if (late) continue;
         for (const t of f.trains) if (t.on === v.st) { const d = new Float32Array(48); for (let k = 0; k < 4; k++) d.set([t.z + (k - 1.5) * 21.2, 1, 0, 0.3, 0.5, 0.5, 0.55, 0, 0, 1, 1, 1], k * 12); gl.bindBuffer(gl.ARRAY_BUFFER, this.static_.train.inst!); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d); run(this.static_.train, 0, 4); }
         if (f.board && f.board.on === v.st) { const end = f.board.end, d = this.static_.board, z = end ? v.st.z0 + v.st.L - v.st.to.cross - 24 : v.st.z0 + v.st.from.cross + 24, face = end ? -1 : 1; gl.bindBuffer(gl.ARRAY_BUFFER, d.inst!); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([z, face, v.st.half * 0.47, 0.05, 1, 1, 1, 0, 5.15, 1, 2.3, 5.6])); run(d, 0, 1); }
         if (!rough) for (const q of f.words) if (q.on === v.st && q.in > 0 && q.out < 1) { const d = this.static_.word; this.bindTex(u.uWord, 6, this.tex[q.tex]); gl.uniform4f(u.uSay, q.in, q.out, q.tone, q.size); gl.bindBuffer(gl.ARRAY_BUFFER, d.inst!); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([q.z, q.face, q.x * q.face, 0.05, 1, 1, 1, 0, q.y, 1, q.size, q.size])); if (q.tex === 'say') gl.depthFunc(gl.ALWAYS); run(d, 0, 1); gl.depthFunc(gl.LEQUAL); }
@@ -252,7 +286,7 @@ export class RideGL {
         gl.uniform4fv(u.uWheel, WHEEL[RIDDEN.has(k) ? 'scooter' : k] ?? NONE); gl.uniform1f(u.uKind, mirror > 0 && lod < 2 ? (k === 'car' ? 1 : k === 'van' ? 2 : k === 'bus' ? 3 : k === 'songthaew' ? 4 : 0) : k === 'bus' ? 3 : 0); gl.bindVertexArray(d.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.carGl); gl.bufferData(gl.ARRAY_BUFFER, this.carBuf, gl.DYNAMIC_DRAW); for (const [l, q] of [[4, 0], [5, 16], [6, 32], [7, 48]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 64, q); gl.vertexAttribDivisor(l, 1); } gl.drawElementsInstanced(gl.TRIANGLES, d.count - (RIDDEN.has(k) ? d.stand ?? 0 : 0), d.type, d.near!, n2); this.stats.draws++; this.stats.tris += (d.count / 3) * n2; } }
     };
     const folkPass = (mirror: number, to: Target) => this.folk.draw((u, i) => common(u, views[i], mirror, 0, to), views.length, mirror, to, this.ppm, views[0]);
-    const glowPass = (mirror: number, to: Target) => { const u = this.use('glow'); gl.uniform1f(u.uStar, 1 + f.rush * 0.25); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(this.glow.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.glowGl); for (const v of views) if (v.g1 > v.g0) { common(u, v, mirror, 0, to); for (const [l, o] of [[4, 0], [5, 16]]) gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, v.g0 * 32 + o); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, v.g1 - v.g0); } gl.depthMask(true); gl.disable(gl.BLEND); };
+    const glowPass = (mirror: number, to: Target) => { const u = this.use('glow'); gl.uniform1f(u.uStar, 1 + f.rush * 0.25); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(this.glow.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.glowGl); for (const v of views) if (v.g1 > v.g0) { common(u, v, mirror, 0, to); for (const [l, o] of [[4, 0], [5, 16]]) { if (f.place) { gl.enableVertexAttribArray(l); gl.vertexAttribDivisor(l, 1); } gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, v.g0 * 32 + o); } gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, v.g1 - v.g0); } gl.depthMask(true); gl.disable(gl.BLEND); };
 
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
     let water = false; const wet = () => views.some((v) => v.st.water !== 0 || OPEN(v.st.zone.id));
@@ -262,41 +296,66 @@ export class RideGL {
       gl.bindVertexArray(d.vao); gl.drawElementsInstanced(gl.TRIANGLES, d.count, d.type, 0, d.near!); } };
     const roadPass = (T: Target, under: Target) => { const u = this.use('road'); for (const v of views) { common(u, v, 1, 1, T); gl.uniform1f(u.uWay, v.dir); gl.uniform1f(u.uFrom, v === views[0] ? (v.dir > 0 ? Math.floor((v.cam[2] - 13) / 1.5) : Math.ceil((v.cam[2] + 13) / 1.5)) * 1.5 : v.dir > 0 ? v.st.z0 : v.st.z0 + v.st.L); gl.uniform1f(u.uSpeed, f.speed); this.bindTex(u.uRefl, 4, under.t); gl.bindVertexArray(this.road.vao); gl.drawElements(gl.TRIANGLES, this.road.count, this.road.type, 0); this.stats.tris += this.road.count / 3; } };
     const skyPass = () => { const u = this.use('sky'); gl.uniform3fv(u.uR, R); gl.uniform3fv(u.uU, U); gl.uniform3fv(u.uF, F); gl.uniform2f(u.uTan, 1 / fx, 1 / fy); gl.uniform3f(u.uHaze, haze[0], haze[1], haze[2]); gl.uniform1f(u.uTime, f.time); gl.uniform1f(u.uOpen, open); gl.bindVertexArray(this.quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    this.folk.dust = f.place ? 0 : 1 - (f.soft ?? 0); // smooth shade up close; the city keeps its dots
+    if (f.place) {
+      const q = f.place, up = 1 / Math.tan(f.fov / 2); aim(cam.yaw, cam.pitch, cam.roll, up, (up * this.h) / this.w); this.ppm = (this.h * fy) / 2; this.rooms.ppm = this.ppm; this.rooms.wide = 1 / fx; const me = views[0]; for (let k = 0; k < PATH_N; k++) me.aux.set([me.st.half, me.st.zone.face, 0, 1], k * 4);
+      if (this.lit !== q) { this.lit = q; const S = this.city.strip; gl.bindTexture(gl.TEXTURE_2D, this.tex.strip); for (const e of [0, 1]) { const from = Math.floor(q.base / 2) - 40, o = (e * STRIP + from) * 4, part = S.subarray(o, o + 80 * 4); light(q, e, from, part); gl.texSubImage2D(gl.TEXTURE_2D, 0, from, e, 80, 1, gl.RGBA, gl.UNSIGNED_BYTE, part); } }
+      g = 0; for (const [x, y, z, size, r, gg, b, by] of q.glows) { const soft = by === 'steam', k = by && !soft ? q.move[by as string] ?? 0 : 1; if (k > 0.01 && g < 4096) G.set([x, y, q.base + z, size, r * k, gg * k, b * k, soft ? -1 : 0.5], g++ * 8); } me.g0 = 0; me.g1 = g; gl.bindBuffer(gl.ARRAY_BUFFER, this.glowGl); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G, 0, g * 8);
+      for (const c of q.cars) (me.by[c.model] ??= []).push({ ...c, z: q.base + c.z });
+      this.rooms.step(me, q.pieces.map((p) => p.key)); this.folk.frame(f, views, haze, Math.max(1, fy / 1.6), this.ppm, this.detail < 80);
+      const pieces = (mirror: number, glass: boolean, to: Target) => { const u = this.use('room'); common(u, me, mirror, 0, to); gl.uniform1f(u.uFog, q.fog); gl.uniform1f(u.uWet, mirror); this.bindTex(u.uRefl, 4, mirror > 0 ? this.refl.t : this.tex.signs); this.stats.draws += this.rooms.place(q.pieces, q.base, q.move, me, u, mirror, glass, q.pass); };
+      const T = this.scene[this.flip]; this.flip = 1 - this.flip; const fb = this.ms?.fb ?? T.fb;
+      if (q.own) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, T.w, T.h); gl.clearColor(haze[0], haze[1], haze[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); q.own.draw({ gl, frame: f, fb, target: T, refl: this.refl, vp, eye: [me.cam[0], me.cam[1], me.cam[2] - q.base], program: (v, s, n) => this.program(v, s, n), sheets: this.rooms.sheets, people: (mirror) => folkPass(mirror, mirror > 0 ? T : this.refl) }); }
+      else {
+        if (q.wet) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.msWet?.fb ?? this.refl.fb); gl.viewport(0, 0, this.refl.w, this.refl.h); gl.clearColor(haze[0], haze[1], haze[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); pieces(-1, false, this.refl); carPass(-1, 0, this.refl); folkPass(-1, this.refl); glowPass(-1, this.refl); this.settle(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.refl.t); gl.generateMipmap(gl.TEXTURE_2D); }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, T.w, T.h); gl.clearColor(haze[0], haze[1], haze[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); pieces(1, false, T); if (q.wet) skyPass(); // out of doors: the sky, wherever nothing stands in front of it
+        { let n = this.folk.shadows(0, this.feet); for (const c of q.cars) if (n < 126) { const w = SIZE[c.model] ?? SIZE.rider; this.feet.set([c.x, q.base + c.z, c.yaw, 1, w[0], w[1], 0, 0], n++ * 8); } if (n) { const u = this.use('shade'); gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(this.shade.vao); common(u, me, 1, 0, T); gl.bindBuffer(gl.ARRAY_BUFFER, this.carGl); gl.bufferData(gl.ARRAY_BUFFER, this.feet, gl.DYNAMIC_DRAW, 0, Math.max(n * 8, this.carBuf.length)); for (const [l, o] of [[4, 0], [5, 16]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, o); gl.vertexAttribDivisor(l, 1); } gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.depthMask(true); gl.disable(gl.BLEND); } }
+        carPass(1, 1, T); folkPass(1, T); pieces(1, true, T); glowPass(1, T); this.stats.tris += this.rooms.tris;
+      }
+      return this.finish(f, T, F, R, U, fx, fy);
+    }
     // 0. the street behind you, for the mirrors and the shine on the bike: small, near, and every second frame
-    if (f.cockpit.on && (this.behind++ % (this.detail < 80 ? 3 : 2) === 0)) {
+    if (f.cockpit.on && !f.place && (this.behind++ % (this.detail < 80 ? 3 : 2) === 0)) {
       const far = this.far_, Q = this.rear, W = this.rearWet; this.far_ = Math.min(far, 150); rough = true; aim(f.bike.yaw + Math.PI, -0.03, 0, REAR[1], REAR[0]); water = wet(); gather();
       gl.bindFramebuffer(gl.FRAMEBUFFER, W.fb); gl.viewport(0, 0, W.w, W.h); gl.clearColor(haze[0] * 0.8, haze[1] * 0.8, haze[2] * 0.8, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); cityPass(-1, 0, W); carPass(-1, 0, W); glowPass(-1, W); gl.bindTexture(gl.TEXTURE_2D, W.t); gl.generateMipmap(gl.TEXTURE_2D);
       gl.bindFramebuffer(gl.FRAMEBUFFER, Q.fb); gl.viewport(0, 0, Q.w, Q.h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); cityPass(1, 0, Q); roadPass(Q, W); carPass(1, 0, Q); this.folk.draw((u) => common(u, views[0], 1, 0, Q), 1, 1, Q, Q.h * REAR[1] / 2, views[0], true); if (open > 0) beyond(0, Q); skyPass(); glowPass(1, Q); gl.bindTexture(gl.TEXTURE_2D, Q.t); gl.generateMipmap(gl.TEXTURE_2D); this.far_ = far; rough = false;
     }
     const up = 1 / Math.tan(f.fov / 2); aim(cam.yaw, cam.pitch, cam.roll, up, (up * this.h) / this.w); const me = views[0]; water = wet(); gather(); this.ppm = this.h * fy / 2; this.folk.frame(f, views, haze, Math.max(1, fy / 1.6), this.ppm, this.detail < 80);
     // 1. the city upside down, for the wet road
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.refl.fb); gl.viewport(0, 0, this.refl.w, this.refl.h); gl.clearColor(haze[0] * 0.8, haze[1] * 0.8, haze[2] * 0.8, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); if (water && open > 0) beyond(1, this.refl); cityPass(-1, 0, this.refl); carPass(-1, 0, this.refl); folkPass(-1, this.refl); glowPass(-1, this.refl);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.msWet?.fb ?? this.refl.fb); gl.viewport(0, 0, this.refl.w, this.refl.h); gl.clearColor(haze[0] * 0.8, haze[1] * 0.8, haze[2] * 0.8, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); if (water && open > 0) beyond(1, this.refl); cityPass(-1, 0, this.refl); carPass(-1, 0, this.refl); folkPass(-1, this.refl); glowPass(-1, this.refl); this.settle();
     gl.bindTexture(gl.TEXTURE_2D, this.refl.t); gl.generateMipmap(gl.TEXTURE_2D);
     // 2. the scene
     const T = this.scene[this.flip], last = this.scene[1 - this.flip]; this.flip = 1 - this.flip; gl.bindFramebuffer(gl.FRAMEBUFFER, this.ms?.fb ?? T.fb); gl.viewport(0, 0, T.w, T.h); gl.clear(gl.DEPTH_BUFFER_BIT);
-    cityPass(1, 1, T);
-    roadPass(T, this.refl);
+    this.rooms.reach = this.detail < 80 ? 17 : 26; this.rooms.ppm = this.ppm; this.rooms.wide = 1 / fx; this.rooms.step(me); if (this.ms) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); /* what is painted and what is built change over smoothly */ cityPass(1, 1, T); const roomPass = (glass: boolean) => { this.stats.draws += this.rooms.draw(views, () => this.use('room'), (u, i) => common(u, views[i], 1, 0, T), glass); }; roomPass(false); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    if (f.gems?.length) { const u = this.use('gem'); gl.bindVertexArray(this.bud.vao); for (const v of views) { let set = false; for (const q of f.gems) if (q.on === v.st && q.size > 0.02) { if (!set) { common(u, v, 1, 0, T); set = true; } gl.uniform4f(u.uG, q.x, q.y, q.z, q.size); gl.uniform1f(u.uSpin, q.spin); gl.uniform3f(u.uCol, q.c[0], q.c[1], q.c[2]); gl.uniform1f(u.uNear, q.near); gl.drawArrays(gl.TRIANGLES, 0, this.bud.n); this.stats.draws++; } } }
+    roadPass(T, this.refl); cityPass(1, 1, T, true);
     { let u: P['u'] | null = null; for (const v of views) if (v.st.water) { if (!u) u = this.use('shore'); common(u, v, 1, 1, T); const sea = SEA(v.st.zone.id); gl.uniform1f(u.uSea, sea ? -1.15 - eye.y : -999); gl.uniform2f(u.uRun, v.st.z0 + (sea ? 0 : 34), v.st.z0 + v.st.L - (sea ? 0 : 34)); this.bindTex(u.uRefl, 4, this.refl.t); gl.bindVertexArray(this.shore.vao); gl.drawElements(gl.TRIANGLES, this.shore.count, this.shore.type, 0); this.stats.tris += this.shore.count / 3; } }
     // what stands on the road keeps the light off it
     { const u = this.use('shade'); gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(this.shade.vao); for (const v of views) { let n = 0; const B = this.carBuf; for (const k in v.by) { const w = SIZE[k] ?? SIZE.rider; for (const c of v.by[k]) if (n < 64 && c.burst < 0.25 && Math.abs(c.z - v.cam[2]) < 90) B.set([c.x, c.z, c.yaw, 1 - c.burst * 4, w[0], w[1], 0, 0], n++ * 8); } let set = false; const lay = (B: Float32Array, n: number) => { if (!n) return; if (!set) { common(u, v, 1, 0, T); set = true; } gl.bindBuffer(gl.ARRAY_BUFFER, this.carGl); gl.bufferData(gl.ARRAY_BUFFER, B, gl.DYNAMIC_DRAW, 0, Math.max(n * 8, this.carBuf.length)); for (const [l, q] of [[4, 0], [5, 16]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, q); gl.vertexAttribDivisor(l, 1); } gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }; lay(B, n); lay(this.feet, this.folk.shadows(views.indexOf(v), this.feet)); } gl.depthMask(true); gl.disable(gl.BLEND); }
     carPass(1, 1, T); folkPass(1, T);
     // what is far away goes in last, only where the street leaves it room
     if (open > 0) { beyond(0, T); if (views.some((v) => OPEN(v.st.zone.id))) beyond(1, T); }
-    skyPass();
+    skyPass(); roomPass(true); this.stats.tris += this.rooms.tris;
     { const u = this.use('wire'); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(this.wire.vao); for (const v of views) { const bridge = v.st.zone.id === 'bridge', a = lower(this.wireZ, bridge ? v.st.z0 : v.lo - 30), b = lower(this.wireZ, bridge ? v.st.z0 + v.st.L : Math.min(v.hi, v.dir > 0 ? v.cam[2] + 260 : v.hi)); if (b <= a) continue; common(u, v, 1, 0, T); gl.bindBuffer(gl.ARRAY_BUFFER, this.wire.inst!); for (const [l, q] of [[4, 0], [5, 16], [6, 32]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, a * 48 + q); gl.vertexAttribDivisor(l, 1); } gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, this.wire.count, b - a); } gl.depthMask(true); gl.disable(gl.BLEND); }
     { let u: P['u'] | null = null; for (const v of views) for (const k in v.by) for (const c of v.by[k]) if (c.burst > 0 && c.burst < 1) { const d = this.models[`${k}1`]; if (!d) continue; if (!u) { u = this.use('dust'); gl.uniform1f(u.uTime, f.time); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); } common(u, v, 1, 1, T); this.carBuf.set([c.x, c.odo ?? 0, c.z, c.yaw, c.a[0], c.a[1], c.a[2], c.roll, c.b[0], c.b[1], c.b[2], c.burst, c.brake, c.y, c.seed, 0]); gl.bindVertexArray(d.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.carGl); gl.bufferData(gl.ARRAY_BUFFER, this.carBuf, gl.DYNAMIC_DRAW); for (const [l, q] of [[4, 0], [5, 16], [6, 32], [7, 48]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 64, q); gl.vertexAttribDivisor(l, 1); } gl.drawElementsInstanced(gl.POINTS, d.count, d.type, d.near!, 1); } if (u) { gl.depthMask(true); gl.disable(gl.BLEND); } }
     glowPass(1, T);
-    if (f.rain > 0.01) { const u = this.use('rain'), v = f.speed, by = f.bike.yaw, mv = [-Math.sin(by) * v + 0.6, -7.5, -Math.cos(by) * v]; gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3f(u.uMove, mv[0], mv[1], mv[2]); gl.uniform1f(u.uStreak, 0.016 + 0.018 * f.rush); gl.uniform1f(u.uWet, f.rain * (1 - inside * 0.95)); gl.uniform3f(u.uAt, eye.x, eye.y + f.time * 7.5, eye.z); gl.uniform2f(u.uRes, T.w, T.h); const q = [0.45 + haze[0] * 6, 0.5 + haze[1] * 6, 0.62 + haze[2] * 5]; gl.uniform3f(u.uTint, q[0], q[1], q[2]); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(this.rain.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 900); gl.depthMask(true); gl.disable(gl.BLEND); }
+    if (f.rain > 0.01 && f.close === undefined /* never inside a shop */) { const u = this.use('rain'), v = f.speed, by = f.bike.yaw, mv = [-Math.sin(by) * v + 0.6, -7.5, -Math.cos(by) * v]; gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3f(u.uMove, mv[0], mv[1], mv[2]); gl.uniform1f(u.uStreak, 0.016 + 0.018 * f.rush); gl.uniform1f(u.uWet, f.rain * (1 - inside * 0.95)); gl.uniform3f(u.uAt, eye.x, eye.y + f.time * 7.5, eye.z); gl.uniform2f(u.uRes, T.w, T.h); const q = [0.45 + haze[0] * 6, 0.5 + haze[1] * 6, 0.62 + haze[2] * 5]; gl.uniform3f(u.uTint, q[0], q[1], q[2]); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(this.rain.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 900); gl.depthMask(true); gl.disable(gl.BLEND); }
+    this.drinks(views, (u, v) => common(u, v, 1, 0, T), T, f.time, f.close ?? 0);
     // 3. your own bike
     if (f.cockpit.on) { gl.clear(gl.DEPTH_BUFFER_BIT); const u = this.use('bike'), z = f.on.zone, here = [z.half, z.id === 'tunnel' ? 8.4 + 2.6 * open : z.face, z.lamps, z.wet]; common(u, me, 1, 1, T); const near = 0.05, A2 = (8 + near) / (8 - near), B2 = (-16 * near) / (8 - near), pr = new Float32Array(16); pr[0] = fx; pr[5] = fy; pr[10] = A2; pr[11] = 1; pr[14] = B2;
       const lk = f.cockpit.look ?? 0, cl = Math.cos(lk), sl = Math.sin(lk), p = -cam.pitch + (f.cockpit.dive ?? 0), rr = f.cockpit.roll, c = Math.cos(rr), s = Math.sin(rr), cq = Math.cos(p), sq = Math.sin(p), m = new Float32Array(16); // bike to eye: lean, then the eye's own tilt
       const cols = [[c, -s, 0], [s, c, 0], [0, 0, 1]]; cols.map(([x, y, z]) => [x * cl - z * sl, y, x * sl + z * cl]).forEach(([x, y, z], i) => { m[i * 4] = x; m[i * 4 + 1] = y * cq + z * sq; m[i * 4 + 2] = -y * sq + z * cq; }); m[15] = 1; { const X = 0, Y = (0.98 - f.cockpit.eye[0]) * 0.86, Z = 0, q0 = Y * cq + Z * sq, q1 = -Y * sq + Z * cq; m[12] = X - (m[4] * Y + m[8] * Z); m[13] = q0 - (m[5] * Y + m[9] * Z); m[14] = q1 - (m[6] * Y + m[10] * Z); } // it leans about the bars, so they stay in your hands
       gl.uniformMatrix4fv(u.uProj, false, pr); gl.uniformMatrix4fv(u.uBikeM, false, m); gl.uniform1f(u.uTurn, f.cockpit.turn); gl.uniform3f(u.uEye, 0, f.cockpit.eye[0] - f.cockpit.bob, f.cockpit.eye[1]); gl.uniform4f(u.uAuxHere, here[0], here[1], here[2], here[3]); gl.uniform1f(u.uKmh, f.cockpit.kmh); gl.uniform1f(u.uGas, f.cockpit.gas); gl.uniform1f(u.uBrake, f.cockpit.brake); void last; this.bindTex(u.uRear, 5, this.rear.t); this.bindTex(u.uSoft, 4, (this.bloom[1] ?? this.bloom[0]).t); gl.uniform4f(u.uLens, fx, fy, REAR[0], REAR[1]); gl.uniform3f(u.uTilt, f.cockpit.roll, lk, p); if (this.panel) { this.dials(); this.bindTex(u.uPanel, 7, this.tex.panel); } for (const k of ['lap0', 'cockpit0', 'arms0', 'hands0']) { const d = this.models[k]; gl.uniform1f(u.uLap, k === 'lap0' ? 1 : 0); gl.bindVertexArray(d.vao); gl.drawElements(gl.TRIANGLES, d.count, d.type, d.near!); this.stats.tris += d.count / 3; } }
+    this.finish(f, T, F, R, U, fx, fy);
+  }
+  /** the last of a picture: smooth its edges, let what is bright bleed a little, and put it on the screen */
+  private finish(f: Frame, T: Target, F: number[], R: number[], U: number[], fx: number, fy: number) {
+    const gl = this.gl, { cam } = f;
     if (this.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.ms.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.fb); gl.blitFramebuffer(0, 0, T.w, T.h, 0, 0, T.w, T.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); }
     // 4. glow
     gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.quad); let src = T; { const u = this.use('down'); this.bloom.forEach((b, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb); gl.viewport(0, 0, b.w, b.h); this.bindTex(u.uT, 0, src.t); gl.uniform2f(u.uPx, 1 / src.w, 1 / src.h); gl.uniform1f(u.uCut, i ? 0 : 0.7); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); src = b; }); }
     { const u = this.use('up'); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = this.bloom.length - 1; i > 1; i--) { const a = this.bloom[i], b = this.bloom[i - 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb); gl.viewport(0, 0, b.w, b.h); this.bindTex(u.uT, 0, a.t); gl.uniform2f(u.uPx, 0.5 / a.w, 0.5 / a.h); gl.uniform1f(u.uK, 0.78); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } gl.disable(gl.BLEND); }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h); { const u = this.use('last'); this.bindTex(u.uT, 0, T.t); this.bindTex(u.uB, 1, this.bloom[0].t); this.bindTex(u.uB2, 2, (this.bloom[1] ?? this.bloom[0]).t); const by = f.bike.yaw, d = [Math.sin(by) * 70, Math.sin(cam.pitch) * 20, Math.cos(by) * 70], w = d[0] * F[0] + d[1] * F[1] + d[2] * F[2]; const mid = (q: number) => (w > 8 && Number.isFinite(q) ? Math.max(0.1, Math.min(0.9, q)) : 0.5); gl.uniform2f(u.uMid, mid(0.5 + ((d[0] * R[0] + d[1] * R[1] + d[2] * R[2]) * fx) / w / 2), mid(0.5 + ((d[0] * U[0] + d[1] * U[1] + d[2] * U[2]) * fy) / w / 2)); gl.uniform1f(u.uRush, f.rush); gl.uniform1f(u.uSeed, (f.time * 24 | 0) * 0.137); gl.uniform1f(u.uFade, f.fade); gl.uniform1f(u.uHit, f.hit); gl.uniform2f(u.uRes, this.w, this.h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h); { const u = this.use('last'); this.bindTex(u.uT, 0, T.t); this.bindTex(u.uB, 1, this.bloom[0].t); this.bindTex(u.uB2, 2, (this.bloom[1] ?? this.bloom[0]).t); { const m = f.place ? [0.5, 0.5] /* there the bike is nowhere near */ : middle(f.bike.yaw, cam.pitch, F, R, U, fx, fy); gl.uniform2f(u.uMid, m[0], m[1]); } gl.uniform1f(u.uRush, f.rush); gl.uniform1f(u.uSeed, (f.time * 24 | 0) * 0.137); gl.uniform1f(u.uFade, f.fade); gl.uniform1f(u.uHit, f.hit); gl.uniform2f(u.uRes, this.w, this.h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     void this.hdr;
   }
   /** the phone and dials on the bars: a picture the game paints */
@@ -318,5 +377,5 @@ export class RideGL {
     g.fillStyle = '#ff0'; fit(thai, 186, '600'); g.fillText(thai, 512, 204); g.fillStyle = '#f60'; if (roman) { fit(roman, 104, '600'); g.fillText(roman, 512, 344); } void en;
     if (this.tex[tex]) gl.deleteTexture(this.tex[tex]); this.tex[tex] = this.texture(c);
   }
-  dispose() { this.gone = true; this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+  dispose() { this.gone = true; this.rooms.stop(); this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
 }

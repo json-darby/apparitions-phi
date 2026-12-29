@@ -1,246 +1,320 @@
-// Phi 2 Home: one level at a time, a trail of dot footprints through the fog, one per core topic. Any footprint can be
-// started; the lit one is only the suggestion. The fundamentals (count, money, time, days) sit above the trail on their own.
-// The trail swings out round two figures (PathArt: a person and a thing from the street), ends at the level scene, and the
-// next level is revealed once that scene is passed. Everything shown comes from the engine (phi2/rules).
+// Phi 2 Home: one level at a time, one person's footprints through the fog. Every print is a lesson and can be started, in any
+// order; the warm one is only the suggestion. The person of the level stands at the head of the trail, above
+// every footprint; the trail bends round things from the street and ends at the level scene (trailmap.ts works out where).
+// Choosing a lesson opens its card: a sheet on a phone or tablet, the panel beside the trail on a wide screen.
+// Everything shown comes from the engine (phi2/rules); nothing here is stored.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp, useStoreVersion } from '../app/context';
+import { isShortWide, useDevice } from '../app/device';
 import { Link, navigate } from '../app/router';
-import { Screen, TopBar } from '../ui/kit';
+import { taskById } from '../content/street-seed';
+import { localDate } from '../core/dates';
+import { lastSave } from '../db/saveDevice';
+import { saveDue } from '../db/saveFile';
+import { InstallCard, NoClips, SaveReminder } from '../screens/HomeCards';
+import { Screen, Sheet, TopBar } from '../ui/kit';
+import { doneOf, inWords, LessonCard, LessonParts, mainPart, stateOf, stepsOf, Tick, upper } from './LessonCard';
 import { GRID } from './grid.data';
+import { paceOf } from './pace';
+import { PathArt, PERSON, THINGS } from './PathArt';
+import { OUTLINES } from './outlines';
 import { computePhi2, writeProgress } from './progress';
 import { next as nextPlan } from './rules';
-import { FUNDAMENTALS, knownNow, reachOf } from './fundamentals';
-import { partHref, scenePartsOf, STEP_TITLE, stepHref } from './session';
-import { taskById } from '../content/street-seed';
-import { InstallCard, NoClips, SaveReminder } from '../screens/HomeCards';
-import { sp } from '../content/spelling';
+import { partHref, scenePartsOf, stepHref } from './session';
+import { Tools } from './Tools';
 import { trail } from './trail';
-import { GAP_ART, PathArt } from './PathArt';
+import { HALF, trailMap, type MapOut } from './trailmap';
 import type { TopicView } from './types';
+import { useNames } from './useNames';
+import './look.css';
 import './path.css';
 
-/** The design's frame: everything is laid out on a 390-wide trail and scaled to the screen. */
-const W = 390;
-const GAP = 102;
-const BOW = 60;
-const TOP = 96;
-/** from a print's middle to its name, and how far a name may run past the trail's edge into the page's margin */
-const NAME = 31;
-const BLEED = 14;
-/** the middle of each figure: the first stands left of the trail, the second right of it */
-const FIGURE = 100;
-
-function modeOf(v: TopicView, current: boolean): 'walked' | 'fading' | 'current' | 'open' | 'ghost' {
-  if (current) return 'current';
-  if (v.mode === 'fading') return 'fading';
-  if (v.step >= 4) return 'walked';
-  if (v.open) return 'open';
-  return 'ghost';
-}
+/** phone: one column and a bar at the bottom. tablet: the whole width for the trail, and the bar. wide: the trail and a panel. short: a phone on its side. */
+type Place = 'phone' | 'tablet' | 'wide' | 'short';
 
 export default function Path() {
-  const { store, engine, content, settings, reducedMotion } = useApp();
+  const { store, engine, settings, reducedMotion } = useApp();
   const version = useStoreVersion();
   const { progress, view, write } = useMemo(() => computePhi2(store, engine, { adult: settings.adult }, Date.now()), [store, engine, settings.adult, version]);
   // save what the read found (a first move-over, or topics that just opened) after the render, never during it
   useEffect(() => { if (write) writeProgress(store, write); }, [write, store]);
   const plan = useMemo(() => nextPlan(view, progress, { adult: settings.adult }), [view, progress, settings.adult]);
   const [shown, setShown] = useState(view.currentLevel);
-  useEffect(() => setShown(view.currentLevel), [view.currentLevel]);
+  const [picked, setPicked] = useState<string | null>(null);
+  useEffect(() => { setShown(view.currentLevel); setPicked(null); }, [view.currentLevel]);
+
+  const { device, w, h } = useDevice();
+  const place: Place = isShortWide(w, h) && device !== 'desktop' ? 'short' : device === 'phone' ? 'phone' : device === 'desktop' ? 'wide' : 'tablet';
 
   const level = GRID.levels.find((l) => l.num === shown)!;
   const lv = view.levels.find((l) => l.level.num === shown)!;
-  const core = view.topics.filter((t) => t.topic.level === shown && !t.topic.side && !t.topic.fundamental).sort((a, b) => a.topic.order - b.topic.order);
-  const known = useMemo(() => knownNow(store, engine), [store, engine, version]);
+  const core = useMemo(() => view.topics.filter((t) => t.topic.level === shown && !t.topic.side && !t.topic.fundamental).sort((a, b) => a.topic.order - b.topic.order), [view, shown]);
   const side = view.topics.filter((t) => t.topic.level === shown && t.topic.side);
-  const currentId = shown === view.currentLevel ? plan.topic : null;
+  const nextLevel = GRID.levels.find((l) => l.num === shown + 1);
+  const suggested = plan.topic ? view.byId[plan.topic] : null;
 
-  // two bows, like the design: the trail swings right round a figure on the left, then left round one on the right
-  const geo = useMemo(() => {
-    const n = core.length;
-    const half = Math.ceil(n / 2);
-    const at = (i: number) => TOP + (i + (i < half ? 0 : 0.5)) * GAP; // half a step more where it crosses over
-    const bow = (from: number, dir: number, count: number) =>
-      Array.from({ length: count }, (_, i) => [W / 2 + dir * BOW * Math.sin((Math.PI * (i + 0.5)) / count), at(from + i)] as [number, number]);
-    const line = [...bow(0, 1, half), ...bow(half, -1, n - half)];
-    line.push([W / 2, at(n)]);
-    const pts = trail.trail(line);
-    const sceneY = at(n) + 34;
-    const mid = (from: number, to: number) => (at(from) + at(to)) / 2;
-    return { pts, sceneY, H: sceneY + 240, half, gaps: [{ x: FIGURE, y: mid(0, half - 1) }, { x: W - FIGURE, y: mid(half, n - 1) }] };
-  }, [core.length]);
-  // a name sits on the outside of its print and wraps there, so the inside of each bow is left to the figure
-  const nameAt = (i: number) => {
-    const p = geo.pts[i];
-    const right = i < geo.half;
-    const from = right ? p.x + NAME : W - p.x + NAME;
-    return { outer: right, [right ? 'left' : 'right']: `${(from / W) * 100}%`, maxWidth: `${((W + BLEED - from) / W) * 100}%`, top: `${(p.y / geo.H) * 100}%` };
-  };
-  const art = GAP_ART[shown] ?? [null, null];
+  // ---------- the chosen lesson ----------
+  const [sheet, setSheet] = useState<'lesson' | 'tools' | null>(null);
+  const close = useBackCloses(sheet !== null, () => setSheet(null));
+  const chosen = (picked && view.byId[picked]) || (shown === view.currentLevel ? suggested : null) || core[0];
+  const pick = (id: string) => { setPicked(id); if (place !== 'wide') setSheet('lesson'); };
+  // leaving from the sheet takes the sheet's place in the history, so Back comes straight here
+  const start = (href: string) => navigate(href, sheet !== null);
+  const show = (l: number) => { setPicked(null); setShown(l); };
 
-  const prints = core.map((v, i) => {
-    const current = v.topic.id === currentId;
-    return { ...geo.pts[i], mode: modeOf(v, current), fill: current ? v.step / 5 : v.step >= 4 ? 1 : v.met, energy: v.strength / 100, scale: 1.12 };
-  });
+  // ---------- where everything goes ----------
+  const field = useRef<HTMLDivElement | null>(null);
+  const [W, setW] = useState(() => Math.round(place === 'wide' ? Math.min(1000, w - 216 - panelWidth(w)) : place === 'short' ? w - 300 : w));
+  useLayoutEffect(() => {
+    const el = field.current!;
+    const read = () => setW((was) => { const now = Math.max(300, el.clientWidth); return Math.abs(now - was) > 1 ? now : was; }); // never less, even for the moment a window is half resized
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [place]);
+  const labels = core.map((v) => v.topic.title);
+  const { wrap, text } = useNames(field);
+  const longest = Math.max(...labels.flatMap((l) => l.split(' ')).map((x) => wrap(x, 999).w));
+  const things = THINGS[shown] ?? THINGS[1];
+  const key = JSON.stringify(labels);
+  const map = useMemo(() => {
+    const p = paceOf(W, longest, text);
+    return { ...p, ...trailMap({ W, ...p, names: labels.map((l) => (width: number) => wrap(l, width)), things: things.map((t) => OUTLINES[t.id]) }) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [W, text, wrap, key, shown, longest]);
+
+  const rows = useMemo(() => map.prints.map((p) => {
+    const v = core[p.lesson], st = stateOf(v);
+    return {
+      ...p, scale: map.scale, energy: v.strength / 100,
+      mode: v.topic.id === suggested?.topic.id ? 'current' : st === 'fading' ? 'fading' : st === 'done' || st === 'started' ? 'walked' : 'ghost',
+    };
+  }), [map, core, suggested]);
 
   const canvas = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
     if (!canvas.current) return;
-    const stop = trail.start(canvas.current, {
-      W, H: geo.H, prints,
-      rings: [{ x: W / 2, y: geo.sceneY, r: 24, c: lv.passed ? '236,240,248' : '200,206,220', a: lv.sceneOpen ? 0.7 : 0.3 }],
-      mist: null,
+    const next = rows.find((p) => p.mode === 'current');
+    return trail.start(canvas.current, {
+      W, H: map.H + 64, up: UP, prints: rows,
+      // what lies beyond the next lesson sinks into the mist
+      mist: next && [next.y + map.step, map.H + 64],
+      rings: [{ x: map.end.x, y: map.end.y + 30, r: 24, c: lv.passed ? '236,240,248' : '200,206,220', a: lv.sceneOpen ? 0.7 : 0.3 }],
     }, reducedMotion);
-    return stop;
-  }, [geo, JSON.stringify(prints), lv.passed, lv.sceneOpen, currentId, reducedMotion]);
+  }, [map, rows, W, lv.passed, lv.sceneOpen, reducedMotion]);
 
-  const cur = core.find((v) => v.topic.id === currentId);
-  const { outer: curRight, ...curPlace } = nameAt(cur ? core.indexOf(cur) : 0);
-  const walked = core.filter((v) => v.step >= 4).length;
+  // ---------- the level scene, and what else there is ----------
   const parts = scenePartsOf(shown, settings.adult, (id) => !!taskById(id, settings.identity)?.adult);
   const partAt = Math.min(progress.levels[String(shown)]?.parts ?? 0, Math.max(0, parts.length - 1));
+  const sceneHref = parts.length ? partHref(parts[lv.passed ? 0 : partAt], shown) : '';
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const due = useMemo(() => engine.dueNow().length, [engine, version]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const letters = useMemo(() => [...engine.introducedRefs()].filter((r) => r.startsWith('letter:')).length, [engine, version]);
-  const nextLevel = GRID.levels.find((l) => l.num === shown + 1);
+  const saveNow = saveDue(lastSave(store), localDate(Date.now()), store.activity().filter((a) => a.ms > 0).length);
+
+  const go: { eyebrow: string; title: string; label: string; href: string; open?: () => void } | null =
+    plan.kind === 'level-scene' && shown === view.currentLevel
+      ? { eyebrow: `Level ${shown} scene`, title: level.scene.title, label: partAt ? 'Carry on' : 'Play', href: sceneHref }
+      : suggested && plan.step
+        ? { eyebrow: 'Next', title: suggested.topic.title, label: mainPart(suggested, progress).label, href: '', open: () => { setPicked(suggested.topic.id); setSheet('lesson'); } }
+        : due > 0 ? { eyebrow: 'Next', title: 'Keep what you know', label: 'Review', href: '/review' } : null;
+  if (go && !go.href && suggested) go.href = `${stepLink(suggested, progress)}`;
+
+  // everything beside the path behind one small button; on a wide screen it is all in the panel
+  const tools = place !== 'wide' && (
+    <button type="button" className="link" aria-haspopup="dialog" onClick={() => setSheet('tools')}>
+      Tools{saveNow && <><i className="path-dot-note" aria-hidden="true" /><span className="sr-only">, and a save file is due</span></>}
+    </button>
+  );
+
+  const head = (
+    <div className="path-title">
+      <div className="path-level">
+        {shown > 1 && <button type="button" className="path-turn" aria-label={`Back to Level ${shown - 1}`} onClick={() => show(shown - 1)}><Turn /></button>}
+        <span className="t-note">Level {shown} of {GRID.levels.length}</span>
+        {lv.passed && nextLevel && <button type="button" className="path-turn on" aria-label={`On to Level ${nextLevel.num}`} onClick={() => show(shown + 1)}><Turn /></button>}
+      </div>
+      <h1 className="t-title">{level.name}</h1>
+      <p className="t-note">{lv.ready ? `${upper(inWords(lv.ready))} of ${inWords(lv.core)} done` : `${upper(inWords(lv.core))} lessons, in any order`}</p>
+    </div>
+  );
+
+  const who = PERSON[shown];
+  const main = (
+    <>
+      <header className="path-head">
+        {place !== 'short' && head}
+        {who && <Person key={who.id} art={who} still={reducedMotion} />}
+      </header>
+
+      <div ref={field} className="path-field" style={{ height: map.H + 64 }}>
+        <canvas ref={canvas} aria-hidden="true" style={{ top: -UP, height: map.H + 64 + UP }} />
+        {map.things.map((b, i) => <PathArt key={`${shown}-${i}`} art={things[b.art]} box={b} still={reducedMotion} />)}
+        <ol className="path-lessons" aria-label={`Level ${shown} lessons`}>
+          {map.prints.map((p) => {
+            const v = core[p.lesson], n = map.names[p.lesson], on = v.topic.id === suggested?.topic.id;
+            const l = wrap(labels[p.lesson], n.w + 0.5);
+            const held = place === 'wide' && v === chosen;
+            return (
+              <li key={v.topic.id}>
+                <button type="button" className="path-print" style={printStyle(p, map)} onClick={() => pick(v.topic.id)}
+                  aria-label={`${v.topic.title}${on ? ', next on your path' : ''}, ${spoken(v)}`} aria-current={on ? 'step' : undefined}
+                  {...(place === 'wide' ? { 'aria-pressed': held } : { 'aria-haspopup': 'dialog' as const })} />
+                {/* the name is part of the same choice: a second, larger place to tap, said once */}
+                <span className={`path-name ${n.side} ${on ? 'on' : ''} ${v.open ? '' : 'shut'} ${held ? 'held' : ''}`} aria-hidden="true"
+                  style={{ left: n.x, top: n.y, width: n.w, height: n.h }} onClick={() => pick(v.topic.id)}>
+                  <span className="path-words">{l.lines.map((x, i) => <span key={i}>{x}</span>)}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <section className="path-scene" aria-labelledby="path-scene-name">
+        <p className="t-note">{lv.passed ? <><Tick size={14} /> Level {shown} scene, played</> : `Level ${shown} scene`}</p>
+        <h2 id="path-scene-name" className="t-head">{level.scene.title}</h2>
+        <p className="t-text">
+          {lv.sceneOpen || lv.passed ? `${upper(inWords(parts.length))} conversations, one after the other${partAt && !lv.passed ? `. ${upper(inWords(partAt))} done` : ''}.`
+            : `${upper(inWords(parts.length))} conversations that use it all. Opens when every lesson above is done.`}
+        </p>
+        {(lv.sceneOpen || lv.passed) && sceneHref && <Link to={sceneHref} className={`btn ${lv.passed || place === 'phone' || place === 'tablet' ? 'quiet' : ''}`}>{lv.passed ? 'Play it again' : partAt ? 'Carry on' : 'Play the scene'}</Link>}
+        {lv.passed && nextLevel && <button type="button" className="btn quiet" onClick={() => { show(shown + 1); window.scrollTo(0, 0); }}>Level {nextLevel.num}: {nextLevel.name}</button>}
+      </section>
+
+      {side.length > 0 && (
+        <section className="path-more" aria-labelledby="path-more-name">
+          <h2 id="path-more-name" className="t-head">Extra lessons</h2>
+          <p className="t-note">Worth having, never needed for the level.</p>
+          <ul>
+            {side.map((v) => (
+              <li key={v.topic.id}><button type="button" className="link" onClick={() => pick(v.topic.id)}>{v.topic.title}{wordFor(v) && <span className="t-note">{stateOf(v) === 'done' && <Tick size={14} />}{wordFor(v)}</span>}</button></li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <div className="path-cards"><SaveReminder day={engine.day()} /><InstallCard /></div>
+    </>
+  );
+
+  const goBar = go && (
+    <>
+      {go.open
+        ? <button type="button" className="path-go-words" onClick={go.open} aria-haspopup="dialog"><span className="path-go-eyebrow">{go.eyebrow}</span><span className="path-go-name">{go.title}</span></button>
+        : <span className="path-go-words"><span className="path-go-eyebrow">{go.eyebrow}</span><span className="path-go-name">{go.title}</span></span>}
+      <Link to={go.href} className="btn" aria-label={`${go.label}: ${go.title}`}>{go.label}</Link>
+    </>
+  );
 
   return (
-    <Screen top={<TopBar mid="Path" />} narrow className="path-screen">
-      <div className="path-wrap">
-        {shown > 1 && (
-          <button type="button" className="path-prev label" onClick={() => setShown(shown - 1)}>
-            Level {shown - 1} · {view.levels.find((l) => l.level.num === shown - 1)?.passed ? 'walked' : 'open'}
-          </button>
+    <Screen top={place === 'wide' ? undefined : <TopBar right={tools} />} full className={`path-screen at-${place}`}>
+      <div className="path-page">
+        {place === 'short' && <aside className="path-left">{head}{goBar && <div className="path-go">{goBar}</div>}</aside>}
+        <div className="path-main"><NoClips />{main}</div>
+        {place === 'wide' && (
+          <aside className="path-panel" aria-label="The lesson you have chosen">
+            <LessonCard key={chosen.topic.id} v={chosen} progress={progress} next={chosen === suggested} />
+            {chosen.topic.refs.length > 0 && <LessonParts v={chosen} progress={progress} />}
+            <Link to={`/topic/${chosen.topic.id}`} className="link">{wordsLink(chosen)}</Link>
+            <Tools />
+          </aside>
         )}
-        <div className="path-banner">
-          <div className="path-banner-main">
-            <span className="label">Level {shown} of {GRID.levels.length}</span>
-            <h1 className="path-title">{level.name}</h1>
-            <div className="path-marks" aria-hidden="true">
-              {core.map((v) => (
-                <i key={v.topic.id} className={v.topic.id === currentId ? 'on' : v.step >= 4 ? 'done' : ''} />
-              ))}
-            </div>
-            <span className="small">{walked} of {core.length} walked · start anywhere</span>
-          </div>
-          <Link to="/trip" className="path-book" aria-label="Phrasebook, for when you are there">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z" /><path d="M4 19V5" /><path d="M8 7h6M8 10h6" /></svg>
-          </Link>
-        </div>
-
-        <NoClips />
-        <InstallCard />
-        <SaveReminder day={engine.day()} />
-        {due > 0 && (
-          <Link to="/review" className="path-ears">
-            <span><strong>Keep what you know</strong> <span className="small">{due} to refresh{due > 40 ? ', a few at a time' : ''}</span></span>
-            <span className="path-start quiet">Review</span>
-          </Link>
-        )}
-
-        <section className="path-basics" aria-label="Fundamentals">
-          <div className="path-basics-head">
-            <h2 className="label">Fundamentals</h2>
-            <Link to="/foundations" className="small path-basics-all">All lessons</Link>
-          </div>
-          <Link to={settings.primerDone ? '/foundations' : '/primer'} className="path-ears">
-            <span><strong>How Thai works</strong> <span className="small">{settings.primerDone ? '60 short lessons, all open' : 'Tones, sounds and polite endings, in five minutes'}</span></span>
-            <span className="path-start quiet">{settings.primerDone ? 'Open' : 'Start'}</span>
-          </Link>
-          <div className="path-basics-grid">
-            {FUNDAMENTALS.map((f) => {
-              const n = reachOf(f, known);
-              return (
-                <Link key={f.topic} to={`/topic/${f.topic}`} className="path-basic" aria-label={`${f.title}: ${n ? `you can ${f.rungs[n - 1].can}` : 'not started'}`}>
-                  <strong>{f.title}</strong>
-                  <span className="path-basic-reach">{n ? f.rungs[n - 1].label : 'Start'}</span>
-                  <span className="path-basic-rungs" aria-hidden="true">{f.rungs.map((r, i) => <i key={r.label} className={i < n ? 'lit' : ''} />)}</span>
-                </Link>
-              );
-            })}
-          </div>
-          <div className="path-basics-grid pair">
-            <Link to="/letters" className="path-basic">
-              <strong>Letters</strong>
-              <span className="path-basic-reach">{letters ? `${letters} of ${content.letters.length} met` : 'Read the signs'}</span>
-            </Link>
-            <Link to="/ears" className="path-basic">
-              <strong>By ear</strong>
-              <span className="path-basic-reach">Two-minute listening</span>
-            </Link>
-          </div>
-        </section>
-
-        <Link to="/night-ride" className="path-ride" aria-label="Night ride, a scooter and the whole city after dark">
-          <img src={`${import.meta.env.BASE_URL}packs/ride/card.webp`} alt="" width={960} height={420} decoding="async" />
-          <span className="path-ride-words">
-            <strong lang="th">ขี่รถกลางคืน</strong>
-            <span className="path-ride-say"><i>{sp('kìi rót glaang-kʉʉn')}</i> Night ride</span>
-          </span>
-          <span className="path-start quiet" aria-hidden="true">Ride</span>
-        </Link>
-
-        <div className="path-trail" style={{ aspectRatio: `${W} / ${geo.H}` }}>
-          <canvas ref={canvas} aria-hidden="true" />
-          {art.map((a, i) => a && <PathArt key={`${shown}-${a.id}`} art={a} {...geo.gaps[i]} W={W} H={geo.H} still={reducedMotion} />)}
-          {core.map((v, i) => {
-            const p = geo.pts[i];
-            const isCur = v.topic.id === currentId;
-            const label = `${v.topic.title}${v.open ? `, step ${Math.min(v.step, v.topic.scenes.length ? 5 : 4)} of ${v.topic.scenes.length ? 5 : 4}, ${v.strength}%` : ', locked'}`;
-            return (
-              <button
-                key={v.topic.id}
-                type="button"
-                className={`path-print ${isCur ? 'current' : ''}`}
-                style={{ left: `${(p.x / W) * 100}%`, top: `${(p.y / geo.H) * 100}%` }}
-                aria-label={label}
-                title={v.open || v.step > 0 ? v.topic.title : undefined}
-                onClick={() => navigate(`/topic/${v.topic.id}`)}
-              />
-            );
-          })}
-          {core.map((v, i) => {
-            if (v.topic.id === currentId) return null;
-            const { outer: right, ...place } = nameAt(i);
-            return (
-              <Link key={v.topic.id} to={`/topic/${v.topic.id}`} tabIndex={-1} aria-hidden="true" className={`path-name ${v.open ? '' : 'shut'} ${right ? '' : 'left'}`}
-                style={place}>
-                <span>{v.topic.title}</span>
-                {v.step > 0 && <small className="num">{v.strength}%{v.mode === 'fading' ? ' · fading' : ''}</small>}
-              </Link>
-            );
-          })}
-          {cur && plan.step && (
-            <div className={`path-current ${curRight ? '' : 'left'}`} style={curPlace}>
-              <span className="path-current-name">{cur.topic.title}</span>
-              <Link to={stepHref(cur.topic, plan.step)} className="path-start">Start</Link>
-              <span className="path-current-step">Suggested: {STEP_TITLE[plan.step]}</span>
-            </div>
-          )}
-          <div className="path-scene" style={{ top: `${((geo.sceneY + 40) / geo.H) * 100}%` }}>
-            <span className="label">Level {shown} scene{lv.passed ? ' ✓' : ''}</span>
-            <span className="path-scene-name">{level.scene.title}</span>
-            {(lv.sceneOpen || lv.passed) && <span className="small">{parts.length} conversations, one after the other{partAt && !lv.passed ? ` · ${partAt} done` : ''}</span>}
-            {(lv.sceneOpen || lv.passed) && <Link to={partHref(parts[lv.passed ? 0 : partAt], shown)} className={`path-start ${lv.passed ? 'quiet' : ''}`}>{lv.passed ? 'Play it again' : partAt ? 'Carry on' : 'Play the scene'}</Link>}
-            {!lv.sceneOpen && !lv.passed && <span className="small">Opens once every footprint is walked, in any order.</span>}
-            {nextLevel && (
-              <button type="button" className="path-reveal" disabled={!lv.passed} onClick={() => setShown(shown + 1)}>
-                {lv.passed ? `Reveal Level ${nextLevel.num}` : `Level ${nextLevel.num} waits`}
-              </button>
-            )}
-            {side.length > 0 && (
-              <span className="small path-side">
-                Side paths:{' '}
-                {side.map((s, i) => (
-                  <span key={s.topic.id}>{i ? ' · ' : ''}<Link to={`/topic/${s.topic.id}`}>{s.topic.title}</Link></span>
-                ))}
-              </span>
-            )}
-          </div>
-        </div>
       </div>
+      {(place === 'phone' || place === 'tablet') && goBar && <OverPage><div className="path-dock">{goBar}</div></OverPage>}
+      {sheet && (
+        <Sheet label={sheet === 'tools' ? 'Tools' : chosen.topic.title} onClose={close}>
+          <button type="button" className="path-shut" aria-label="Close" onClick={close}>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M4.500 4.500l11 11M15.500 4.500l-11 11" /></svg>
+          </button>
+          {sheet === 'tools' ? (
+            <><h2 className="t-title">Tools</h2><Tools ride onGo={start} /><SaveReminder day={engine.day()} /></>
+          ) : (
+            <>
+              <LessonCard v={chosen} progress={progress} next={chosen === suggested} onStart={start} />
+              {/* a side sheet has the room for the parts themselves */}
+              {place !== 'phone' && chosen.topic.refs.length > 0 && <LessonParts v={chosen} progress={progress} onStart={start} />}
+              <a href={`#/topic/${chosen.topic.id}`} className={place === 'phone' ? 'btn quiet lesson-all' : 'link'} onClick={(e) => { e.preventDefault(); start(`/topic/${chosen.topic.id}`); }}>{place === 'phone' ? 'Parts and words' : wordsLink(chosen)}</a>
+            </>
+          )}
+        </Sheet>
+      )}
     </Screen>
   );
+}
+
+/** the drawing of the trail reaches this far above it */
+const UP = 48;
+const wordsLink = (v: TopicView) => (v.topic.refs.length ? `See its ${v.topic.refs.length} words` : 'Open the lesson');
+const panelWidth = (w: number) => (w >= 1400 ? 400 : 340);
+const stepLink = (v: TopicView, progress: Parameters<typeof mainPart>[1]) => stepHref(v.topic, mainPart(v, progress).step);
+
+/** What is written beside an extra lesson's name: nothing until it is started. */
+function wordFor(v: TopicView): string {
+  switch (stateOf(v)) {
+    case 'started': return `${doneOf(v)} of ${stepsOf(v.topic).length} parts`;
+    case 'done': return 'Done';
+    case 'fading': return 'Fading';
+    case 'shut': return 'Opens later';
+    default: return '';
+  }
+}
+function spoken(v: TopicView): string {
+  const n = stepsOf(v.topic).length;
+  switch (stateOf(v)) {
+    case 'started': return `started, ${doneOf(v)} of ${n} parts done`;
+    case 'done': return 'done';
+    case 'fading': return 'fading, a short go brings it back';
+    case 'shut': return 'opens later';
+    default: return 'not started';
+  }
+}
+
+/** A print's own place to tap: never smaller than 48, and turned with the foot. */
+function printStyle(p: MapOut['prints'][number], m: { scale: number }): CSSProperties {
+  const w = Math.max(48, HALF.x * 2 * m.scale + 10), h = Math.max(48, HALF.y * 2 * m.scale + 6);
+  return { left: p.x - w / 2, top: p.y - h / 2, width: w, height: h, transform: `rotate(${(p.ang + Math.PI).toFixed(3)}rad)` };
+}
+
+const Turn = () => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4.500L6.500 10l5.500 5.500" /></svg>
+);
+
+/** The person of the level, in the box the page keeps for them. */
+function Person({ art, still }: { art: (typeof PERSON)[number]; still: boolean }) {
+  const box = useRef<HTMLDivElement | null>(null);
+  const [s, setS] = useState(0);
+  useLayoutEffect(() => {
+    const el = box.current!, read = () => setS(el.clientHeight);
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return <div ref={box} className="path-person" aria-hidden="true">{s > 0 && <PathArt art={art} box={{ x: 0, y: 0, w: s, h: s }} still={still} />}</div>;
+}
+
+/** The bar at the bottom sits outside the page, like the tabs, so a screen change never carries it along. */
+function OverPage({ children }: { children: ReactNode }) {
+  return createPortal(children, document.body);
+}
+
+/** While something is open over the page, Back closes it and stays here. Returns what a Close button should do. */
+function useBackCloses(open: boolean, shut: () => void): () => void {
+  const f = useRef(shut);
+  f.current = shut;
+  useEffect(() => {
+    if (!open) return;
+    if (!history.state?.over) history.pushState({ over: 1 }, '', location.href);
+    const on = () => f.current();
+    window.addEventListener('popstate', on);
+    const root = document.documentElement, was = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('popstate', on);
+      root.style.overflow = was;
+    };
+  }, [open]);
+  return () => { if (history.state?.over) history.back(); else f.current(); };
 }

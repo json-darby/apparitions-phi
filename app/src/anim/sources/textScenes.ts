@@ -258,10 +258,14 @@ export interface FaceWordProps {
   onDone?: () => void;
   /** the face is on the screen: whatever stood in for it can go */
   onFace?: () => void;
+  /** the face comes back out of the word, and stays */
+  back?: boolean;
 }
 
 const HOLD_FACE = 1.4;
 const TRAVEL = 2.2;
+/** how long the word stays before the face comes back out of it */
+const HOLD_WORD = 0.7;
 
 export class FaceToWordScene implements DotScene {
   readonly portrait = true;
@@ -345,26 +349,41 @@ export class FaceToWordScene implements DotScene {
     let tgt: Target | null = null;
     if (!packTex) tgt = this.face.render(eng, faceRes(n), look, e, [0, 0]);
 
-    if (t < HOLD_FACE) {
+    const face = (tear: number) => {
       const breath = Math.sin(t * 1.5);
-      drawCloud(c, { a: packTex ? packTex.tex : tgt!.tex, ra: packTex ? [0, 0, 1, 1] : undefined, nx: packTex ? n * 2 : n, ny: n, aspect: 1, fit, pt: packTex ? finePt(pt) : pt, ...(packTex ? { ...FINE, foot: 1, slope: [0.06, 0.12] as [number, number], footRange: [0.84, 1] as [number, number], floor: 0.14 } : {}), colour, t, depth, lo: packTex ? 0.3 : 0.5, tear: 0.02 + 0.4 * smooth(HOLD_FACE - 0.4, HOLD_FACE, t), rot: [0.05 * Math.sin(t * 0.4), 0, 0], xf: [0, 0.012 * breath, 0, 1] });
+      drawCloud(c, { a: packTex ? packTex.tex : tgt!.tex, ra: packTex ? [0, 0, 1, 1] : undefined, nx: packTex ? n * 2 : n, ny: n, aspect: 1, fit, pt: packTex ? finePt(pt) : pt, ...(packTex ? { ...FINE, foot: 1, slope: [0.06, 0.12] as [number, number], footRange: [0.84, 1] as [number, number], floor: 0.14 } : {}), colour, t, depth, lo: packTex ? 0.3 : 0.5, tear, rot: [0.05 * Math.sin(t * 0.4), 0, 0], xf: [0, 0.012 * breath, 0, 1] });
+    };
+    if (t < HOLD_FACE) {
+      face(0.02 + 0.4 * smooth(HOLD_FACE - 0.4, HOLD_FACE, t));
       return true;
     }
-    const key = `${P.thai}|${n}|${packTex ? 'p' : 'c'}`;
+    // the word has the whole box to itself, not only the square the face stood in
+    const wide = Math.max(1, Math.min(2.4, Math.round((c.w / c.h) * 10) / 10));
+    const key = `${P.thai}|${n}|${wide}|${packTex ? 'p' : 'c'}`;
     if (key !== this.built) {
       this.built = key;
-      this.build(n, depth, packTex ? null : eng.read(tgt!), tgt?.w ?? 0);
+      this.build(n, depth, packTex ? null : eng.read(tgt!), tgt?.w ?? 0, wide);
     }
     const tt = t - HOLD_FACE;
-    if (tt >= TRAVEL + 0.3 && !this.done) {
+    // there and back: the same dots run home the way they came, and the face closes over them
+    const there = TRAVEL + 0.3, home = P.back && !c.still ? tt - there - HOLD_WORD : -1, at = home > 0 ? there - home * 1.2 : tt;
+    if (home > 0 && at <= 0) {
+      face(0.02 + 0.4 * (1 - smooth(0, 0.5, -at)));
+      if (at < -0.6 && !this.done) {
+        this.done = true;
+        if (P.onDone) queueMicrotask(P.onDone);
+      }
+      return true;
+    }
+    if (tt >= there && !P.back && !this.done) {
       this.done = true;
       if (P.onDone) queueMicrotask(P.onDone);
     }
-    drawParticles(c, this.ps, { t: tt, rows: n, fit, pt, colour, swirl: 0.55, tear: 0.08, twinkle: 0.5 });
-    return !c.still && tt < TRAVEL + 0.5;
+    drawParticles(c, this.ps, { t: at, rows: n, fit, pt, colour, swirl: 0.55, tear: 0.08, twinkle: 0.5 });
+    return !c.still && (!!P.back || tt < TRAVEL + 0.5);
   }
 
-  private build(n: number, depth: [number, number], fbo: Uint8Array | null, res: number) {
+  private build(n: number, depth: [number, number], fbo: Uint8Array | null, res: number, wide: number) {
     // face dots: the same grid cells the cloud drew
     const from: number[] = [];
     for (let gy = 0; gy < n; gy++)
@@ -394,15 +413,15 @@ export class FaceToWordScene implements DotScene {
         from.push((u - 0.5) * 2, (0.5 - v) * 2, (d - depth[0]) * depth[1], l);
       }
     // word dots
-    const cols = n;
-    const rows = Math.max(12, Math.round(n * 0.42));
+    const cols = Math.round(n * wide);
+    const rows = Math.max(12, Math.round(n * 0.7));
     const cov = rasterText(this.props.thai, cols, rows, 600, 0.9);
     const to: number[] = [];
     for (let y = 0; y < rows; y++)
       for (let x = 0; x < cols; x++) {
         const v = cov[y * cols + x];
         if (v < 0.3) continue;
-        to.push(((x + 0.5) / cols) * 2 - 1, (1 - ((y + 0.5) / rows) * 2) * (rows / cols), 0, 0.6 + 0.4 * v);
+        to.push((((x + 0.5) / cols) * 2 - 1) * wide, (1 - ((y + 0.5) / rows) * 2) * (rows / n), 0, 0.6 + 0.4 * v);
       }
     const { map, spare } = assignTransport(from, to, 4);
     const r = rng(hashStr(this.props.thai) + 0.2);

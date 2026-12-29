@@ -222,7 +222,7 @@ export function loadContent(store: Store): Content {
   seedContent(store);
   // stored in the exact spelling, read in the learner's
   return new Content(respell({
-    items: store.listContent<Item>('item'),
+    items: store.listContent<Item>('item').map(withoutOddClips),
     letters: store.listContent<Letter>('letter').map((l) => ({ ...l, name: sp(l.name), keyword: l.cls === 'vowel' ? sp(l.keyword) : l.keyword })),
     patterns: store.listContent<Pattern>('pattern'),
     culture: store.listContent<CultureNote>('culture'),

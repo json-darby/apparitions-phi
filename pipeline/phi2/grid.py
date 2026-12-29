@@ -135,12 +135,13 @@ TASKS = {
 
 # Items (words and phrases) by topic.
 ITEMS = {
-    "sounds.tones": "shirt dog horse tiger white",
+    # words you will use this week, each one a tone away from another you know: near/far, white/rice/news, new/not, fee, face
+    "sounds.tones": "near far shirt white mai-new value-or-fee face dog",
     "sounds.polite": "hello goodbye i-female i-male kha-question kha-statement khrap nice-to-meet-you sorry thank-you you never-mind "
                      "please excuse-me-to-get-attention yes no noi dont-understand speak-slowly-please how-do-you-say say-it-again "
                      "what-does-it-mean understand speak",
     "sounds.questions": "what isnt-it mai-q or-not how where yet who why which or-not-yet dai cannot know mai-not",
-    "sounds.tone-pairs": "mai-new mai-wood far near",
+    "sounds.tone-pairs": "mai-wood tiger horse",
     "sounds.softeners": "softening-particle-na particle-for-so-jang urging-particle-si emphasis-particle-loei really-checking seriously "
                         "go-ahead of-course sure-why-not it-cant-be-helped",
     "sounds.natural": "i-formal-female please-formal thank-you-very-much congratulations well-done hello-on-the-phone whos-calling "
@@ -240,7 +241,7 @@ NEW_ITEMS = {
     "sounds.softeners": "im-off-then hang-on friendly-yes and-you not-really this-is-the-one thatll-do maybe-so",
     "eat.allergies": "didnt-order-this not-pork-chicken gone-cold not-cooked too-salty hair-in-it not-here-yet waited-long can-you-change-it "
         "make-it-again bill-is-wrong",
-    "sounds.tones": "galangal value-or-fee trade leg mat unlucky forest rice-field face younger-aunt thick",
+    "sounds.tone-pairs": "unlucky mat forest younger-aunt thick trade leg galangal rice-field",
     "numbers.prices": "n200 n500 n2000 n5000",
 }
 for _t, _ids in NEW_ITEMS.items():

@@ -77,6 +77,7 @@ export const ROUTES: { path: string; screen: Screen; block?: string; chrome?: 'n
   { path: '/tapes/tone-drill', screen: L(() => import('../tapes/TapesReading').then((m) => ({ default: m.ToneDrill }))), extra: true },
 
   // The night ride (a test of the look and feel; it writes no progress)
+  ...(import.meta.env.DEV ? [{ path: '/story-preview', screen: L(() => import('../night/story/Preview')), chrome: 'none' as const, extra: true as const }] : []),
   { path: '/night-ride', screen: L(() => import('../night/Night')), chrome: 'none', extra: true },
 
   // Animations

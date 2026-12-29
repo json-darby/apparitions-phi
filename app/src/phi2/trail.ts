@@ -1,5 +1,8 @@
 // The footprint trail (Phi 2 path): fog, dot footprints that come alive with strength, rings for scenes.
-// Ported from the approved canvas design (board Path.dc.html). Drawing only: no text, no layout decisions.
+// Ported from the approved canvas design (board Path.dc.html). Drawing only: no text, no layout decisions (those are in
+// trailmap.ts). One person's prints: one shape, one size, soft dots inside the sole and toes and no outline. What differs is only
+// the light: a ghost where nobody has been yet, soft white where they have, more of it with strength, coming apart when it
+// fades, and warm for the next one.
 /* eslint-disable */
 
   function rng(seed: any) {
@@ -44,7 +47,7 @@
     let per = [];
     for (let i = 0; i < SOLE.length; i++) per.push(Math.hypot(SOLE[(i + 1) % SOLE.length][0] - SOLE[i][0], SOLE[(i + 1) % SOLE.length][1] - SOLE[i][1]));
     let total = per.reduce(function (a: any, b: any) { return a + b; }, 0);
-    for (let n = 0; n < 110; n++) {
+    for (let n = 0; n < 60; n++) {
       let at = r() * total, i2 = 0; while (at > per[i2]) { at -= per[i2]; i2++; }
       let p = SOLE[i2], q = SOLE[(i2 + 1) % SOLE.length], f = at / per[i2];
       let ex = p[0] + (q[0] - p[0]) * f, ey = p[1] + (q[1] - p[1]) * f, cx = 0, cy = 4;
@@ -84,51 +87,29 @@
     ctx.drawImage(dotOf(c), p.x + lx * cos - ly * sin + ox - q, p.y + lx * sin + ly * cos + oy - q, q * 2, q * 2);
   }
   function glow(ctx: any, c: any, x: any, y: any, r: any, a: any) { ctx.globalAlpha = a; ctx.drawImage(glowOf(c), x - r, y - r, r * 2, r * 2); }
-  // p: {x, y, ang, left, mode, fill (how much of the print is pressed), energy (strength 0..1), scale}
-  // The stronger the topic, the more alive the print: brighter outline, more shimmer, more motes rising.
+  // p: {x, y, ang, left, mode: 'ghost' | 'walked' | 'fading' | 'current', energy (strength 0..1), scale}
   function print(ctx: any, p: any, t: any) {
-    let m = p.left ? -1 : 1, sc = p.scale || 1, E = p.energy || 0;
-    let amber = [242, 186, 120], white = [236, 240, 248], ghost = p.mode === 'ghost', open = p.mode === 'open' || p.mode === 'current';
-    let col = p.mode === 'current' ? amber : white;
-    if (p.mode === 'current') {
-      let br = 0.75 + 0.25 * Math.sin(t * 2.1);
-      glow(ctx, [242, 179, 107], p.x, p.y, 70 * sc, 0.2 * br);
-    } else if (!ghost) {
-      glow(ctx, [220, 228, 255], p.x, p.y, 50 * sc, 0.03 + 0.07 * E);
-    }
-    // the pressed part: fill runs from the toes back to the heel
-    let pressed = function (u: any) { return p.mode === 'walked' || p.mode === 'fading' || (1 - u) <= p.fill; };
-    function dots(g: any, q: any, live: any) {
-      for (let i = 0; i < CLOUD.length; i++) {
-        let d = CLOUD[i], on = pressed(d.u);
-        if ((on && !ghost && E > 0) !== live) continue;
-        if (ghost && d.k > (on ? 0.7 : 0.4)) continue;
-        if (!on && d.k > (open ? 0.8 : 0.5)) continue;
-        let shim = 1 - 0.4 * E + 0.4 * E * Math.sin(t * (1.5 + 2.5 * E) + d.j * 12);
-        let a = (ghost ? (on ? 0.28 : 0.08) : on ? (0.34 + 0.4 * E) * shim : open ? 0.26 : 0.12) * (d.e ? 1.45 : 1);
-        if (p.mode === 'fading' && d.e && d.j < 0.35) a *= 0.4;
-        put(g, q, d.x * m * sc, d.y * sc, 0, 0, (on && !ghost ? 0.85 : 0.7) * (d.e ? 1.1 : 1), on && p.mode === 'current' ? amber : ghost && on ? amber : white, a);
-      }
-    }
-    // the dots that never change are drawn once and kept; only the shimmering ones are drawn again
+    let m = p.left ? -1 : 1, sc = p.scale, E = p.energy || 0, now = p.mode === 'current', ghost = p.mode === 'ghost';
+    let col = now ? [242, 186, 120] : [226, 231, 242];
+    if (now) glow(ctx, [242, 179, 107], p.x, p.y, 70, 0.15 + 0.025 * Math.sin(t * 1.3));
+    // the dots are drawn once and kept, in two halves: with strength the second half slowly comes and goes, and the print breathes
     let R = 42 * sc, k = ctx.getTransform().a;
-    if (!p.still) {
-      p.still = document.createElement('canvas'); p.still.width = p.still.height = Math.ceil(R * 2 * k);
-      let g = p.still.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); dots(g, { x: R, y: R, ang: p.ang }, false);
-    }
-    // on whole screen pixels, so the kept dots stay as crisp as fresh ones
-    ctx.globalAlpha = 1; ctx.drawImage(p.still, Math.round((p.x - R) * k) / k, Math.round((p.y - R) * k) / k, p.still.width / k, p.still.height / k);
-    if (E > 0 && !ghost) dots(ctx, p, true);
-    // motes rising off the print: more, faster and brighter as strength goes up
-    if (!ghost) {
-      let n = Math.round(4 + 22 * E);
-      for (let q = 0; q < n; q++) {
-        let src = CLOUD[(q * 37 + 11) % CLOUD.length];
-        if (!pressed(src.u)) continue;
-        let ph = (t * (0.25 + 0.55 * E) + q / n + src.j) % 1;
-        let rise = ph * (10 + 34 * E) * sc, sway = Math.sin(t * 1.7 + q) * 3;
-        put(ctx, p, src.x * m * sc, src.y * sc, sway, -rise, 0.6 + 0.7 * E * (1 - ph), col, (1 - ph) * (0.2 + 0.6 * E));
-      }
+    if (!p.still) p.still = [0, 1].map(function (half) {
+      let c = document.createElement('canvas'); c.width = c.height = Math.ceil(R * 2 * k);
+      let g = c.getContext('2d'); g!.setTransform(k, 0, 0, k, 0, 0);
+      CLOUD.forEach(function (d: any, i: number) {
+        if (i % 2 !== half) return;
+        if (p.mode === 'fading' && (d.e ? d.j < 0.62 : d.k < 0.4)) return; // gaps, most of them along the edge
+        let a = ghost ? 0.08 + 0.2 * d.j * d.j : now ? 0.34 + 0.34 * d.j : p.mode === 'fading' ? 0.16 + 0.2 * d.j : 0.2 + 0.2 * d.j + 0.26 * E;
+        put(g, { x: R, y: R, ang: p.ang }, d.x * m * sc, d.y * sc, 0, 0, k < 1.5 ? 0.86 : 0.74, col, a * (d.e ? 1.12 : 1));
+      });
+      return c;
+    });
+    for (let half = 0; half < 2; half++) {
+      let c = p.still[half];
+      ctx.globalAlpha = half && !ghost ? 1 - 0.3 * Math.max(E, now ? 0.6 : 0) * (0.5 - 0.5 * Math.sin(t * 0.9 + p.y)) : 1;
+      // on whole screen pixels, so the kept dots stay crisp
+      ctx.drawImage(c, Math.round((p.x - R) * k) / k, Math.round((p.y - R) * k) / k, c.width / k, c.height / k);
     }
   }
   function fog(ctx: any, t: any, blobs: any[]) {
@@ -137,8 +118,10 @@
       glow(ctx, [170, 180, 200], x, y, b.r, b.a);
     });
   }
-  function start(canvas: any, S: any, still: any) {
-    let dpr = window.devicePixelRatio || 1;
+  /** S: {W, H, up (how far the drawing reaches above the trail, so that a glow is never cut), prints, rings, mist} */
+  function start(canvas: any, S0: any, still: any) {
+    let dpr = window.devicePixelRatio || 1, up = S0.up || 0, down = function (p: any) { return { ...p, y: p.y + up }; };
+    let S = { ...S0, H: S0.H + up, prints: S0.prints.map(down), rings: (S0.rings || []).map(down), mist: S0.mist && S0.mist.map(function (y: any) { return y + up; }) };
     S.prints.forEach(function (p: any) { p.still = null; });
     canvas.width = Math.round(S.W * dpr); canvas.height = Math.round(S.H * dpr);
     let ctx = canvas.getContext('2d');
@@ -186,7 +169,7 @@
       // mist swallows what's ahead
       if (S.mist) {
         let g = ctx.createLinearGradient(0, S.mist[0], 0, S.mist[1]);
-        g.addColorStop(0, 'rgba(5,5,5,0)'); g.addColorStop(1, 'rgba(5,5,5,0.55)');
+        g.addColorStop(0, 'rgba(5,5,5,0)'); g.addColorStop(1, 'rgba(5,5,5,0.5)');
         ctx.fillStyle = g; ctx.fillRect(0, S.mist[0], S.W, S.mist[1] - S.mist[0]);
       }
       ctx.restore();
@@ -194,18 +177,4 @@
     requestAnimationFrame(frame);
     return function () { stop = true; };
   }
-  // Lay a winding trail of alternating footprints down the screen.
-  // line: centre-line points [x, y] for each step, plus the point after the last, for direction.
-  function trailOf(line: any) {
-    let out = [];
-    for (let i = 0; i < line.length - 1; i++) {
-      let cx = line[i][0], y = line[i][1], prev = line[Math.max(0, i - 1)], next = line[i + 1];
-      let dx = next[0] - prev[0], dy = next[1] - prev[1], l = Math.hypot(dx, dy); dx /= l; dy /= l;
-      // walking down the screen, the walker's left is the screen's right; big toes sit on the inside
-      let ang = Math.atan2(dx, -dy), left = i % 2 === 0, side = left ? -1 : 1;
-      out.push({ x: cx - dy * side * 22, y: y + dx * side * 22, ang: ang + side * 0.12, left: left, cx: cx, cy: y });
-    }
-    return out;
-  }
-  
-export const trail = { start, trail: trailOf };
+export const trail = { start };

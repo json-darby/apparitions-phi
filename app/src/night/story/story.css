@@ -1,0 +1,29 @@
+/* Two nights. The boxes are the visit's own; only what is particular to the story is here. */
+.nr-panel.nr-story p.nr-tell { font-size: clamp(17px, calc(var(--u) * 4.8), 22px); line-height: 1.4; color: #f2f2f2; text-wrap: pretty; min-height: 4.2em; display: flex; align-items: flex-end; }
+.nr-story .nr-vhead .nr-tag { flex: 1; margin: 0; }
+.nr-said { display: grid; gap: 6px; }
+.nr-story .nr-vline { padding: 0; }
+.nr-sreps { display: grid; gap: 8px; }
+.nr .nr-sreps:not([data-en]) .nr-reply > .off { display: none; }
+.nr .nr-sreps .nr-reply { display: grid; gap: 1px; text-align: left; min-height: 62px; align-content: center; background: rgba(5, 5, 5, 0.72); }
+.nr-sreps b { font-family: var(--thai); font-weight: 500; font-size: 18px; line-height: 1.4; } .nr-sreps .rom { font-size: 13.5px; line-height: 17px; color: #d8d8d8; } .nr-sreps .eng { font-size: 12px; line-height: 15px; color: #adadad; }
+[data-shape="wide"] .nr-sreps { grid-template-columns: 1fr 1fr; } [data-shape="wide"] .nr .nr-sreps .nr-reply { min-height: 54px; }
+[data-shape="wide"] .nr-panel.nr-story p.nr-tell { min-height: 0; font-size: 17px; }
+.nr-name-in { display: grid; gap: 6px; font-size: 14px; color: #cfcfcf; } .nr-name-in input { font: inherit; font-size: 18px; color: #fff; background: rgba(5, 5, 5, 0.7); border: 1px solid var(--rule-strong); border-radius: 10px; padding: 11px 13px; }
+.nr-montage { position: absolute; inset: 0; cursor: pointer; } .nr-montage > .nr-ghost { position: absolute; top: calc(var(--in-t) + 8px); right: var(--in-r); }
+.nr-mword { position: absolute; left: var(--in-l); right: var(--in-r); bottom: calc(var(--in-b) + 28px); margin: 0; display: grid; gap: 2px; text-shadow: 0 1px 14px #000; animation: nr-mw 0.5s ease-out both; }
+.nr-mword b { font-family: var(--thai); font-weight: 500; font-size: clamp(40px, calc(var(--u) * 12), 64px); line-height: 1.35; color: #fff; } .nr-mword i { font-style: normal; font-size: 18px; color: #e6e6e6; } .nr-mword small { font-size: 14px; color: #c4c4c4; }
+@keyframes nr-mw { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .nr-mword { animation: none; } }
+.ph { position: absolute; inset: 0; margin: auto; width: min(100%, 440px); height: min(100%, 860px); display: flex; flex-direction: column; background: #0b0b0d; color: #f2f2f2; border-radius: 22px; overflow: hidden; }
+.ph header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); } .ph-tabs { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; } .ph-tabs::-webkit-scrollbar { display: none; }
+.ph-tabs button { position: relative; display: inline-flex; align-items: center; white-space: nowrap; min-height: 44px; padding: 0 12px; border-radius: 22px; color: #b8b8b8; } .ph-tabs [aria-selected="true"] { background: #1d1d21; color: #fff; } .ph-dot { display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--amber); vertical-align: middle; }
+.ph-list { flex: 1; overflow-y: auto; padding: 18px 16px; display: grid; gap: 18px; align-content: end; } .ph-none { color: #9a9a9a; } .ph-turn { display: grid; gap: 8px; }
+.ph .ph-in, .ph-out { margin: 0; max-width: 82%; padding: 10px 14px; border-radius: 18px; display: grid; gap: 2px; text-align: left; overflow-wrap: anywhere; } .ph .ph-in { justify-self: start; background: #1d1d21; border-bottom-left-radius: 6px; } .ph-out { justify-self: end; background: #3a2c12; border-bottom-right-radius: 6px; }
+.ph b { font-family: var(--thai); font-weight: 500; font-size: 18px; line-height: 1.45; } .ph i, .ph .rom { font-style: normal; font-size: 14px; color: #cfcfcf; } .ph small, .ph .eng { font-size: 13px; color: #a8a8a8; } .ph .off { display: none; } .ph img { width: 100%; border-radius: 10px; margin-bottom: 6px; }
+.ph footer { display: grid; gap: 8px; padding: 12px 16px 18px; border-top: 1px solid rgba(255, 255, 255, 0.1); } .ph footer .nr-reply { display: grid; text-align: left; }
+/* a few drinks in: the picture goes soft and warm and sways a little. The words and buttons are not in it, so they never do */
+.nr-view[data-glow="1"] { filter: blur(calc(var(--glow, 0) * 1.4px)) brightness(calc(1 + var(--glow, 0) * 0.14)) saturate(calc(1 + var(--glow, 0) * 0.25)); animation: nr-sway 9s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+@keyframes nr-sway { from { transform: scale(calc(1 + var(--glow, 0) * 0.03)) rotate(calc(var(--glow, 0) * -0.7deg)) translateX(calc(var(--glow, 0) * -0.5%)); } to { transform: scale(calc(1 + var(--glow, 0) * 0.03)) rotate(calc(var(--glow, 0) * 0.7deg)) translateX(calc(var(--glow, 0) * 0.5%)); } }
+@media (prefers-reduced-motion: reduce) { .nr-view[data-glow="1"] { filter: none; animation: none; } }
+.nr-new { font-style: normal; font-size: 12px; font-weight: 600; color: var(--amber); margin-left: 10px; } .nr-modes button:disabled { opacity: 0.6; cursor: default; }

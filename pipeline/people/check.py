@@ -17,6 +17,7 @@ def spread(P, T, n=60):
 
 def edges(P, I):
     """open edges of a part, as points in order of nothing: (their places, the two ends of each)"""
+    if not len(I): return np.zeros((0, 3)), np.zeros((0, 2), int)
     _, i = np.unique((P[I.ravel()] / 1e-4).round(), axis=0, return_inverse=True); f = i.ravel().reshape(-1, 3); C = np.zeros((f.max() + 1, 3)); C[f.ravel()] = P[I.ravel()]; e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1); e = e[e[:, 0] != e[:, 1]]; u, c = np.unique(e, axis=0, return_counts=True); return C, u[c == 1]
 
 
@@ -82,6 +83,9 @@ def person(f):
     """what is wrong with them, and their numbers"""
     global G; G = np.random.default_rng(1)  # the same measurement every time, whoever is measured first
     h, lods = read(f); B = {b["name"]: np.array(b["head"]) for b in h["bones"]}; names = [b["name"] for b in h["bones"]]; k = h["tall"] / 1.70; bad, num = [], {}
+    lods = [(P, I, v.copy()) for P, I, v in lods]
+    for _P, _I, v in lods:  # the four bones that spread an arm's twist (flesh_use.py) count as the arm they belong to
+        for t, b in enumerate(("upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r")): v[v[:, 20] == 60 + t, 20] = names.index(b)
     arm = {s: [i for i, b in enumerate(names) if b.endswith("_" + s) and b.split("_")[0] in ("lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb")] for s in "lr"}
     for q, (P, I, v) in enumerate(lods):
         if not np.isfinite(P).all() or np.abs(P[:, 0]).max() > 1.15 * k: bad.append(f"lod {q}: a point is out of place")

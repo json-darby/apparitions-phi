@@ -148,5 +148,67 @@
 [data-shape="roomy"] .nr-chips { max-width: 520px; } [data-shape="roomy"] .nr-chips button { min-height: 98px; } [data-shape="roomy"] .nr-chips b { font-size: 21px; } [data-shape="roomy"] .nr-chips i { font-size: 15px; }
 [data-shape="roomy"] .nr-ask p, [data-shape="roomy"] .nr-low { font-size: 17px; }
 [data-shape="roomy"] .nr-hud::before { height: 210px; }
+/* off the bike, talking: their face above the words, or beside them. Every box has one size from start to end */
+.nr-visit { gap: 10px; padding-top: 0; pointer-events: none; background: linear-gradient(180deg, rgba(5, 5, 5, 0) 34%, rgba(5, 5, 5, 0.78) 50%, rgba(5, 5, 5, 0.95) 64%); } .nr-visit > * { pointer-events: auto; }
+.nr-panel.nr-visit h1 { font-size: clamp(30px, calc(var(--u) * 9), 44px); line-height: 1.02; letter-spacing: -0.035em; }
+.nr .nr-off { flex: none; }
+.nr-vhead { display: flex; align-items: center; gap: 8px; } .nr-vhead .nr-who { flex: 1; }
+.nr .nr-vhead .nr-ghost { min-height: 40px; padding: 0 16px; font-size: 14px; } .nr .nr-vhead .nr-ghost[aria-pressed="true"] { background: #f2f2f2; color: #050505; }
+.nr .nr-vline { display: grid; grid-template-rows: 44px 22px 18px; }
+.nr-vline b { font-family: var(--thai); font-weight: 500; font-size: 28px; line-height: 44px; height: 44px; } .nr-vline .rom { font-size: 16px; line-height: 22px; height: 22px; color: #e2e2e2; } .nr-vline .eng { font-size: 13px; line-height: 18px; height: 18px; color: #b4b4b4; }
+.nr-visit .off { visibility: hidden; }
+.nr-panel p.nr-want { height: 40px; display: flex; align-items: center; font-size: 15px; line-height: 20px; color: #f2f2f2; font-weight: 600; } .nr-panel p.nr-want[data-bad] { color: var(--amber); }
+.nr-vreps { display: grid; gap: 8px; grid-template-rows: repeat(var(--rows), var(--row)); height: calc(var(--rows) * (var(--row) + 8px) - 8px); }
+.nr .nr-vreps .nr-reply { height: var(--row); min-height: 0; padding: 0 13px; display: grid; align-content: center; grid-template-rows: 26px 17px 15px; background: rgba(5, 5, 5, 0.72); } .nr .nr-vreps .nr-reply[data-tight] { grid-template-rows: 25px 16px; }
+.nr-vreps b { font-family: var(--thai); font-weight: 500; font-size: 18px; line-height: 26px; height: 26px; } .nr-vreps .rom { font-size: 13.5px; line-height: 17px; height: 17px; color: #d8d8d8; } .nr-vreps .eng { font-size: 12px; line-height: 15px; height: 15px; color: #adadad; }
+.nr .nr-vreps .nr-reply > * { transition: transform 0.16s ease-out; } .nr .nr-vreps:not([data-en]) .nr-reply:not([data-tight]) > * { transform: translateY(7px); }
+.nr .nr-vreps .nr-reply[data-on] { border-color: #f2f2f2; box-shadow: inset 0 0 0 1px #f2f2f2; } .nr .nr-vreps .nr-reply[data-right] { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+[data-shape="wide"] .nr-visit { padding-top: 14px; justify-content: center; gap: 7px; background: linear-gradient(90deg, rgba(5, 5, 5, 0.92) 0, rgba(5, 5, 5, 0.84) 44%, rgba(5, 5, 5, 0) 66%); padding-left: var(--in-l); }
+[data-shape="wide"] .nr-visit > * { max-width: calc(var(--u) * 54); } [data-shape="wide"] .nr-vreps { grid-template-columns: 1fr 1fr; } [data-shape="wide"] .nr-panel p.nr-want { height: 34px; line-height: 17px; font-size: 14px; }
+[data-shape="wide"] .nr .nr-vreps .nr-reply, [data-shape="wide"] .nr-vreps .nr-reply { padding: 0 11px !important; }
+[data-shape="roomy"] .nr-visit:not([data-below]) { background: linear-gradient(90deg, rgba(5, 5, 5, 0.9) 0, rgba(5, 5, 5, 0.74) 34%, rgba(5, 5, 5, 0) 62%); }
+[data-shape="roomy"] .nr-vline b { font-size: 34px; } [data-shape="roomy"] .nr-vreps b { font-size: 20px; } [data-shape="roomy"] .nr-panel.nr-visit h1 { font-size: 52px; }
+
 @media (hover: hover) { .nr-modes button:hover b, .nr-rows button:not(:disabled):hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } .nr .nr-chips button:hover { border-color: #f2f2f2; } .nr .nr-chips button.best:hover { border-color: var(--amber); } }
 @media (prefers-reduced-motion: reduce) { .nr-ask, .nr-low { animation: none; } .nr-thumb { transition: none; } }
+/* a door you could go in by, and inside: the name at the top, the way out at the bottom, the room between them */
+.nr-door { position: absolute; left: var(--in-l); right: var(--in-r); bottom: calc(var(--in-b) + 4px); display: flex; justify-content: center; pointer-events: none; animation: nr-up 0.24s var(--ease); }
+.nr .nr-door button { pointer-events: auto; display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: center; column-gap: 12px; min-width: 230px; min-height: 62px; padding: 9px 24px 10px; border: 1px solid var(--rule-strong); border-radius: 18px; background: rgba(5, 5, 5, 0.72); }
+.nr-door small { grid-column: 1 / -1; justify-self: center; font-size: 12.5px; font-weight: 600; color: #c8c8c8; } .nr-door b { font-family: var(--thai); font-weight: 500; font-size: 20px; } .nr-door i { font-style: normal; font-size: 14px; color: #d8d8d8; }
+[data-shape="wide"] .nr-door { justify-content: flex-end; } [data-hand="left"][data-shape="wide"] .nr-door { justify-content: flex-start; }
+.nr-in { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: var(--in-t) var(--in-r) var(--in-b) var(--in-l); pointer-events: none; background: radial-gradient(ellipse min(92%, 460px) 210px at 0 0, rgba(5, 5, 5, 0.8), rgba(5, 5, 5, 0.62) 45%, rgba(5, 5, 5, 0)), linear-gradient(180deg, rgba(5, 5, 5, 0.5), rgba(5, 5, 5, 0) 24%, rgba(5, 5, 5, 0) 80%, rgba(5, 5, 5, 0.6)); touch-action: none; }
+.nr-in .nr-card small { color: #d8d8d8; } .nr-in .nr-card { pointer-events: none; margin-right: 60px; background: none; border: 0; padding: 0; text-align: left; text-shadow: 0 1px 10px #000; } .nr .nr-in button { pointer-events: auto; }
+.nr-infoot { align-self: stretch; display: grid; justify-items: center; gap: 12px; } .nr-infoot p { margin: 0; font-size: 14.5px; font-weight: 600; text-align: center; text-shadow: 0 0 3px #000, 0 1px 8px #000; transition: opacity 0.4s; } .nr-infoot p[data-off] { opacity: 0; }
+[data-shape="wide"] .nr-infoot { grid-template-columns: 1fr auto; align-items: center; justify-items: start; }
+
+/* bent over one drink: the words sit under it, or beside it when the screen is wide */
+.nr-in[data-near] { background: linear-gradient(180deg, rgba(5, 5, 5, 0) 38%, rgba(5, 5, 5, 0.72) 54%, rgba(5, 5, 5, 0.94) 70%); }
+.nr-two { display: flex; gap: 10px; }
+.nr-drink { align-self: stretch; display: grid; gap: 10px; animation: nr-up 0.3s var(--ease); }
+.nr-dname { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; } .nr-dname > button { text-align: left; padding: 0; background: none; border: 0; }
+.nr-dgo { display: flex; gap: 8px; } .nr-dwhat { margin: 0; font-size: 14.5px; line-height: 1.4; color: #d8d8d8; }
+.nr-dsay { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.nr .nr-dsay button { pointer-events: auto; display: grid; align-content: start; gap: 1px; padding: 8px 8px 9px; min-height: 76px; text-align: center; border: 1px solid var(--rule-strong); border-radius: 14px; background: rgba(5, 5, 5, 0.6); }
+.nr .nr-dsay button[aria-pressed="true"] { background: #f2f2f2; color: #050505; border-color: #f2f2f2; } .nr-dsay [aria-pressed="true"] :is(i, small) { color: #2c2c2c; }
+.nr-dsay b { font-family: var(--thai); font-weight: 500; font-size: 15.5px; line-height: 1.45; } .nr-dsay i { font-style: normal; font-size: 12.5px; color: #d8d8d8; overflow-wrap: anywhere; } .nr-dsay small { font-size: 12px; color: #b9b9b9; }
+.nr-dask { display: grid; align-content: start; gap: 1px; min-height: 92px; padding-top: 10px; border-top: 1px solid var(--rule-strong); } .nr-dask b { font-family: var(--thai); font-weight: 500; font-size: 19px; line-height: 1.45; } .nr-dask i { font-style: normal; font-size: 14px; color: #d8d8d8; } .nr-dask small { font-size: 13px; color: #b9b9b9; } .nr-dask span { color: #a8a8a8; }
+.nr-in[data-near][data-side] { background: linear-gradient(90deg, rgba(5, 5, 5, 0.9) 22%, rgba(5, 5, 5, 0.6) 42%, rgba(5, 5, 5, 0) 58%); }
+[data-side] .nr-drink { align-self: flex-start; width: min(42%, 440px); margin-block: auto; } [data-shape="wide"] [data-side] .nr-drink { width: 46%; gap: 6px; margin-block: 0; }
+[data-shape="wide"] .nr-dwhat { font-size: 13px; } [data-shape="wide"] .nr .nr-dsay button, .nr[data-shape="wide"] .nr-dsay button { min-height: 60px; padding: 4px 6px 5px; } [data-shape="wide"] .nr-dask { min-height: 74px; padding-top: 6px; } [data-shape="wide"] .nr-drink .nr-go { min-height: 40px; }
+/* The drinks keep one size whichever is up and whatever you add: each part has room for its longest, so nothing moves. */
+.nr-dwhat { min-height: 2.8em; } .nr-line .said-end, .nr-dsay .said-end { font-size: 1em; font-weight: 400; color: #a8a8a8; } .nr-dsay [aria-pressed="true"] .said-end { color: #4a4a4a; } .nr .nr-dsay button { min-height: 118px; } .nr-dask { min-height: 148px; }
+.nr-drink .nr-line.big :is(b, i, small) { white-space: nowrap; }
+[data-shape="roomy"] .nr .nr-dsay button, .nr[data-shape="roomy"] .nr-dsay button { min-height: 92px; } [data-shape="roomy"] .nr-dask { min-height: 104px; }
+/* the dark they are read against goes with them, however short the screen is */
+.nr-in[data-near]:not([data-side]) { background: none; } .nr-in[data-near]:not([data-side]) .nr-drink { position: relative; isolation: isolate; } .nr-in[data-near]:not([data-side]) .nr-drink::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -96px calc(var(--in-r) * -1) calc(var(--in-b) * -1) calc(var(--in-l) * -1); background: linear-gradient(180deg, rgba(5, 5, 5, 0) 0, rgba(5, 5, 5, 0.22) 36px, rgba(5, 5, 5, 0.6) 76px, rgba(5, 5, 5, 0.78) 108px, rgba(5, 5, 5, 0.86) 190px, rgba(5, 5, 5, 0.94) 300px); }
+.nr-in[data-near][data-side] { background: linear-gradient(90deg, rgba(5, 5, 5, 0.9) 0, rgba(5, 5, 5, 0.88) 18%, rgba(5, 5, 5, 0.78) 30%, rgba(5, 5, 5, 0.58) 41%, rgba(5, 5, 5, 0.3) 51%, rgba(5, 5, 5, 0.1) 59%, rgba(5, 5, 5, 0) 66%); }
+/* sideways on a phone the way out stands by itself in the far corner, where it is always on the screen */
+[data-shape="wide"] .nr-in[data-near] .nr-drink { animation: none; width: 54%; gap: 5px; } [data-shape="wide"] .nr-in[data-near] .nr-drink > .nr-go { position: absolute; right: var(--in-r); bottom: var(--in-b); min-height: 44px; }
+[data-shape="wide"] .nr-in[data-near] .nr-dgo { position: absolute; right: var(--in-r); bottom: calc(var(--in-b) + 54px); } [data-shape="wide"] .nr-drink .nr-line.big { grid-template-columns: auto 1fr; column-gap: 9px; align-items: baseline; } [data-shape="wide"] .nr-drink .nr-line.big b { grid-column: 1 / -1; font-size: 25px; line-height: 1.35; } [data-shape="wide"] .nr-drink .nr-line.big i { font-size: 14px; } [data-shape="wide"] .nr-drink .nr-line.big small { font-size: 12.5px; }
+[data-shape="wide"] .nr-drink .nr-dwhat { font-size: 12.5px; line-height: 16px; min-height: 32px; }
+[data-shape="wide"] .nr .nr-dsay button, .nr[data-shape="wide"] .nr-dsay button { min-height: 100px; gap: 0; padding: 4px 4px 4px; } [data-shape="wide"] .nr-dsay { gap: 6px; } [data-shape="wide"] .nr-dsay b { font-size: 13.5px; line-height: 18px; } [data-shape="wide"] .nr-dsay i { font-size: 11.5px; line-height: 14px; } [data-shape="wide"] .nr-dsay small { font-size: 11.5px; line-height: 13px; }
+[data-shape="wide"] .nr-dask { min-height: 110px; padding-top: 4px; gap: 0; } [data-shape="wide"] .nr-dask b { font-size: 15px; line-height: 20px; } [data-shape="wide"] .nr-dask i { font-size: 12.5px; line-height: 16px; } [data-shape="wide"] .nr-dask small { font-size: 12px; line-height: 14px; }
+/* the smallest phones: what is in it gives way to how you ask for it */
+.nr-in[data-low] .nr-drink .nr-dwhat { display: none; } [data-shape="tall"] .nr-in[data-low] .nr-dsay button { min-height: 137px; }
+/* The name of the shop, over whatever is behind it: the corner of the picture falls away into the dark, more than twice as far as the words reach, so it has no edge. */
+.nr-in .nr-card { position: relative; isolation: isolate; } .nr-in .nr-card::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: calc(var(--in-l) * -1); top: calc(var(--in-t) * -1); width: calc((100% + var(--in-l)) * 2.3); height: calc((100% + var(--in-t)) * 2.4); background: radial-gradient(farthest-side at 0 0, rgba(5, 5, 5, 0.85) 0, rgba(5, 5, 5, 0.84) 30%, rgba(5, 5, 5, 0.79) 50%, rgba(5, 5, 5, 0.72) 60%, rgba(5, 5, 5, 0.55) 70%, rgba(5, 5, 5, 0.33) 80%, rgba(5, 5, 5, 0.13) 90%, rgba(5, 5, 5, 0.04) 96%, rgba(5, 5, 5, 0)); }

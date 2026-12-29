@@ -12,6 +12,7 @@ that should touch do touch.
 NAMES is the order in the file and in app/src/night/people/face.ts. Only ever add to the end."""
 import functools, glob, gzip, json, os, sys
 import numpy as np
+import close
 
 HERE = os.path.dirname(os.path.abspath(__file__)); W = os.path.join(HERE, "..", "work", "people"); OUT = W + "/out"
 UNITS = W + "/blender/extensions/blender_org/mpfb/data/targets/expression/units"; N = 19158
@@ -103,24 +104,34 @@ def settled(co):
     return co
 
 
-def shapes(co, race, eyes):
+def tucked(co):
+    """somebody seen from close by: their lower lip lies a hair behind and above the edge of the upper one, so no tooth and no light shows through a mouth that is shut"""
+    co = co.copy()
+    for q in LOWER[1:-1]: co[RINGS[8][q], 2] += .00022; co[RINGS[7][q], 2] += .00014; co[RINGS[8][q], 1] += .0001
+    return co
+
+
+def shapes(co, race, eyes, whose=None):
     """eyes: (left centre, right centre, radius). Left is their left, +x"""
     co = np.asarray(co, "f8")[:N]; S = std()["co"]; L = RINGS[6]; wide = lambda P: P[L, 0].max() - P[L, 0].min(); high = lambda P, e: e - P[RINGS[8][37], 2]; k = high(co, eyes[0][2]) / high(S, 1.397); size = np.array([wide(co) / wide(S), k, k])
     fade = np.clip((S[:, 2] - 1.272) / .022, 0, 1); fade = (fade * fade * (3 - 2 * fade))[:, None]; D = {}
-    for n in NAMES:
+    for n in [*NAMES, *close.MOVES.get(whose, ())]:
         if n in ("blinkL", "blinkR"): D[n] = blink(co, eyes[n == "blinkR"], eyes[2], "lr"[n == "blinkR"]); continue
-        d = mixed(race, MIX[n]) * (np.array([k, k, k]) if n.startswith(("brow", "wide")) else size) * fade
+        d = mixed(race, close.ASK if n == "browAsk" else MIX.get(n, MIX["jaw"])) * (np.array([k, k, k]) if n.startswith(("brow", "wide")) else size) * fade
+        if n == "smile" and whose: d = close.smile(whose, co, S[:len(d)], k, d) * fade
+        if n not in NAMES and n != "browAsk" and whose not in close.FEEL: d = close.move(whose, n, co, S[:len(d)], k, d) * fade
+        if whose in close.FEEL and n in close.ALIVE: d = close.feel(whose, n, co, S[:len(d)], k, d) * fade
         if n == "fv":  # the lower lip goes up and back, under the top teeth
             m = co[RINGS[8][18]]; q = (co - m) / (np.array([.024, .02, .011]) * k); w = np.exp(-(q ** 2).sum(1)) * np.clip((m[2] + .0006 - co[:, 2]) / .0012, 0, 1); d[:, 1] += .0042 * k * w; d[:, 2] += .0004 * k * w
         if n.startswith("brow"):  # the lids stay on the eyes while the brow goes
             for s, side in enumerate("lr"): up = lid(side)[0]; o = up[np.argsort(co[up, 0])]; h = (co[:, 2] - np.interp(co[:, 0], co[o, 0], co[o, 2])) / k; f = np.clip((h - .003) / .009, 0, 1); own = co[:, 0] * (1 - 2 * s) > 0; d[own] *= (f * f * (3 - 2 * f))[own][:, None]
         gu, gl_ = seam(co + d, 8, UPPER), seam(co + d, 8, LOWER); ru, rl = seam(co, 6, UPPER, d), seam(co, 6, LOWER, d)
         for q in UPPER + LOWER:  # lips that touch move as one, and what is done to their edges fades out across them
-            x = co[RINGS[8][q], 0]; m = (ru(x) + rl(x)) / 2; X = (co + d)[RINGS[8][q], 0]; shut = 1. if n in SHUT else float(np.clip((.0004 - (gu(X) - gl_(X))[2]) / .0004, 0, 1))
+            x = co[RINGS[8][q], 0]; m = (ru(x) + rl(x)) / 2; X = (co + d)[RINGS[8][q], 0]; shut = 1. if n in SHUT or n in close.KEEP or n == "browAsk" else float(np.clip((.0004 - (gu(X) - gl_(X))[2]) / .0004, 0, 1))
             if not shut: continue
             e = m - d[RINGS[6][q]]
             for r, w in FADE: v = RINGS[r][q]; d[v] = d[v] * (1 - shut) + m * shut if w == 1 else d[v] + e * w * shut
-        if n not in SHUT:  # full lips meet sooner: the whole shape gives way until they only touch
+        if n not in SHUT and n not in close.KEEP and n != "browAsk":  # full lips meet sooner: the whole shape gives way until they only touch
             own = {q: d[RINGS[8][q]].copy() for q in UPPER + LOWER}; X = co[[RINGS[8][q] for q in UPPER + LOWER], 0]
             for _ in range(8):
                 P = co + d; a, b = seam(P, 8, UPPER), seam(P, 8, LOWER); x = P[[RINGS[8][q] for q in UPPER + LOWER], 0]; over = max(0., max(float((b(i) - a(i))[2]) for i in x if abs(i) < np.abs(x).max() * .96))
@@ -131,6 +142,10 @@ def shapes(co, race, eyes):
                         if e <= 0: continue
                         for r, w in FADE: d[RINGS[r][q], 2] += sg * e * .55 * w
         d[np.linalg.norm(d, axis=1) < 4e-5] = 0; D[n] = d
+    if whose in getattr(close, "MUSCLE", ()):  # their expressions come from a real set of face muscles, laid on their own head (muscle.py). Blinks, wide eyes and f/v stay as they are
+        import muscle
+        N_ = muscle.shapes(co, eyes, S[:len(co)], close.FEEL.get(whose, {}).get("lean", 0.), list(D), close.arch(whose, co[RINGS[8]], (co[RINGS[8][37]] + co[RINGS[8][18]]) / 2) if whose in close.SET else None, close.FEEL.get(whose, {}).get("much", 1.))
+        for n in D: D[n] = N_[n] if n in N_ and n not in ("blinkL", "blinkR", "wide", "fv") else D[n]
     return D
 
 
@@ -190,29 +205,32 @@ def eyes_of(tri):
 def normals(P, T): n = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); v = np.zeros_like(P); [np.add.at(v, T[:, i], n) for i in range(3)]; return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-12)
 
 
-def mouth(co, D, eyes):
+def mouth(co, D, eyes, own=None):
     """what is behind the lips: a dark hollow and two rows of teeth, hidden while the mouth is shut. Returns points, normals, colour, kind, faces, and how they move"""
-    loop = RINGS[8]; a = co[loop]; k = np.ptp(a[:, 0]) / .0354; m = (co[loop[37]] + co[loop[18]]) / 2; P, C, K, Q, F = [], [], [], [], []; low = np.array([9 <= i <= 27 for i in range(38)]); chin = lambda n: D[n][CHIN] * (n in ("jaw", "aa", "or", "ue", "sn"))
+    loop = RINGS[8]; a = co[loop]; k = np.ptp(a[:, 0]) / .0354; m = (co[loop[37]] + co[loop[18]]) / 2; P, C, K, Q, F = [], [], [], [], []; low = np.array([9 <= i <= 27 for i in range(38)]); chin = lambda n: D[n][CHIN] * (n in ("jaw", "aa", "or", "ue", "sn", "hinge"))
     P += list(a); Q += [("p", i) for i in loop]; back = a * [.80, 1, 1] + [0, .020 * k, 0]; back[:, 2] += np.where(low, -.006, .006) * k; P += list(back); Q += [("c", .7 if l else 0) for l in low]; P.append(m + [0, .034 * k, 0]); Q.append(("c", .4)); n = 38
     for i in range(n): j = (i + 1) % n; F += [(i, j, n + j), (i, n + j, n + i), (n + i, n + j, 2 * n)]
     C += [(0, .9, 0) if os.environ.get('RIG_DEBUG') else (.007, .0015, .002)] * len(P); K += [10] * len(P)
-    for z0, z1, mv, deep in ((-.0024, .0075, 0, .0045), (-.0105, -.0034, 1, .0058)):  # they sit behind the lips, a little apart
+    if own in close.FEEL: p_, c_, k_, j_, f_ = close.teeth(m, own, a); o = len(P); P += p_; C += c_; K += k_; Q += [("c", j) for j in j_]; F += [tuple(o + v for v in t) for t in f_]
+    for z0, z1, mv, deep in () if own in close.FEEL else ((-.0024, .0075, 0, .0045), (-.0170, -.0082, 1, .0070) if own in close.MOVES else (-.0105, -.0034, 1, .0058)):  # somebody close by shows the upper ones only, and the dark under them  # they sit behind the lips, a little apart
         o = len(P); u = np.linspace(-1, 1, 11)
         for x in u:
-            for z in (z0, z1): P.append(m + np.array([x * .0165, deep + .0100 * x * x, z]) * k); Q.append(("c", mv)); C.append((.42, .38, .33) if abs(x) < .75 else (.22, .19, .17)); K.append(3)
+            for z in (z0, z1): P.append(m + np.array([x * .0165, deep + .0100 * x * x, z]) * k); Q.append(("c", mv)); C.append(((.74, .60, .45) if abs(x) < .75 else (.40, .31, .23)) if own in close.MOVES else (.42, .38, .33) if abs(x) < .75 else (.22, .19, .17)); K.append(3)
         for i in range(10): a0 = o + 2 * i; F += [(a0, a0 + 2, a0 + 3), (a0, a0 + 3, a0 + 1)]
     # lashes along the edge of each upper lid: nothing at all while the eye is open, a line where it is shut
     for s, side in enumerate("lr"):
         up = lid(side)[0]; g = 1 - 2 * s; S = std()["co"][up] - [g * .0282, -.111, 1.397]; e = up[(S[:, 1] < -.0126) | (np.abs(S[:, 0] * g) > .0085)]; e = e[np.argsort(co[e, 0])]; e = e[np.r_[True, np.diff(co[e, 0]) > .0004]]; o = len(P); c = np.array(eyes[s]); q_ = co[lid(side)[1]] - c; q_ = q_[np.argsort(q_[:, 0])]; lows = q_[:, 0], np.hypot(q_[:, 1], q_[:, 2]); near_ = np.flatnonzero(np.linalg.norm(co - c, axis=1) < eyes[2] * 1.5); skin_ = (co + D["blink" + "LR"[s]])[near_] - c  # in front of the shut lid, whatever shape it is
         for i, v in enumerate(e): a_ = co[v] - c; low_ = edge(co, lid(side)[1], c, a_[0]); r_ = np.interp(a_[0], *lows); z_ = r_ * np.sin(low_); h_ = skin_[np.abs(skin_[:, 0] - a_[0]) < .0026]; to = c + [a_[0], min(-r_ * np.cos(low_), (h_[:, 1] + .9 * np.abs(h_[:, 2] - z_)).min(initial=0)) - .0004, z_] - co[v]; t = min(1, 2.2 * min(i + .15, len(e) - .85 - i) / len(e)); P += [co[v]] * 2; Q += [("l", (s, to + [0, 0, .0004 * t])), ("l", (s, to - [0, 0, .0006 * t]))]; C += [(0, 0, .9) if os.environ.get('RIG_DEBUG') else (.010, .005, .004)] * 2; K += [10] * 2
         for i in range(len(e) - 1): a0 = o + 2 * i; F += [(a0, a0 + 2, a0 + 3), (a0, a0 + 3, a0 + 1)]
+    if own in close.FEEL: C[:2 * n] = [(.040, .0125, .0115)] * n + [(.020, .006, .006)] * n; C[2 * n] = (.010, .003, .003)  # warm by the lips, darker further in: flesh, never a black hole
     P = np.array(P); nrm = np.array([[0, -1, 0]] * len(P), "f8"); t = np.array(K) == 3; nrm[t, 0] = (P[t, 0] - m[0]) / (.02 * k) * .7; nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
-    return P, nrm, np.array(C), np.array(K), np.array(F), {n: np.array([D[n][v] if q == "p" else (v[1] if n == "blink" + "LR"[v[0]] else np.zeros(3)) if q == "l" else chin(n) * v for q, v in Q]) for n in NAMES}
+    return P, nrm, np.array(C), np.array(K), np.array(F), {n: np.array([D[n][v] if q == "p" else (v[1] if n == "blink" + "LR"[v[0]] else np.zeros(3)) if q == "l" else chin(n) * v for q, v in Q]) for n in D}
 
 
-def pack(q, f, tri, co, race, T, warn=print):
+def pack(q, f, tri, co, race, T, warn=print, own=None):
     """q: the drawn points of a LOD0 body (the 28-byte rows of street.py), f its faces. Gives them back with every point that can move first, a header entry and the shapes, two signed bytes-by-four per point and shape (place, then normal)"""
-    raw = np.asarray(co, "f8")[:N]; co = settled(raw); eyes = eyes_of(tri); D = shapes(co, race, eyes); bad, _ = check(co, eyes, D)
+    raw = np.asarray(co, "f8")[:N]; co = tucked(settled(raw)) if own in close.FEEL else settled(raw); eyes = eyes_of(tri); D = shapes(co, race, eyes, own); bad, _ = check(co, eyes, D)
+    if own in close.SET: bad = [*bad, *close.bite(own, co[RINGS[8]], (co[RINGS[8][37]] + co[RINGS[8][18]]) / 2)]  # nobody is packed with teeth out of proportion without being told
     for b in bad: warn("FACE", b)
     ins = inner(); T = T[[not any(int(v) in ins for v in t) for t in T]]; mid = cKDTree(raw[T].mean(1)); at = q["p"][:, :3] / 32767 * 2.2; code = q["n"][:, 3]; head = code[f].min(1) == 1; head &= code[f].max(1) == 1; Fh = f[head].astype(int); d, near = mid.query(at[Fh].mean(1)); ok = d < 4e-4
     if (~ok).mean() > .02: warn("FACE", f"{(~ok).sum()} faces of the head are not in the shared numbering"); 
@@ -225,19 +243,65 @@ def pack(q, f, tri, co, race, T, warn=print):
     skin = np.unique(T); tree = cKDTree(raw[skin])
     if len(lone): ids[lone] = skin[tree.query(at2[lone])[1]]
     w = np.flatnonzero(ids >= 0); w = w[np.linalg.norm(co[ids[w]] - raw[ids[w]], axis=1) > 1e-5]; q2["p"][w, :3] = (co[ids[w]] / 2.2 * 32767).round()
-    P, nm, C, K, Fm, dm = mouth(co, D, eyes); m = np.zeros(len(P), dtype=q.dtype); m["p"][:, :3] = (P / 2.2 * 32767).round(); m["p"][:, 3] = 12000; m["n"][:, :3] = (nm * 127).round(); m["n"][:, 3] = K; m["u"] = 32768; m["c"][:, :3] = (np.sqrt(C) * 255).round(); hb = q[hv]; j = int(np.bincount(hb["b"][:, 0], weights=hb["w"][:, 0].astype(float)).argmax()); m["b"][:, 0] = j; m["w"][:, 0] = 255
+    ALL = list(D); P, nm, C, K, Fm, dm = mouth(co, D, eyes, own); m = np.zeros(len(P), dtype=q.dtype); m["p"][:, :3] = (P / 2.2 * 32767).round(); m["p"][:, 3] = 12000; m["n"][:, :3] = (nm * 127).round(); m["n"][:, 3] = K; m["u"] = 32768; m["c"][:, :3] = (np.sqrt(C) * 255).round(); hb = q[hv]; j = int(np.bincount(hb["b"][:, 0], weights=hb["w"][:, 0].astype(float)).argmax()); m["b"][:, 0] = j; m["w"][:, 0] = 255
     # hair on the face goes with the skin it grows from
     hairy = np.flatnonzero((ids < 0) & np.isin(q2["n"][:, 3], (4, 5)) & (at2[:, 1] < co[RINGS[8][8], 1] + .035) & (at2[:, 2] < eyes[0][2] - .015)); hd, hn = tree.query(at2[hairy]) if len(hairy) else (np.zeros(0), np.zeros(0, int)); hairy, hn = hairy[hd < .012], hn[hd < .012]; ids[hairy] = skin[hn]
-    N0 = normals(co, T); allp = np.concatenate([q2, m]); F3 = np.concatenate([F2, Fm + len(q2)]); L = len(allp); mv = np.zeros((L, len(NAMES), 3)); mn = np.zeros_like(mv); b = ids >= 0
-    for s, n in enumerate(NAMES): mv[:len(q2), s][b] = D[n][ids[b]]; mv[len(q2):, s] = dm[n]; mn[:len(q2), s][b] = (normals(co + D[n], T) - N0)[ids[b]]
+    loose = np.zeros(0, int)
+    if own in close.FEEL:  # a loose strand over the cheek rides on it as one: every point takes what the skin under it does on average, less and less the further off it hangs, and none of them stays behind
+        loose = np.flatnonzero((ids < 0) & np.isin(q2["n"][:, 3], (2, 4, 5)) & (at2[:, 2] > eyes[0][2] - .100) & (at2[:, 1] < co[RINGS[8][8], 1] + .085) & (at2[:, 2] < eyes[0][2] + .040)); face_ = skin[co[skin, 1] < co[RINGS[8][8], 1] + .085]; lw = np.zeros((len(loose), len(face_)), "f4")
+        for u in range(0, len(loose), 300): dd = np.linalg.norm(at2[loose[u:u + 300]][:, None] - co[face_][None], axis=2); nr = dd.min(1, keepdims=True); g_ = np.exp(-((dd - nr) / .009) ** 2); f_ = np.clip((.060 - nr) / .040, 0, 1); lw[u:u + 300] = g_ / g_.sum(1, keepdims=True) * f_ * f_ * (3 - 2 * f_) * np.clip((eyes[0][2] + .040 - at2[loose[u:u + 300], 2]) / .030, 0, 1)[:, None]
+    N0 = normals(co, T); allp = np.concatenate([q2, m]); F3 = np.concatenate([F2, Fm + len(q2)]); L = len(allp); mv = np.zeros((L, len(ALL), 3)); mn = np.zeros_like(mv); b = ids >= 0
+    for s, n in enumerate(ALL): mv[:len(q2), s][b] = D[n][ids[b]]; mv[len(q2):, s] = dm[n]; mv[loose, s] = lw @ D[n][face_] if len(loose) else 0; mn[:len(q2), s][b] = (normals(co + D[n], T) - N0)[ids[b]]
     mn[np.linalg.norm(mv, axis=2) < 1e-6] *= (np.linalg.norm(mn, axis=2) > .03)[np.linalg.norm(mv, axis=2) < 1e-6][:, None]
-    scale = np.maximum(np.abs(mv).max((0, 2)), 1e-5); A = np.zeros((L, len(NAMES), 2, 4), "i1"); A[:, :, 0, :3] = (mv / scale[None, :, None] * 127).round(); A[:, :, 1, :3] = np.clip(mn / 2 * 127, -127, 127).round()
+    scale = np.maximum(np.abs(mv).max((0, 2)), 1e-5); A = np.zeros((L, len(ALL), 2, 4), "i1"); A[:, :, 0, :3] = (mv / scale[None, :, None] * 127).round(); A[:, :, 1, :3] = np.clip(mn / 2 * 127, -127, 127).round()
     # a lid painted open is lashes and shadow: as it comes down it wears that person's own skin from the bone under the brow (folk.glsl.ts), all but its edge, which keeps the line the lashes grow from. Here: how far it changes, and how far along the eye it lies
     for s, side in enumerate("lr"):
         up = lid(side)[0]; mv_, u = share(co, side); hold, along = np.zeros(N), np.zeros(N); hold[mv_] = np.clip(u / .30, 0, 1) * np.where(u > .95, .30, 1); x = np.abs(co[mv_, 0]); e = np.abs(co[up, 0]); along[mv_] = np.clip((x - e.min()) / (e.max() - e.min()), 0, 1)
         w = np.flatnonzero(b & (hold[np.maximum(ids, 0)] > 0)); A[w, s, 0, 3], A[w, s, 1, 3] = (hold[ids[w]] * 127).round(), (along[ids[w]] * 127).round()
+    if own in getattr(close, "FINE", ()): allp, F3, A = finer(allp, F3, A, ids, co, D, ALL, scale, T, len(q2)); L = len(allp)
     go = A.reshape(L, -1).any(1); order = np.concatenate([np.flatnonzero(go), np.flatnonzero(~go)]); inv = np.empty(L, int); inv[order] = np.arange(L); F3 = inv[F3]; F3 = F3[np.argsort(F3.min(1), kind="stable")]; assert L < 65536
-    return allp[order], F3.astype("<u2"), dict(v=1, n=int(go.sum()), names=NAMES, scale=[round(float(s), 6) for s in scale], eyes=[[round(float(v), 5) for v in e] for e in eyes[:2]], r=round(eyes[2], 5)), A[order[:go.sum()]].tobytes()
+    return allp[order], F3.astype("<u2"), dict(v=1, n=int(go.sum()), names=ALL, scale=[round(float(s), 6) for s in scale], eyes=[[round(float(v), 5) for v in e] for e in eyes[:2]], r=round(eyes[2], 5)), A[order[:go.sum()]].tobytes()
+
+
+def finer(allp, F, A, ids, co, D, ALL, scale, T, n2):
+    """the front of a head seen from an arm's length, with a point in the middle of every edge, on the round surface and not on the flat between its ends; at rest and in every shape. No point that was there moves. Edges of lips and lids, and the border to the rest of the head, stay straight, so nothing opens"""
+    S = std()["co"]; ok = np.zeros(len(co), bool); ok[(S[:N, 2] > 1.276) & (S[:N, 2] < 1.478) & (S[:N, 1] < -.012) & (np.abs(S[:N, 0]) < .074)] = True; t = T[ok[T].all(1)]; e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1); E, cnt = np.unique(e, axis=0, return_counts=True); hard = np.zeros(len(co), bool); hard[RINGS[8]] = True
+    for sd in "lr": hard[lid(sd)[0]] = hard[lid(sd)[1]] = True
+    a, b = E[:, 0], E[:, 1]; round_ = (cnt == 2) & ~(hard[a] & hard[b]); m = len(E); big = len(co) + 1; code = E[:, 0] * big + E[:, 1]
+    key = lambda i, j: np.minimum(i, j) * big + np.maximum(i, j)
+    def find(k): p = np.minimum(np.searchsorted(code, k), m - 1); return np.where(code[p] == k, p, -1)
+    te = np.stack([find(key(t[:, i], t[:, (i + 1) % 3])) for i in range(3)], 1) + len(co); fine = np.concatenate([np.stack([t[:, 0], te[:, 0], te[:, 2]], 1), np.stack([t[:, 1], te[:, 1], te[:, 0]], 1), np.stack([t[:, 2], te[:, 2], te[:, 1]], 1), te]); rest = T[~ok[T].all(1)]; TT = np.concatenate([fine, rest])
+    def mids(P):
+        n = normals(P, T); v = P[b] - P[a]; l = np.linalg.norm(v, axis=1); h = ((v * n[b]).sum(1) - (v * n[a]).sum(1)) / 8; lim = .10 * l; h = np.clip(h, -lim, lim) * np.clip(((n[a] * n[b]).sum(1) - .45) / .35, 0, 1) * round_; up = n[a] + n[b]; up /= np.maximum(np.linalg.norm(up, axis=1, keepdims=True), 1e-9); return (P[a] + P[b]) / 2 + up * h[:, None]
+    M0 = mids(co); N0 = normals(np.concatenate([co, M0]), TT); dm = np.zeros((m, len(ALL), 3)); dn = np.zeros((m, len(ALL), 3)); an = np.zeros((len(co), len(ALL), 3))
+    for s, n in enumerate(ALL):
+        P = co + D[n]; M = mids(P); dm[:, s] = M - M0; x = normals(np.concatenate([P, M]), TT) - N0; still = np.linalg.norm(dm[:, s], axis=1) < 1e-6; x[len(co):][still] = 0; dn[:, s] = x[len(co):]
+    code_ = allp["n"][:, 3]; idx = np.r_[ids, np.full(len(allp) - n2, -1)]; F = np.asarray(F).astype(int); c = idx[F]; skin_ = (c >= 0).all(1) & (code_[F] == 1).all(1)
+    # how many there is room for: the moving points of a face lie side by side in one picture, and many phones take no picture wider than 8192; and a body has at most 65535 points. The longest edges go first
+    ce = np.stack([np.where(skin_, find(key(c[:, i], c[:, (i + 1) % 3])), -1) for i in range(3)], 1); moves = np.linalg.norm(dm, axis=2).max(1) > 4e-5; far = np.linalg.norm(co[a] - co[b], axis=1); drawn = np.bincount(np.unique(np.concatenate([np.stack([np.minimum(F[:, i], F[:, (i + 1) % 3]), np.maximum(F[:, i], F[:, (i + 1) % 3]), ce[:, i]], 1)[ce[:, i] >= 0] for i in range(3)]), axis=0)[:, 2], minlength=m); o_ = np.argsort(-far); room = 7950 - int(A.reshape(len(A), -1).any(1).sum()); go = np.zeros(m, bool); go[o_] = (np.cumsum((drawn * moves)[o_]) < room) & (np.cumsum(drawn[o_]) < 65300 - len(allp)) & (far[o_] > .0020); ce = np.where((ce >= 0) & go[ce], ce, -1)
+    new, rows, out, par = {}, [], [], []
+    base = len(allp)
+    for f, g in zip(F, ce):
+        w = [-1, -1, -1]
+        for i in range(3):
+            if g[i] >= 0:
+                k = (min(f[i], f[(i + 1) % 3]), max(f[i], f[(i + 1) % 3]))
+                if k not in new: new[k] = base + len(par); par.append((*k, g[i]))
+                w[i] = new[k]
+        n_ = sum(v >= 0 for v in w); x, y, z = f
+        if n_ == 0: out.append((x, y, z))
+        elif n_ == 3: out += [(x, w[0], w[2]), (y, w[1], w[0]), (z, w[2], w[1]), (w[0], w[1], w[2])]
+        elif n_ == 1: i = next(i for i in range(3) if w[i] >= 0); p, q, r = f[i], f[(i + 1) % 3], f[(i + 2) % 3]; out += [(p, w[i], r), (w[i], q, r)]
+        else: i = next(i for i in range(3) if w[i] < 0); p, q, r = f[i], f[(i + 1) % 3], f[(i + 2) % 3]; u, v = w[(i + 1) % 3], w[(i + 2) % 3]; out += [(p, q, u), (p, u, v), (v, u, r)]
+    if not par: return allp, F, A  # no room for any: the head stays as it is
+    par = np.array(par); i, j, g = par.T; add = allp[i].copy()
+    add["p"][:, :3] = (M0[g] / 2.2 * 32767).round(); n = allp["n"][i, :3].astype(float) + allp["n"][j, :3]; n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9); add["n"][:, :3] = (n * 127).round(); add["u"] = ((allp["u"][i].astype(float) + allp["u"][j]) / 2).round(); add["c"] = ((allp["c"][i].astype(float) + allp["c"][j]) / 2).round(); B = np.zeros((len(add), 8), "u1"); W_ = np.zeros((len(add), 8)); B[:, :4], B[:, 4:] = allp["b"][i], allp["b"][j]; W_[:, :4], W_[:, 4:] = allp["w"][i] / 2., allp["w"][j] / 2.
+    for r in range(len(add)):  # the same bones, half and half
+        q = {}
+        for bb, ww in zip(B[r], W_[r]): q[bb] = q.get(bb, 0) + ww
+        q = sorted(q.items(), key=lambda v: -v[1])[:4]; s = sum(v for _, v in q) or 1; v = [int(round(x * 255 / s)) for _, x in q]; v[0] += 255 - sum(v); add["b"][r] = [k for k, _ in q] + [0] * (4 - len(q)); add["w"][r] = v + [0] * (4 - len(v))
+    X = np.zeros((len(add), len(ALL), 2, 4), "i1"); X[:, :, 0, :3] = np.clip(dm[g] / scale[None, :, None] * 127, -127, 127).round(); X[:, :, 1, :3] = np.clip(dn[g] / 2 * 127, -127, 127).round(); X[:, :, :, 3] = ((A[i][:, :, :, 3].astype(float) + A[j][:, :, :, 3]) / 2).round()
+    return np.concatenate([allp, add]), np.array(out), np.concatenate([A, X])
 
 
 def person(n): h = json.load(open(f"{OUT}/{n}-who.json")); return settled(np.load(f"{OUT}/{n}-co.npy")), h, np.fromfile(f"{OUT}/{n}.bin", "<f4").reshape(-1, 23)
@@ -256,4 +320,4 @@ if __name__ == "__main__":
     for n in a or sorted(os.path.basename(f)[:-7] for f in glob.glob(OUT + "/*-co.npy")):
         try: co, who, tri = person(n); e = eyes_of(tri)
         except Exception as x: print(n, "no files:", x); continue
-        D = shapes(co, who["race"], e); bad, out = check(co, e, D); print(n, "OK " if not bad else "BAD", "; ".join(bad)); a and print("  ", out)
+        D = shapes(co, who["race"], e, n); bad, out = check(co, e, D); print(n, "OK " if not bad else "BAD", "; ".join(bad)); a and print("  ", out)

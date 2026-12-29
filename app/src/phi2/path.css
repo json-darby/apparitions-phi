@@ -1,103 +1,181 @@
-/* Phi 2 path: ghostly, quiet, one level per screen. Laid out on the design's 390-wide trail, scaled to fit. */
-.path-screen .stage.narrow { max-width: 480px; }
-/* the desktop's reading gutters are for wide pages: the trail is one centred column */
-.device-desktop .screen.path-screen:not(.full) .stage.narrow { padding-left: 0; padding-right: 0; width: 100%; margin: 0 auto; }
-.path-wrap { position: relative; display: flex; flex-direction: column; gap: 14px; }
-.path-prev { align-self: center; background: none; border: 0; color: var(--fg-3); padding: 8px 12px; cursor: pointer; }
-.path-prev:hover { color: var(--fg-2); }
+/* The path and the lesson page. Sizes, colours and buttons come from look.css; the trail itself is laid out in trailmap.ts. */
+.path-screen { --side: 20px; --bar: 72px; --tabs: calc(64px + max(20px, calc(env(safe-area-inset-bottom) - 8px))); }
+.path-screen.at-tablet { --side: 32px; }
+.path-screen.at-wide { --side: 40px; }
+.path-screen.at-short { --side: 32px; }
+.path-page { position: relative; width: 100%; }
+.path-main { position: relative; min-width: 0; }
+.path-main > .card { margin: 0 var(--side) 16px !important; }
 
-.path-banner {
-  display: flex; align-items: stretch; min-height: 104px;
-  border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; background: rgba(12, 13, 16, 0.72);
-}
-.path-banner-main { flex: 1; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
-.path-title { margin: 0; font-size: 30px; line-height: 1; font-weight: 300; letter-spacing: -0.01em; }
-.path-marks { display: flex; gap: 4px; margin-top: 4px; }
-.path-marks i { width: 14px; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.12); }
-.path-marks i.done { background: #c9ceda; }
-.path-marks i.on { background: #f2c08a; }
-.path-book {
-  width: 64px; display: flex; align-items: center; justify-content: center; color: var(--fg-2);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-}
-.path-book:hover { color: var(--fg); }
+/* ---------- the head of the trail: where you are, and the person who stands above it ---------- */
+.path-head { position: relative; display: flex; flex-direction: column; padding: 0 var(--side); min-height: 196px; }
+.path-title { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 6px; }
+.path-title .t-title { font-size: 2.25rem; line-height: 1; margin: 0 0 2px -2px; }
+.path-level { display: flex; align-items: center; min-height: 28px; }
+.path-turn { width: 48px; height: 48px; margin: -10px 0 -10px -14px; display: grid; place-items: center; border: 0; background: none; color: var(--fg-2); border-radius: var(--btn-r); }
+.path-turn.on { transform: scaleX(-1); margin: -10px -14px -10px 0; }
+.path-turn:hover { color: var(--fg); }
+.path-dot-note { width: 7px; height: 7px; border-radius: 50%; background: var(--next); }
+.path-person { position: absolute; pointer-events: none; }
 
-.path-trail { position: relative; width: 100%; }
-.path-trail canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* the figures in the gaps: behind everything, never in the way of a tap, sinking into the fog at the edges */
-.path-gap { position: absolute; transform: translate(-50%, -50%); pointer-events: none; opacity: 0.72; }
-.path-print {
-  position: absolute; width: 14%; aspect-ratio: 0.55; transform: translate(-50%, -50%);
-  background: none; border: 0; border-radius: 40%; cursor: pointer;
-}
-.path-print:focus-visible { outline: 1px solid rgba(242, 192, 138, 0.8); outline-offset: 2px; }
-.path-current { position: absolute; width: max-content; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.path-current.left { align-items: flex-end; text-align: right; }
-.path-current-name { font-size: 13px; line-height: 1.25; color: #f4d3ad; text-wrap: balance; }
-.path-current-step { font-size: 11px; color: #9a8f82; }
-.path-start {
-  height: 34px; padding: 0 18px; border-radius: 17px; background: #f2c08a; color: #1d140a;
-  display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; text-decoration: none;
-}
-.path-start:hover { background: #f7cf9f; }
-.path-scene {
-  position: absolute; left: 8%; right: 8%; display: flex; flex-direction: column; align-items: center;
-  gap: 6px; text-align: center;
-}
-.path-scene-name { font-size: 16px; color: #a9aebb; }
-.path-reveal {
-  margin-top: 14px; height: 48px; width: 100%; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.1);
-  background: none; color: var(--fg-2); font-size: 14px; cursor: pointer;
-}
-.path-reveal:disabled { color: var(--fg-3); cursor: default; }
-.path-reveal:not(:disabled):hover { border-color: rgba(255, 255, 255, 0.3); color: var(--fg); }
-.path-side a { color: var(--fg-2); }
+.path-screen.at-phone { --who: clamp(152px, calc(100vw - 160px), 236px); }
+.at-phone .path-head { min-height: calc(var(--who) - 26px); }
+.at-phone .path-person { top: -22px; right: calc(var(--who) * -0.09); height: var(--who); width: var(--who); }
 
-/* names beside the prints: each one is a place to start */
-.path-name { position: absolute; width: max-content; transform: translateY(-50%); display: flex; flex-direction: column; gap: 1px; font-size: 13px; color: var(--fg-2); text-decoration: none; line-height: 1.25; text-wrap: balance; padding: 8px 0; }
-.path-name.left { text-align: right; }
-.path-name.shut { color: var(--mut-2); }
-.path-name small { font-size: 11px; color: var(--mut); }
-.path-name:hover { color: var(--fg); }
+/* ---------- the trail ---------- */
+.path-field { position: relative; width: 100%; }
+.path-field > canvas { position: absolute; left: 0; width: 100%; display: block; pointer-events: none; }
+.path-art { position: absolute; pointer-events: none; opacity: 0.3; }
+.path-art.person { opacity: 0.85; }
+.path-lessons, .path-more ul, .tools ul, .lesson-parts, .word-lines { list-style: none; margin: 0; padding: 0; }
+.path-print { position: absolute; padding: 0; background: none; border: 0; border-radius: 45%; cursor: pointer; }
+.path-print:focus-visible { outline: 2px solid var(--next); outline-offset: 0; }
+.path-name { position: absolute; display: flex; flex-direction: column; color: #a2a2a6; cursor: pointer; }
+/* 48 to tap, whatever its size */
+.path-name::before { content: ''; position: absolute; inset: min(-8px, calc((100% - 48px) / 2)) -8px; }
+.path-name.left { text-align: right; align-items: flex-end; }
+.path-name.below, .path-name.above { text-align: center; align-items: center; }
+.path-words { font-size: var(--type-note); line-height: 1.25; font-weight: 500; white-space: nowrap; }
+.path-words > span { display: block; }
+.path-name.on { color: var(--next); }
+.path-name.shut { color: #87878b; }
+.path-name.held .path-words { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, 0.6); }
+@media (hover: hover) { li:hover > .path-name { color: #fff; } }
 
-/* the fundamentals: tools, not places, so they read as gauges */
-.path-basics { display: flex; flex-direction: column; gap: 8px; }
-.path-basics-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 0 2px; }
-.path-basics-head h2 { margin: 0; }
-.path-basics-all { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; padding: 0 2px; color: var(--mut); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.28); text-underline-offset: 4px; }
-.path-basics-all:hover { color: var(--fg); }
-.path-basics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; }
-.path-basic { display: flex; flex-direction: column; gap: 3px; padding: 12px 6px 14px 12px; min-width: 0; text-decoration: none; }
-.path-basics-grid.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.path-basic + .path-basic { border-left: 1px solid rgba(255, 255, 255, 0.08); }
-.path-basic strong { font-size: 14px; font-weight: 600; }
-.path-basic-reach { font-size: 12px; color: var(--mut); white-space: nowrap; }
-.path-basic-rungs { display: flex; gap: 3px; margin-top: 5px; padding-right: 6px; }
-.path-basic-rungs i { flex: 1; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.14); }
-.path-basic-rungs i.lit { background: #c9ceda; }
-.path-basic:hover strong { color: #f2c08a; }
+/* ---------- the end of the trail ---------- */
+.path-scene { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 6px var(--side) 0; }
+.path-scene .t-note { display: inline-flex; align-items: center; gap: 5px; }
+.path-scene .t-text { max-width: 34ch; }
+.path-scene .btn { margin-top: 12px; }
+.path-more { padding: 44px var(--side) 0; max-width: 560px; margin: 0 auto; }
+.path-more ul { margin-top: 6px; }
+.path-more .link { width: 100%; justify-content: space-between; }
+.path-more .link .t-note { display: inline-flex; align-items: center; gap: 5px; }
+.path-cards { padding: 40px var(--side) 24px; max-width: 560px; margin: 0 auto; }
 
-/* the night ride: a window on to the city, not a lesson, so it is a picture with a name on it */
-.path-ride { position: relative; display: block; aspect-ratio: 960 / 420; overflow: hidden; isolation: isolate; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; background: #050505; color: var(--fg); text-decoration: none; }
-.path-ride img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.path-ride::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5, 5, 5, 0.88), rgba(5, 5, 5, 0.3) 46%, transparent 72%); }
-.path-ride-words, .path-ride .path-start { position: absolute; z-index: 1; bottom: 14px; }
-.path-ride-words { left: 16px; right: 104px; display: flex; flex-direction: column; gap: 3px; }
-.path-ride-words strong { font-size: 20px; line-height: 1.35; font-weight: 500; }
-.path-ride-say { font-size: 12px; line-height: 1.35; color: var(--fg-2); }
-.path-ride-say i { font-style: normal; margin-right: 6px; }
-.path-ride .path-start { right: 14px; background: rgba(5, 5, 5, 0.55); }
-.path-ride:hover .path-start, .path-ride:focus-visible .path-start { border-color: var(--fg); }
+/* ---------- the bar at the bottom: what is next, and the button that starts it ---------- */
+.path-dock {
+  position: fixed; z-index: 39; left: 0; right: 0; bottom: calc(64px + max(20px, calc(env(safe-area-inset-bottom) - 8px)));
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px;
+  padding: 10px calc(20px + env(safe-area-inset-right)) 10px calc(20px + env(safe-area-inset-left));
+  background: var(--bg); color: var(--fg); font-family: var(--font);
+}
+/* the trail sinks into the dark well above it, so nothing is ever half cut by the bar, and no line is needed */
+@media (min-width: 700px) { .path-dock { padding-left: calc(32px + env(safe-area-inset-left)); padding-right: calc(32px + env(safe-area-inset-right)); } }
+.path-dock::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: min(92px, 12vh); background: linear-gradient(to top, #050505 22%, rgba(5, 5, 5, 0.86) 40%, rgba(5, 5, 5, 0.42) 65%, rgba(5, 5, 5, 0)); pointer-events: none; }
+.at-phone .path-main, .at-tablet .path-main { padding-bottom: calc(72px + min(92px, 12vh)); }
+.path-go-words { display: flex; flex-direction: column; justify-content: center; min-height: 48px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+.path-go-eyebrow { font-size: var(--type-note); line-height: 1.35; color: var(--next); font-weight: 500; }
+.path-go-name { font-size: var(--type-text); line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.path-dock .btn, .path-go .btn { flex: none; }
 
-.fund-ladder { display: grid; gap: 0; margin: 4px 0 10px; }
-.fund-rung { display: flex; align-items: center; gap: 14px; padding: 10px 0; color: var(--mut); }
-.fund-rung i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--rule-strong); }
+/* ---------- a tablet: the trail takes the whole width ---------- */
+.at-tablet .path-head { min-height: 230px; padding-top: 8px; }
+.at-tablet .path-person { left: 50%; top: -34px; width: 270px; height: 270px; margin-left: -135px; }
+.at-tablet .path-scene { padding-bottom: 12px; }
+
+/* ---------- a wide screen: the trail, and the chosen lesson beside it ---------- */
+.at-wide .path-page { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+@media (min-width: 1400px) { .at-wide .path-page { grid-template-columns: minmax(0, 1fr) 400px; } }
+.at-wide .path-field { max-width: 1000px; margin: 0 auto; }
+.at-wide .path-head { min-height: 254px; padding-top: 32px; max-width: 1000px; margin: 0 auto; }
+.at-wide .path-title .t-title { font-size: 2.75rem; }
+
+.at-wide .path-person { left: 50%; top: 0; width: 262px; height: 262px; margin-left: -131px; }
+.at-wide .path-main { padding-bottom: 48px; }
+.path-panel {
+  position: sticky; top: 0; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  padding: 32px 32px 40px; border-left: 1px solid var(--rule); display: flex; flex-direction: column;
+}
+/* one bar at the edge of a wide screen, the page's own, thin and dark */
+html:has(.path-screen) { scrollbar-width: thin; scrollbar-color: #2c2c30 #050505; }
+.path-panel .lesson-parts { margin-top: 22px; }
+.path-panel > .link { align-self: flex-start; margin-top: 4px; }
+.path-panel .tools { margin-top: 32px; }
+
+/* ---------- a phone on its side: what is next on the left, the trail on the right ---------- */
+.at-short .path-page { display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+.path-left { position: sticky; top: 0; align-self: start; padding: 0 12px 0 var(--side); }
+.at-short .path-left .path-title { gap: 2px; }
+.at-short .path-left .t-title { font-size: 1.625rem; }
+.at-short .path-left .path-title > p { display: none; }
+.path-go { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+
+.at-short .path-head { min-height: 80px; }
+.at-short .path-person { left: 50%; top: -54px; height: 146px; width: 146px; margin-left: -73px; }
+
+/* ---------- a lesson's card: the same in the sheet, in the panel and on its own page ---------- */
+.lesson-card { display: flex; flex-direction: column; align-items: flex-start; }
+.lesson-card .t-title { margin-top: 6px; }
+.lesson-card .is-next { color: var(--next); }
+.lesson-can { margin-top: 12px; max-width: 40ch; }
+.lesson-line { margin-top: 12px; max-width: 44ch; text-wrap: pretty; }
+.keep-line { white-space: nowrap; }
+.lesson-go { margin-top: 20px; width: 100%; }
+.part { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; color: var(--fg-2); text-decoration: none; }
+a.part:hover { color: var(--fg); }
+/* where each part stands: a tick when done, a lit dot on the next, a faint one on the rest */
+.part-mark { flex: none; width: 16px; height: 20px; display: grid; place-items: center; color: var(--fg); }
+.part-mark:not(.ok)::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); }
+.part-mark.at::after { width: 8px; height: 8px; background: var(--next); }
+.part-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.part-name { font-size: var(--type-text); font-weight: 550; line-height: 1.3; }
+.part-time { flex: none; font-variant-numeric: tabular-nums; }
+
+/* ---------- the tools ---------- */
+.tools ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; margin-top: 8px; }
+.tool { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 56px; padding: 6px 0; text-decoration: none; color: var(--fg); }
+.tool-name { font-size: var(--type-text); font-weight: 550; line-height: 1.3; }
+.tool:hover .tool-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.tools-ride { position: relative; display: block; margin: 16px 0 12px; aspect-ratio: 960 / 340; overflow: hidden; border-radius: var(--btn-r); background: #050505; color: var(--fg); text-decoration: none; }
+.tools-ride img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.tools-ride > span { position: absolute; left: 14px; right: 14px; bottom: 10px; font-size: var(--type-text); line-height: 1.5; text-shadow: 0 0 8px #050505, 0 0 3px #050505; }
+.tools-ride strong { display: block; font-size: var(--type-head); font-weight: 600; line-height: 1.3; }
+.tools-ride .t-roman { color: var(--fg); margin-left: 4px; }
+
+/* ---------- the sheet ---------- */
+.path-screen .sheet { position: relative; max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 16px 16px 0 0; background: #101012; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); }
+.path-shut { position: absolute; top: 12px; right: 8px; z-index: 1; width: 48px; height: 48px; display: grid; place-items: center; border: 0; background: none; color: var(--fg-2); border-radius: var(--btn-r); }
+.path-screen .sheet .lesson-card .t-title, .path-screen .sheet > .t-title { padding-right: 44px; }
+.lesson-all { width: 100%; margin-top: 10px; }
+/* wide enough to stand beside the trail: it comes in from the right */
+.at-tablet .sheet-backdrop, .at-short .sheet-backdrop { align-items: stretch; justify-content: flex-end; background: rgba(0, 0, 0, 0.5); }
+.at-tablet .sheet .lesson-parts, .at-short .sheet .lesson-parts { margin: 20px 0 4px; }
+.at-tablet .sheet, .at-short .sheet { width: 400px; max-width: 100%; max-height: none; border-radius: 0; padding: calc(28px + env(safe-area-inset-top)) 32px 28px; animation-name: pathSide; }
+.at-short .sheet { width: 380px; padding: 14px 24px; }
+@keyframes pathSide { from { transform: translateX(28px); opacity: 0; } }
+.reduced .path-screen .sheet { animation: none; }
+
+/* ---------- the lesson's own page ---------- */
+.lesson-page { width: 100%; padding: 8px 20px 40px; display: grid; gap: 36px; max-width: 640px; margin: 0 auto; }
+.lesson-page h2.t-head { margin-bottom: 6px; }
+.lesson-page .lesson-card .t-title { font-size: 2.25rem; }
+.lesson-page .part { min-height: 60px; }
+.lesson-page .lesson-parts .t-note { font-weight: 400; }
+.line-roman .said-end { color: #9a9a9a; }
+@media (min-width: 700px) { .lesson-page .lesson-go { max-width: 360px; } }
+.lesson-words summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0; cursor: pointer; list-style: none; }
+.lesson-words summary::-webkit-details-marker { display: none; }
+.lesson-words summary svg { transition: transform 0.2s var(--ease); transform: rotate(-90deg); color: var(--fg-2); }
+.lesson-words[open] summary svg { transform: rotate(90deg); }
+.reduced .lesson-words summary svg { transition: none; }
+.word-line { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2px 16px; align-items: baseline; padding: 11px 0; }
+.word-line .thai { font-size: 1.25rem; line-height: 1.55; display: block; }
+.line-roman { display: block; line-height: 1.4; font-size: var(--type-text); }
+.word-line .en { font-size: var(--type-text); line-height: 1.4; color: var(--fg-2); text-align: right; text-wrap: balance; }
+.fund-ladder { display: grid; margin: 0; padding: 0; list-style: none; }
+.fund-rung { display: grid; grid-template-columns: 16px 5.4rem minmax(0, 1fr); align-items: center; gap: 12px; min-height: 44px; color: #9a9a9a; font-size: var(--type-text); line-height: 1.3; }
 .fund-rung.lit { color: var(--fg); }
-.fund-rung.lit i { background: #c9ceda; border-color: #c9ceda; }
-.fund-rung.next i { border-color: #f2c08a; }
-.fund-rung.next { color: #f4d3ad; }
-.fund-rung b { min-width: 78px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fund-rung b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.lesson-page .t-note a { color: var(--fg-2); text-underline-offset: 3px; }
+@media (min-width: 900px) {
+  .lesson-page { max-width: 1040px; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); column-gap: 72px; align-items: start; padding: 20px 40px 56px; }
+  .lesson-page > .lesson-side { position: sticky; top: 20px; }
+}
+.lesson-side, .lesson-rest { display: grid; gap: 32px; min-width: 0; }
+
+/* the older small buttons: only the Letters screen still uses them, until it moves to .btn (plan/Buttons and type.md) */
+.path-start { height: 34px; padding: 0 18px; border-radius: 17px; background: #f2c08a; color: #1d140a; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; text-decoration: none; }
+.path-start:hover { background: #f7cf9f; }
 .path-start.quiet { background: none; color: var(--fg); border: 1px solid var(--rule-strong); }
 .path-start.quiet:hover { border-color: var(--fg); background: none; }
-.path-ears { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; text-decoration: none; }
-.path-ears strong { font-size: 14px; font-weight: 600; margin-right: 6px; }

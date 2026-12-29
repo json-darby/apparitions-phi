@@ -230,10 +230,12 @@ export class RideSound {
   /** every clip at the same loudness, however it was recorded */
   private up(b: AudioBuffer) { let g = this.ups.get(b); if (g === undefined) { const d = b.getChannelData(0), w = Math.round(b.sampleRate * 0.05), e: number[] = []; let top = 0; for (let i = 0; i + w <= d.length; i += w) { let s = 0; for (let j = 0; j < w; j++) { const x = d[i + j]; s += x * x; if (x > top) top = x; else if (-x > top) top = -x; } e.push(s / w); } const hi = Math.max(1e-7, ...e), on = e.filter((x) => x > hi * 0.02), r = Math.sqrt(on.reduce((a, x) => a + x, 0) / Math.max(1, on.length)); g = clamp(Math.min(0.12 / (r || 1), 0.85 / (top || 1)), 0.2, 6); this.ups.set(b, g); } return g; }
   /** a course clip, close to your ear. The city is already going under as it begins. Seconds until it ends, 0 when there is none. */
-  async say(url: string | null | undefined): Promise<number> {
+  async say(url: string | null | undefined, still?: () => boolean): Promise<number> {
     if (!url) return 0;
-    try { const b = await this.load(url); if (this.dead) return 0; const c = this.ctx, t = c.currentTime, lead = 0.1, s = c.createBufferSource(), g = gain(c, this.up(b), this.vIn); if (this.speaking) { const q = this.speaking; q.g.gain.setTargetAtTime(0, t, 0.015); q.s.stop(t + 0.1); } s.buffer = b; s.connect(g); s.start(t + lead); this.speaking = { s, g }; s.onended = () => { g.disconnect(); if (this.speaking?.s === s) this.speaking = null; }; this.talkEnd = t + lead + b.duration + 0.12; this.balance(t, 0.04); return lead + b.duration; } catch { return 0; }
+    try { const b = await this.load(url); if (this.dead) return 0; if (still && !still()) return 0; const c = this.ctx, t = c.currentTime, lead = 0.1, s = c.createBufferSource(), g = gain(c, this.up(b), this.vIn); if (this.speaking) { const q = this.speaking; q.g.gain.setTargetAtTime(0, t, 0.015); q.s.stop(t + 0.1); } s.buffer = b; s.connect(g); s.start(t + lead); this.speaking = { s, g }; s.onended = () => { g.disconnect(); if (this.speaking?.s === s) this.speaking = null; }; this.talkEnd = t + lead + b.duration + 0.12; this.balance(t, 0.04); return lead + b.duration; } catch { return 0; }
   }
+  /** stop the voice now, softly: you have walked away */
+  quiet() { const q = this.speaking; if (!q) return; const t = this.ctx.currentTime; q.g.gain.setTargetAtTime(0, t, 0.015); q.s.stop(t + 0.1); this.speaking = null; this.talkEnd = t; this.balance(t, 0.2); }
   /** bytes of sound held in memory */
   get bytes() { return weight(); }
   /** stops everything and closes the context it was given */

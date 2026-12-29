@@ -1,8 +1,11 @@
-// What stands in the gaps the trail bows round: on every level a person you will meet and a thing from the street, drawn by
-// the app's own dot renderer (the look the portraits have), in the footprints' pale light. They gather out of the fog when they
-// come into view, breathe, and now and then tear and thin before they settle. Every figure shares the one engine: one WebGL
-// context, one animation loop, nothing drawn off screen, one still frame with reduced motion. Nothing is drawn until the
-// picture is there, and nothing at all without WebGL: never a stand-in.
+// Who and what stands on the path, drawn by the app's own dot renderer (the look the portraits have), in the footprints' pale
+// light: one person at the head of each level, above every footprint, and things from the street in the trail's bends. They
+// gather out of the fog when they come into view, breathe, and now and then tear and thin before they settle. Every figure
+// shares the one engine: one WebGL context, one animation loop, nothing drawn off screen, one still frame with reduced motion.
+// Nothing is drawn until the picture is there, and nothing at all without WebGL: never a stand-in.
+//
+// In Thailand the head is the highest part of a person and the feet the lowest, so a face is never beside, below or in front
+// of a footprint. Shrines and temples get the same respect: they are not things to walk round, so they are not used here.
 
 import { useState } from 'react';
 import { DotCanvas } from '../anim/DotCanvas';
@@ -13,32 +16,88 @@ import { loadManifest, loadPair } from '../anim/packs';
 import { PortraitSet } from '../anim/sources/faceScene';
 import { tinted, useFaceTint } from '../anim/tint';
 import type { Expression } from '../anim/core/looks';
+import type { Box } from './trailmap';
+import { OUTLINES } from './outlines';
 
 export interface GapArt {
-  /** a cast id, or a thing cut by pipeline/phi2/path_art.py (packs/path/<id>.webp) */
+  /** a cast id, or a thing: packs/path/<id>.webp with its depth, or the first frame of packs/soi/<id>.webp */
   id: string;
   person?: Expression;
   /** things: width / height of the picture, and how deep it is */
   aspect?: number;
   depth?: number;
-  /** size and nudge on the 390-wide trail: height of the box, and how far its middle sits from the gap's */
-  h: number;
-  dx?: number;
-  dy?: number;
+  /** things cut from the street of things have no depth of their own */
+  soi?: boolean;
   /** the light it is drawn in */
   colour: string;
 }
 
 const MOON = '#DDE4F2';
 
-/** [first gap (on the left), second gap (on the right)] for each level: they belong to the topics beside them. */
-export const GAP_ART: Record<number, [GapArt | null, GapArt | null]> = {
-  1: [{ id: 'pim', person: 'neutral', h: 264, colour: MOON }, { id: 'tuktuk', aspect: 1.1963, depth: 0.5, h: 172, dx: 5, dy: -10, colour: MOON }],
-  2: [{ id: 'ploy', person: 'neutral', h: 264, colour: MOON }, { id: 'stall', aspect: 1.0039, depth: 0.4, h: 206, colour: MOON }],
-  3: [{ id: 'mai', person: 'neutral', h: 264, colour: MOON }, { id: 'ton', person: 'neutral', h: 264, colour: MOON }],
-  4: [{ id: 'fah', person: 'neutral', h: 264, colour: MOON }, { id: 'spirithouse', aspect: 0.5078, depth: 0.35, h: 306, colour: MOON }],
-  5: [{ id: 'nok', person: 'neutral', h: 264, colour: MOON }, { id: 'temple', aspect: 1.0557, depth: 0.3, h: 196, dx: 4, dy: -16, colour: MOON }],
+/** The person of each level: they stand at the head of its trail. */
+export const PERSON: Record<number, GapArt> = Object.fromEntries(
+  (['pim', 'ploy', 'mai', 'fah', 'nok'] as const).map((id, i) => [i + 1, { id, person: 'neutral', colour: MOON }]),
+);
+const thing = (id: keyof typeof OUTLINES, depth = 0): GapArt => ({ id, aspect: OUTLINES[id].aspect, depth, soi: !depth, colour: MOON });
+/** What stands in the bends of each level's trail, from the top: one to know the level by, then what suits the lessons beside
+ * it. Tried and left out: the fruit scales (their lamps read as temple domes), the clock (a lollipop) and the clothes (two
+ * small things with a hole between them). */
+export const THINGS: Record<number, GapArt[]> = {
+  1: [thing('money'), thing('tuktuk', 0.5), thing('stall', 0.4)],
+  2: [thing('stall', 0.4), thing('tuktuk', 0.5), thing('phone')],
+  3: [thing('phone'), thing('stall', 0.4), thing('money')],
+  4: [thing('tuktuk', 0.5), thing('stall', 0.4), thing('radio')],
+  5: [thing('radio'), thing('money'), thing('stall', 0.4)],
 };
+
+/** Mean over a square round each point, r px each way. */
+function around(v: Float32Array, w: number, h: number, r: number): Float32Array {
+  const pass = (a: Float32Array, n: number, m: number, step: number, line: number) => {
+    const o = new Float32Array(a.length);
+    for (let j = 0; j < m; j++) {
+      let sum = 0;
+      const at = (i: number) => a[j * line + Math.max(0, Math.min(n - 1, i)) * step];
+      for (let i = -r; i <= r; i++) sum += at(i);
+      for (let i = 0; i < n; i++) { o[j * line + i * step] = sum / (2 * r + 1); sum += at(i + r + 1) - at(i - r); }
+    }
+    return o;
+  };
+  return pass(pass(v, w, h, 1, w), h, w, w, 1);
+}
+
+/** The first of a street thing's four frames as the dot renderer likes its pictures: greys, every part with its own lights and
+ * darks (as pipeline/phi2/path_art.py does for the others), and flat. */
+const cuts = new Map<string, Promise<{ key: string; canvas: HTMLCanvasElement; w: number; h: number } | null>>();
+function loadCut(id: string) {
+  let p = cuts.get(id);
+  if (!p) {
+    p = new Promise((res) => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.onerror = () => res(null);
+      im.onload = () => {
+        const w = Math.floor(im.naturalWidth / 4), h = im.naturalHeight, canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
+        const g = canvas.getContext('2d', { willReadFrequently: true });
+        if (!g) return res(null);
+        g.drawImage(im, 0, 0, w, h, 0, 0, w, h);
+        const d = g.getImageData(0, 0, w, h), o = d.data, v = new Float32Array(w * h), r = Math.round(Math.max(w, h) / 11);
+        for (let i = 0; i < v.length; i++) v[i] = ((0.3 * o[i * 4] + 0.59 * o[i * 4 + 1] + 0.11 * o[i * 4 + 2]) / 255) * (o[i * 4 + 3] / 255);
+        const mean = around(v, w, h, r), spread = around(v.map((x, i) => (x - mean[i]) ** 2), w, h, r), soft = around(v, w, h, 3);
+        for (let i = 0; i < v.length; i++) {
+          const own = 0.42 + (v[i] - mean[i]) / (0.09 + 2.6 * Math.sqrt(spread[i])) + 1.6 * (v[i] - soft[i]);
+          o[i * 4] = 255 * Math.max(0, Math.min(1, 0.75 * own + 0.35 * v[i]));
+          o[i * 4 + 1] = 128;
+          o[i * 4 + 2] = 0;
+        }
+        g.putImageData(d, 0, 0);
+        res({ key: `path-cut|${id}`, canvas, w, h });
+      };
+      im.src = `${import.meta.env.BASE_URL}packs/soi/${id}.webp`;
+    });
+    cuts.set(id, p);
+  }
+  return p;
+}
 
 /** CSS px between rows of dots: finer than a portrait on a talk screen, because these are small. Never under PITCH_PX screen
  * pixels, or the rows beat against the screen's own on a plain desktop display. */
@@ -54,7 +113,7 @@ const LOOSE = 0.3;
 
 class GapScene implements DotScene {
   readonly portrait = true;
-  art: GapArt = GAP_ART[1][0]!;
+  art: GapArt = PERSON[1];
   colour = MOON;
   private eng: Engine | null = null;
   private id = '';
@@ -76,7 +135,7 @@ class GapScene implements DotScene {
         inst.invalidate();
       });
     else
-      void loadPair({ image: `path/${id}.webp`, depth: `path/${id}.depth.webp` }).then((p) => {
+      void (this.art.soi ? loadCut(id) : loadPair({ image: `path/${id}.webp`, depth: `path/${id}.depth.webp` })).then((p) => {
         if (!p || tok !== this.token) return;
         eng.acquireTex(p.key, () => p.canvas, p.w, p.h);
         this.key = p.key;
@@ -133,15 +192,15 @@ class GapScene implements DotScene {
   }
 }
 
-/** One figure, centred on (x, y) of the trail; W and H are the trail's own size. */
-export function PathArt({ art, x, y, W, H, still }: { art: GapArt; x: number; y: number; W: number; H: number; still: boolean }) {
+/** One figure in its box, in the page's own pixels. A thing gets a little more width, for when it turns. */
+export function PathArt({ art, box, still }: { art: GapArt; box: Box; still: boolean }) {
   const [scene] = useState(() => new GapScene());
   useFaceTint();
   scene.art = art;
   scene.colour = art.person ? tinted(art.colour) : art.colour;
-  const w = art.h * (art.person ? 1 : art.aspect! + 0.12);
+  const more = art.person ? 0 : box.h * 0.12;
   return (
-    <div className="path-gap" data-art={art.id} aria-hidden="true" style={{ left: `${((x + (art.dx ?? 0)) / W) * 100}%`, top: `${((y + (art.dy ?? 0)) / H) * 100}%`, width: `${(w / W) * 100}%`, height: `${(art.h / H) * 100}%` }}>
+    <div className={`path-art ${art.person ? 'person' : ''}`} data-art={art.id} aria-hidden="true" style={{ left: box.x - more / 2, top: box.y, width: box.w + more, height: box.h }}>
       <DotCanvas scene={scene} still={still} label="" style={{ width: '100%', height: '100%' }} />
     </div>
   );

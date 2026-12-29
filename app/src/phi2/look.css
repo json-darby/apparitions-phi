@@ -1,0 +1,48 @@
+/* The button and type rules, decided once (plan/Buttons and type.md). First used on the path and the lesson page.
+   Sizes are in rem, so they follow the device's own text size. */
+:root {
+  /* four sizes, and nothing you must read is under 14 */
+  --type-title: 1.875rem;
+  --type-head: 1.25rem;
+  --type-text: 1rem;
+  --type-note: 0.875rem;
+  /* words in Latin letters for Thai: a little apart, and ʉ more so (Roman.tsx), or its bars join into a line through the word */
+  --roman-space: 0.03em;
+  --roman-bar: 0.11em;
+
+  /* the one colour that means "next": the lit footprint, and the one button that starts it */
+  --next: #f2c08a;
+  --next-ink: #1d140a;
+
+  --btn-h: 3rem;
+  --btn-r: 8px;
+}
+
+/* one main button on a screen, and one quiet one. Both are 48 high with the same corners; neither has a border, a gradient or a glow. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: max(48px, var(--btn-h)); padding: 6px 22px; max-width: 100%;
+  border: 0; border-radius: var(--btn-r); background: var(--next); color: var(--next-ink);
+  font-size: var(--type-text); font-weight: 650; line-height: 1.2; letter-spacing: -0.005em; text-align: center; text-decoration: none;
+  cursor: pointer; user-select: none; transition: background 0.15s;
+}
+.btn:hover { background: #f8d3a8; }
+.btn:active { background: #dcab76; }
+.btn.quiet { background: rgba(255, 255, 255, 0.08); color: var(--fg); font-weight: 550; }
+.btn.quiet:hover { background: rgba(255, 255, 255, 0.13); }
+.btn.quiet:active { background: rgba(255, 255, 255, 0.05); }
+.btn:focus-visible, .link:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* a way somewhere else: plain words, still 48 to touch */
+.link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--fg-2); font-size: var(--type-text); font-weight: 500; line-height: 1.25; text-align: left; text-decoration: none;
+}
+.link:hover { color: var(--fg); }
+
+.t-title { margin: 0; font-size: var(--type-title); font-weight: 650; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+.t-head { margin: 0; font-size: var(--type-head); font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
+.t-text { margin: 0; font-size: var(--type-text); line-height: 1.5; color: var(--fg-2); text-wrap: pretty; }
+.t-note { margin: 0; font-size: var(--type-note); line-height: 1.4; color: #9a9a9a; }
+.t-roman { font-size: var(--type-text); letter-spacing: var(--roman-space); color: var(--fg-2); }
+.t-roman .bar-u { letter-spacing: var(--roman-bar); }

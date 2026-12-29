@@ -7,11 +7,13 @@ export interface Solid { v: Uint8Array; i: Uint16Array }
 /** the two bones past the skeleton: what hangs from a hand, and the phone in one */
 export const HUNG = 0, HELD = 56, /** a second thing in the other hand: the spoon */ ALSO = 59;
 
-function solid(bone: number, faces: { p: V[]; c: V; kind?: number; ao?: number }[]): Solid {
+/** one flat piece: its corners, and if it is a piece of something round, the colour and the way out at each of them */
+interface Face { p: V[]; c: V; kind?: number; ao?: number; cs?: V[]; ns?: V[]; /** a corner that goes with another bone than the rest */ bs?: number[] }
+function solid(bone: number, faces: Face[]): Solid {
   const n = faces.reduce((a, f) => a + f.p.length, 0), buf = new ArrayBuffer(n * 28), d = new DataView(buf), I: number[] = []; let k = 0;
   for (const f of faces) {
     const [a, b, c] = f.p, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], m = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = hypot(m[0], m[1], m[2]) || 1, at = k;
-    for (const p of f.p) { const o = k++ * 28; for (let q = 0; q < 3; q++) { d.setInt16(o + q * 2, p[q] / 2.2 * 32767, true); d.setInt8(o + 8 + q, m[q] / l * 127); d.setUint8(o + 16 + q, 255 * sqrt(f.c[q])); } d.setInt16(o + 6, 32000 * (f.ao ?? 1), true); d.setInt8(o + 11, f.kind ?? 3); d.setUint8(o + 20, bone); d.setUint8(o + 24, 255); }
+    for (let e = 0; e < f.p.length; e++) { const p = f.p[e], c = f.cs?.[e] ?? f.c, o = k++ * 28; for (let q = 0; q < 3; q++) { d.setInt16(o + q * 2, p[q] / 2.2 * 32767, true); d.setInt8(o + 8 + q, (f.ns ? f.ns[e][q] : m[q] / l) * 127); d.setUint8(o + 16 + q, 255 * sqrt(c[q])); } d.setInt16(o + 6, 32000 * (f.ao ?? 1), true); d.setInt8(o + 11, f.kind ?? 3); d.setUint8(o + 20, f.bs?.[e] ?? bone); d.setUint8(o + 24, 255); }
     for (let q = 2; q < f.p.length; q++) I.push(at, at + q - 1, at + q);
   }
   return { v: new Uint8Array(buf), i: new Uint16Array(I) };
@@ -26,10 +28,37 @@ export function phone(): Solid {
 /** round things, turned: each step is [radius, height, colour, how much light gets in]. Open at the top unless the last radius is 0 */
 type Turn = [number, number, V, number?];
 const turned = (steps: Turn[], n: number, kind = 3) => { const F: { p: V[]; c: V; ao?: number; kind?: number }[] = [], at = (r: number, z: number, i: number): V => [r * cos(i / n * Math.PI * 2), r * sin(i / n * Math.PI * 2), z]; for (let k = 0; k + 1 < steps.length; k++) { const [a, y, , ] = steps[k], [b, z, c, ao] = steps[k + 1]; for (let i = 0; i < n; i++) { const p = a < 1e-6 ? [at(0, y, 0), at(b, z, i + 1), at(b, z, i)] : b < 1e-6 ? [at(a, y, i), at(a, y, i + 1), at(0, z, 0)] : [at(a, y, i), at(a, y, i + 1), at(b, z, i + 1), at(b, z, i)]; F.push({ p, c, ao: ao ?? 1, kind }); } } return F; };
-/** a glass of iced Thai tea: origin half way up, 0.120 tall. Foot, the orange, the milk on top, clear rim, and the drink seen from above */
-export function glass(): Solid {
-  const tea: V = [0.62, 0.23, 0.05], deep: V = [0.42, 0.13, 0.03], milk: V = [0.78, 0.55, 0.34], rim: V = [0.50, 0.54, 0.56], ice: V = [0.86, 0.62, 0.40]; const T: Turn[] = [[0, -0.060, deep], [0.0270, -0.060, rim, 0.6], [0.0276, -0.052, rim], [0.0292, -0.010, deep], [0.0304, 0.020, tea], [0.0311, 0.036, milk], [0.0320, 0.060, rim], [0.0302, 0.060, rim], [0.0298, 0.039, rim, 0.8], [0, 0.041, ice, 0.9]]; return solid(HELD, turned(T, 12));
+/** a tall glass, 0.120 high, origin half way up, round to the eye when somebody holds it out to you: the colour runs from the bottom of the drink to the top of it, and ice shows through the side as paler patches */
+function tumbler(stack: [number, V][], top: V, ice: number, /** how high its rim stands over the middle of the usual glass */ H = 0.060, /** beer has a light of its own: up to this height, and its foam */ glow = -1): Solid {
+  const n = 28, rim: V = [0.50, 0.54, 0.56], R = (z: number) => 0.0270 + (z + 0.060) * 0.0417, F: Face[] = [], up: V = [0, 0, 1], level = stack[stack.length - 1][0];
+  const rings: [number, number, V][] = [[R(-0.060), -0.060, rim], [R(-0.053), -0.053, rim]]; for (const [z, c] of stack) rings.push([R(z), z, c]); rings.push([R(level + 0.001), level + 0.001, rim], [R(H), H, rim]);
+  const at = (r: number, z: number, i: number): V => [r * cos(i / n * Math.PI * 2), r * sin(i / n * Math.PI * 2), z], out = (i: number, g = 1): V => [g * cos(i / n * Math.PI * 2), g * sin(i / n * Math.PI * 2), 0], wave = (x: number) => { const q = sin(x * 91.7) * 43758.5; return q - Math.floor(q); };
+  // the light of the street stands in the side of it as one long streak; the ice in it is lumps, not rings
+  const tone = (c: V, z: number, i: number): V => { const a = i % n, s = (a === 20 || a === 21 ? 0.16 : a === 5 ? 0.07 : 0) * (glow > 0 ? 0.35 : 1), lump = z > -0.05 && z < level ? ice * max(0, wave(Math.floor(a / 3) + Math.floor((z + 0.06) / 0.018) * 13) - 0.45) : 0; return c.map((v, q) => min(1, v + (top[q] * 0.9 - v) * lump + s)) as V; };
+  for (let k = 0; k + 1 < rings.length; k++) { const [a, y, c] = rings[k], [b, z, e] = rings[k + 1]; for (let i = 0; i < n; i++) F.push({ p: [at(a, y, i), at(a, y, i + 1), at(b, z, i + 1), at(b, z, i)], c, kind: y > -0.052 && z < glow ? 10 : undefined, cs: [tone(c, y, i), tone(c, y, i + 1), tone(e, z, i + 1), tone(e, z, i)], ns: [out(i), out(i + 1), out(i + 1), out(i)] }); }
+  for (let i = 0; i < n; i++) { const r = R(H), w = r - 0.0018, f = R(level) - 0.0018; F.push({ p: [at(0, -0.060, 0), at(R(-0.060), -0.060, i + 1), at(R(-0.060), -0.060, i)], c: rim, ao: 0.6 }, { p: [at(r, H, i), at(r, H, i + 1), at(w, H, i + 1), at(w, H, i)], c: [0.80, 0.84, 0.86], ns: [up, up, up, up] }, { p: [at(w, H, i), at(w, H, i + 1), at(f, level, i + 1), at(f, level, i)], c: rim, ao: 0.8, ns: [out(i, -1), out(i + 1, -1), out(i + 1, -1), out(i, -1)] }, { p: [at(f, level, i), at(f, level, i + 1), at(0, level, 0)], c: top, ao: 0.9, kind: glow > 0 ? 10 : undefined }); }
+  return solid(HELD, F);
 }
+/** iced Thai tea: the orange, the milk on top, and ice */
+export const glass = (): Solid => tumbler([[-0.050, [0.42, 0.13, 0.03]], [-0.032, [0.46, 0.15, 0.03]], [-0.014, [0.54, 0.18, 0.04]], [0.004, [0.60, 0.22, 0.05]], [0.018, [0.64, 0.26, 0.07]], [0.028, [0.74, 0.44, 0.22]], [0.040, [0.80, 0.58, 0.38]]], [0.86, 0.62, 0.40], 0.75);
+/** the beer of the two at your table, without its glass: that is one of the club's own, which it draws wherever their hands take it (rooms/club.ts beerGlass, club.gl.ts). The bottom goes with the glass, the top with a bone of its own, so it can be filled, drunk from and tilted: see fill() */
+const FOOT = -0.060, LOW = -0.040, RIM = 0.088, WIDE = 0.03, HEAD_ = 0.01, side = (z: number) => 0.0270 + (z - FOOT) * 0.0417 - 0.0022;
+export function beer(): Solid {
+  const n = 28, F: Face[] = [], up: V = [0, 0, 1], at = (r: number, z: number, i: number): V => [r * cos(i / n * Math.PI * 2), r * sin(i / n * Math.PI * 2), z], out = (i: number): V => [cos(i / n * Math.PI * 2), sin(i / n * Math.PI * 2), 0];
+  const deep: V = [0.125, 0.055, 0.006], gold: V = [0.180, 0.086, 0.010], foam: V = [0.250, 0.172, 0.062], pale: V = [0.330, 0.245, 0.100];
+  for (let i = 0; i < n; i++) {
+    const ring = (r0: number, z0: number, r1: number, z1: number): V[] => [at(r0, z0, i), at(r0, z0, i + 1), at(r1, z1, i + 1), at(r1, z1, i)], ns = [out(i), out(i + 1), out(i + 1), out(i)];
+    F.push({ p: ring(side(LOW), LOW, WIDE, 0), c: gold, cs: [deep, deep, gold, gold], ns, kind: 10, bs: [HELD, HELD, ALSO, ALSO] }, { p: ring(WIDE, 0, WIDE * 1.004, HEAD_), c: foam, cs: [foam, foam, pale, pale], ns, kind: 10, bs: [ALSO, ALSO, ALSO, ALSO] }, { p: [at(WIDE * 1.004, HEAD_, i), at(WIDE * 1.004, HEAD_, i + 1), at(0, HEAD_, 0)], c: pale, ns: [up, up, up], kind: 10, bs: [ALSO, ALSO, ALSO] });
+  }
+  return solid(HELD, F);
+}
+/** the top of the beer in a glass that is at `at` (three rows, z out of its mouth): `full` 0..1 to a finger under the rim, `foam` metres of it. It stays level however the glass is held */
+export function fill(at: ArrayLike<number>, full: number, foam: number, D: Float32Array, o: number) {
+  const z = LOW + (RIM - 0.018 - LOW) * max(0, min(1, full)), r = side(z), s = r / WIDE * min(1, full / 0.02), up = max(0.3, at[10]); let a = -at[8] / up, b = -at[9] / up; const most = min(z - LOW, RIM - 0.002 - foam - z) / r, l = hypot(a, b); if (l > most) { a *= most / l; b *= most / l; }
+  for (let i = 0; i < 12; i += 4) { const x = at[i], y = at[i + 1], w = at[i + 2]; D[o + i] = s * (x + a * w); D[o + i + 1] = s * (y + b * w); D[o + i + 2] = w * max(0.02, foam / HEAD_); D[o + i + 3] = at[i + 3] + w * z; }
+}
+/** coffee, with no ice in it: dark at the bottom, milk stirred in, a pale top */
+export const coffee = (): Solid => tumbler([[-0.050, [0.075, 0.030, 0.014]], [-0.030, [0.10, 0.042, 0.020]], [-0.008, [0.155, 0.070, 0.034]], [0.012, [0.215, 0.105, 0.052]], [0.026, [0.30, 0.165, 0.090]], [0.034, [0.52, 0.36, 0.23]], [0.040, [0.62, 0.46, 0.31]]], [0.60, 0.43, 0.28], 0);
 /** a noodle bowl: origin under its foot. White, a blue line round it, broth inside with something green on it */
 export function bowl(): Solid {
   const w: V = [0.74, 0.73, 0.70], blue: V = [0.07, 0.15, 0.42], soup: V = [0.44, 0.22, 0.07], leaf: V = [0.13, 0.34, 0.09], F = turned([[0, 0, w], [0.030, 0, w, 0.5], [0.031, 0.008, w, 0.7], [0.047, 0.020, w, 0.85], [0.058, 0.036, w], [0.0605, 0.041, blue], [0.0640, 0.055, w], [0.0615, 0.055, w], [0.0570, 0.043, w, 0.75], [0, 0.043, soup, 0.85]], 14);

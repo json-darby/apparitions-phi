@@ -1,0 +1,62 @@
+// The club, held to its own rules: nothing in it can flash, the walk goes through nothing and nobody, and it stays small enough for a phone.
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { clubKit, HIPS, MID, PLACES, ring, rods, SEATS, TABLES, UNIT } from './club';
+import { centred, facing, mirror, type Mirror } from './club.place';
+import { BEAT, PAGES, wayAt } from './club.dance';
+import { beside, dressed, drawn, souls, twins, walk, WALK } from './club.walk';
+import type { V } from './kit';
+
+const k = clubKit(), N = 16, SKIP = new Set(['doorL', 'doorR']), cells = new Map<string, V[][]>(), key = (x: number, y: number, z: number) => `${x},${y},${z}`;
+for (const p of k.parts) { if (SKIP.has(p.name)) continue; for (const [L, a, b] of [[k.i, p.from, p.to], [k.glass, p.glass0, p.glass1]] as const) for (let t = a; t < b; t += 3) { const q = [0, 1, 2].map((j): V => { const o = L[t + j] * N; return [k.v[o], k.v[o + 1], k.v[o + 2]]; }), lo = [0, 1, 2].map((c) => Math.floor(Math.min(q[0][c], q[1][c], q[2][c]) - 0.3)), hi = [0, 1, 2].map((c) => Math.floor(Math.max(q[0][c], q[1][c], q[2][c]) + 0.3)); for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const e = key(x, y, z), had = cells.get(e); if (had) had.push(q); else cells.set(e, [q]); } } }
+const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], along = (o: V, d: V, t: number): V => [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t];
+/** how far a point is from a triangle */
+function off(p: V, [a, b, c]: V[]) { const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a), L = (q: V) => Math.hypot(...sub(p, q)), d1 = dot(ab, ap), d2 = dot(ac, ap); if (d1 <= 0 && d2 <= 0) return L(a); const bp = sub(p, b), d3 = dot(ab, bp), d4 = dot(ac, bp); if (d3 >= 0 && d4 <= d3) return L(b); const vc = d1 * d4 - d3 * d2; if (vc <= 0 && d1 >= 0 && d3 <= 0) return L(along(a, ab, d1 / (d1 - d3 || 1))); const cp = sub(p, c), d5 = dot(ab, cp), d6 = dot(ac, cp); if (d6 >= 0 && d5 <= d6) return L(c); const vb = d5 * d2 - d1 * d6; if (vb <= 0 && d2 >= 0 && d6 <= 0) return L(along(a, ac, d2 / (d2 - d6 || 1))); const va = d3 * d6 - d5 * d4, e = d4 - d3, f = d5 - d6; if (va <= 0 && e >= 0 && f >= 0) return L(along(b, sub(c, b), e / (e + f || 1))); const s = 1 / (va + vb + vc || 1); return L(along(along(a, ab, vb * s), ac, vc * s)); }
+const room = (p: V) => Math.min(9, ...(cells.get(key(Math.floor(p[0]), Math.floor(p[1]), Math.floor(p[2]))) ?? []).map((q) => off(p, q)));
+
+describe('the club', () => {
+  it('changes its light slowly: nothing can flash', () => {
+    let most = 0; const was = ring(0).q; for (let t = 0.1; t < 400; t += 0.1) ring(t).q.forEach((q, i) => { expect(q).toBeGreaterThan(0.3); most = Math.max(most, Math.abs(q - was[i]) / 0.1); was[i] = q; });
+    expect(most).toBeLessThan(0.12); // of full brightness, a second: even all the way up takes many seconds
+    for (const f of ['club.glsl.ts', 'club.gl.ts']) { const s = readFileSync(`${__dirname}/${f}`, 'utf8'); expect(s).not.toMatch(/strobe|flash/i); }
+  });
+  it.each([false, true])('is walked through without touching anything, at a walking pace, with no jumps (somebody at your table: %s)', (both) => {
+    const who = souls(); let was = walk(0, both); for (let t = 0.1; t <= WALK.long; t += 0.1) { const s = walk(t, both), e = s.eye; expect(Math.hypot(...sub(e, was.eye)) / 0.1, `pace at ${t.toFixed(1)}`).toBeLessThan(1.6); expect(Math.abs(s.turn - was.turn) / 0.1, `turn at ${t.toFixed(1)}`).toBeLessThan(0.75); expect(Math.abs(s.rise - was.rise) / 0.1, `tilt at ${t.toFixed(1)}`).toBeLessThan(0.45); was = s;
+      expect(room(e), `head at ${t.toFixed(1)}`).toBeGreaterThan(0.24); expect(room([e[0], e[1] - 0.6, e[2]]), `body at ${t.toFixed(1)}`).toBeGreaterThan(0.18); for (const q of who) if (Math.abs(q.y + 1.3 - e[1]) < 1.2) expect(Math.hypot(q.x - e[0], q.z - e[2]), `${q.kind[0]} at ${t.toFixed(1)}`).toBeGreaterThan(0.5); }
+    expect(walk(0).where).toBe('street'); expect(walk(40).where).toBe('club'); let changes = 0; for (let t = 0.1; t < WALK.long; t += 0.1) if (walk(t).where !== walk(t - 0.1).where) changes++; expect(changes).toBe(1);
+  });
+  it('looks at what it is meant to look at: there it is, near the middle of the picture, and the horizon level', () => {
+    // the game's own way of building a view (gl.ts), for a street that runs any way at all, handed over and made the club's
+    const world = (way: number, turn: number, rise: number, fov: number, aspect: number) => { const yaw = way + turn, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(rise), sp = Math.sin(rise), R = [cy, 0, -sy], U = [-sy * sp, cp, -cy * sp], F = [sy * cp, sp, cy * cp], fy = 1 / Math.tan(fov / 2), m = new Float32Array(16); for (let i = 0; i < 3; i++) { m[i * 4] = (R[i] * fy) / aspect; m[i * 4 + 1] = U[i] * fy; m[i * 4 + 2] = F[i]; m[i * 4 + 3] = F[i]; } return m; };
+    const see: [number, V][] = [[9, [0, 1.7, -14]], [15.5, [0, 5.1, -20]], [17.5, [0, 5.2, -20]], [30.4, [-12.3, 1.6, -21.6]], [39.5, [-7.55, 1.0, -24.7]], [63.4, [0.1, 1.55, -28.6]], [85, [0.7, 1.9, -19.1]], [96.6, [9.8, 1.73, -19.4]], [98, [9.75, 1.72, -19.5]], [116, [0.2, -0.2, -20]]];
+    for (const way of [0, 0.96, -2.3]) for (const [t, to] of see) { const s = walk(t), m = facing(world(way, s.turn, s.rise, s.fov[0], 16 / 9), way), at = (p: V) => { const d = sub(p, s.eye), q = [0, 1, 3].map((r) => m[r] * d[0] + m[4 + r] * d[1] + m[8 + r] * d[2]); return [q[0] / q[2], q[1] / q[2], q[2]]; }, [x, y, w] = at(to); expect(w, `in front at ${t}`).toBeGreaterThan(0); expect(Math.abs(x), `across at ${t}`).toBeLessThan(0.3); expect(Math.abs(y), `up at ${t}`).toBeLessThan(0.4);
+      const right = at([to[0] + Math.cos(s.turn) * 0.2, to[1], to[2] + Math.sin(s.turn) * 0.2]); expect(right[0]).toBeGreaterThan(x); expect(Math.abs(m[4]), 'no roll').toBeLessThan(1e-6); }
+  });
+  it('never lets anything that makes the picture jump from one frame to the next', () => {
+    let m: Mirror | null = null, moved = 0, was = walk(0), f = ring(0); for (let i = 1; i < WALK.long * 30; i++) { const t = i / 30, s = walk(t), n: Mirror = mirror(m, s.eye, 1 / 30); if (m) { if (n.wet !== m.wet) { moved++; expect(m.shine, `mirror moves at ${t.toFixed(2)}`).toBe(0); } expect(Math.abs(n.shine - m.shine)).toBeLessThan(0.05); } m = n; expect(Math.abs(s.door - was.door)).toBeLessThan(0.05); expect(Math.abs(s.cloth - was.cloth)).toBeLessThan(0.05); expect(s.fov).toEqual(was.fov); was = s; const g = ring(t); for (const k of ['crest', 'tilt', 'lean', 'roll'] as const) expect(Math.abs(g[k] - f[k])).toBeLessThan(0.01); f = g; }
+    expect(moved).toBeGreaterThan(1);
+  });
+  it('keeps the middle of the picture in the middle, whichever way you turn', () => {
+    // as gl.ts finds it: the point 70 m ahead of the bike, if that is in front of the eye, else the middle
+    for (let yaw = -7; yaw < 7; yaw += 0.05) for (const pitch of [-0.9, -0.3, 0, 0.4]) { const f = { cam: { yaw, pitch }, bike: { yaw: 1 } } as unknown as Parameters<typeof centred>[0]; centred(f); const by = f.bike.yaw, ahead = Math.sin(by) * 70 * Math.sin(yaw) * Math.cos(pitch) + Math.sin(pitch) * 20 * Math.sin(pitch) + Math.cos(by) * 70 * Math.cos(yaw) * Math.cos(pitch); expect(ahead).toBeLessThan(8); }
+  });
+  it('has no holes: from every metre of the walk, all round and up, there is something there', () => {
+    // straight lines out from the eye, through the same grid of triangles: every one has to end on something
+    const hit = (o: V, d: V) => { { const t = (-2.2 - o[2]) / (d[2] || 1e-9); if (t > 0 && Math.abs(o[0] + d[0] * t) < 1.35 && o[1] + d[1] * t < 2.7 && o[2] < -9) return true; } /* the cloth, which has fallen to again */ const seen = new Set<V[]>(); for (let t = 0; t < 40; t += 0.5) { const k_ = key(Math.floor(o[0] + d[0] * t), Math.floor(o[1] + d[1] * t), Math.floor(o[2] + d[2] * t)); for (const q of cells.get(k_) ?? []) { if (seen.has(q)) continue; seen.add(q); const e1 = sub(q[1], q[0]), e2 = sub(q[2], q[0]), p: V = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]], det = dot(e1, p); if (Math.abs(det) < 1e-12) continue; const w = sub(o, q[0]), u = dot(w, p) / det; if (u < -1e-6 || u > 1 + 1e-6) continue; const c: V = [w[1] * e1[2] - w[2] * e1[1], w[2] * e1[0] - w[0] * e1[2], w[0] * e1[1] - w[1] * e1[0]], v = dot(d, c) / det; if (v < -1e-6 || u + v > 1 + 1e-6) continue; if (dot(e2, c) / det > 0.02) return true; } } return false; };
+    let last: V = [9, 9, 9], gaps = 0, rays = 0; const where: string[] = []; for (let t = 0; t < WALK.long; t += 0.1) { const e = walk(t).eye; if (e[2] > -2.4 || Math.hypot(...sub(e, last)) < 1) continue; last = e; for (let a = 0; a < 24; a++) for (const up of [-0.7, -0.25, 0.03, 0.31, 0.72, 1.2]) { const g = (a / 24) * Math.PI * 2 + 0.013, c = Math.cos(up); if (e[2] > -9 && Math.abs(Math.cos(g)) > 0.9 && Math.cos(g) > 0) continue; /* back out to the street: the cloth hangs there */ rays++; if (!hit(e, [Math.sin(g) * c, Math.sin(up), Math.cos(g) * c])) { gaps++; if (where.length < 6) where.push(`${t.toFixed(1)} s, ${((g * 180) / Math.PI).toFixed(0)} deg, up ${up}`); } } }
+    expect(rays).toBeGreaterThan(5000); expect(where, `${gaps} of ${rays}`).toEqual([]);
+  }, 60000);
+  it('is full of people who dance their own way', () => {
+    const S = souls(), got = dressed(S, PAGES.map((p, page) => ({ kind: p.kind, who: p.who, kin: p.kin, page }))), on = S.map((_, i) => i).filter((i) => S[i].y < 0); expect(got.every(Boolean)).toBe(true);
+    for (const i of on) for (const j of on) if (i < j && Math.hypot(S[i].x - S[j].x, S[i].z - S[j].z) < 2.5) expect(twins(S[i], got[i]!, S[j], got[j]!), `${i} and ${j}`).toBe(false);
+    for (const t of [47, 52, 58, 63.5, 70, 78]) { const e = walk(t).eye, ways = new Set(on.filter((i) => Math.hypot(S[i].x - e[0], S[i].z - e[2]) < 6).map((i) => wayAt(PAGES[got[i]!.page], t / BEAT + S[i].beat)).filter(Boolean)); expect(ways.size, `at ${t}`).toBeGreaterThanOrEqual(9); }
+    const near = S.map((s, i) => ({ s, k: got[i]!.kin })).filter((q) => beside(q.s) < 5), thai = near.filter((q) => q.k === 'thai').length / near.length; expect(thai).toBeGreaterThan(0.75); expect(thai).toBeLessThan(0.9);
+  });
+  it('nobody looks into the lens from closer than 2.2 metres', () => { const S = souls().filter((s) => s.y < 0.01 && s.kind[0] === 'dance'); for (let t = 47; t < 81; t += 0.1) { const { eye: e, turn } = walk(t); for (const s of S) { const d = Math.hypot(s.x - e[0], s.z - e[2]); if (d > 2.2) continue; const inView = Math.cos(Math.atan2(s.x - e[0], -(s.z - e[2])) - turn) > 0.6, toUs = Math.cos(Math.atan2(e[0] - s.x, e[2] - s.z) - s.turn); if (inView) expect(toUs, `${t.toFixed(1)} s, ${d.toFixed(2)} m`).toBeLessThan(0.35); } } });
+  it('has room to stand in every named place', () => { for (const [n, p] of Object.entries(PLACES)) expect(room(p.eye), n).toBeGreaterThan(0.3); });
+  it('has four seats on the bench of your table, all facing the drink, and nobody else in them', () => { const [x, z] = TABLES[1]; for (const s of Object.values(SEATS)) { expect(Math.hypot(s.at[0] - x, s.at[2] - z)).toBeCloseTo(HIPS); expect(Math.sin(s.turn) * (x - s.at[0]) + Math.cos(s.turn) * (z - s.at[2])).toBeCloseTo(HIPS); for (const q of souls()) expect(Math.hypot(q.x - s.at[0], q.z - s.at[2])).toBeGreaterThan(0.6); } });
+  it('only has words the course teaches', () => { const course = readFileSync(`${__dirname}/../../../public/content/course.json`, 'utf8'); for (const w of ['ห้องน้ำ', 'ทางออก']) expect(course).toContain(`"${w}"`); const cells_ = new Set<number>(); for (let i = 0; i < k.v.length; i += N) if (k.v[i + 8] === 28) cells_.add(Math.floor((1 - k.v[i + 7]) * 8) * 2 + Math.floor(k.v[i + 6] * 2)); expect([...cells_].sort()).toEqual([12, 13]); });
+  it('fits a phone', () => { expect(k.i.length / 3).toBeLessThan(230_000); expect(k.v.length / N).toBeLessThan(420_000); for (let i = 0; i < k.v.length; i += N) { expect(Math.abs(k.v[i]) * UNIT).toBeLessThan(32767); expect(Math.abs(k.v[i + 2] - MID) * UNIT).toBeLessThan(32767); } });
+  it('hangs the rods in the ring and leaves its middle open', () => { const r = rods(500); for (let i = 0; i < 500; i++) { expect(r[i * 4 + 2]).toBeGreaterThan(1.29); expect(r[i * 4 + 2]).toBeLessThan(6.85); } });
+  it('lets the crowd come close, and never on top of you', () => { for (let d = 0; d < 6; d += 0.1) expect(drawn(d, 1)).toBeGreaterThan(0.94); });
+});

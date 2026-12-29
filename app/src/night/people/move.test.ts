@@ -74,7 +74,7 @@ describe('people moving', () => {
 
   it('stands on a straight leg: the knee gives after landing and is long again by the middle of the step, on the first steps too', () => {
     const knee = (w: Watch, s: string) => Math.acos(Math.min(1, dot(w.dir(`thigh_${s}`, `calf_${s}`), w.dir(`calf_${s}`, `foot_${s}`)))) * D; let mid = 0, first = 0; for (const k of KEYS) { const m = who(k), w = new Watch(m), W: Want = { speed: m.S.pace }, bent = m.S.knee * D; for (let i = 0; i < 480; i++) { step(m, W, 1 / HZ); w.read(); for (const s of [0, 1]) { const p = (m.phase + s * 0.5) % 1; if (!m.foot[s].air && p > 0.24 && p < 0.42) { const n = knee(w, s ? 'r' : 'l') - bent; if (i > 180) mid = Math.max(mid, n); else first = Math.max(first, n); } } } }
-    console.log(`knee at mid-stance, beyond this person's own standing bend: ${mid.toFixed(1)} deg walking, ${first.toFixed(1)} in the first steps`); expect(mid).toBeLessThan(14); expect(first).toBeLessThan(28);
+    console.log(`knee at mid-stance, beyond this person's own standing bend: ${mid.toFixed(1)} deg walking, ${first.toFixed(1)} in the first steps`); expect(mid).toBeLessThan(21); expect(first).toBeLessThan(30); /* recorded walks have the knee at 26 to 33 degrees a quarter of the way through the stride and 17 to 24 at 40 %; it was 14 and 28 until 28 Dec 2026, which was our own guess */
   });
 
   it('steps back, stops in a step or two, and carries a bag that swings by itself', () => {

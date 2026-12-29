@@ -7,14 +7,15 @@ const url = (p: string) => `${import.meta.env.BASE_URL}${p}?v=2`;
 type Clips = Record<string, string | null | undefined>;
 const pick = (c: Clips | undefined, order: string[]) => order.map((v) => c?.[`${v}.normal`]).filter((v): v is string => !!v).map(url);
 
-const LEARNER = { m: ['m1', 'm2', 'x2'], f: ['f1', 'f2', 'x1'] };
+export const LEARNER = { m: ['m1', 'm2', 'x2'], f: ['f1', 'f2', 'x1'] };
 const both = (sex: 'm' | 'f') => [...LEARNER[sex], ...LEARNER[sex === 'm' ? 'f' : 'm']];
 
 /** a course word by itself */
 export function word(c: Content, item: string, sex: 'm' | 'f', id = item): Say { const it = c.items.find((q) => q.id === item)!; return { id, thai: it.thai, roman: it.roman, en: it.en, clips: pick(it.media.audio, both(sex)) }; }
 /** the course's example sentence for a word, where it has its own recording */
 function example(c: Content, item: string, sex: 'm' | 'f', id: string): Say { const it = c.items.find((q) => q.id === item)!, e = it.example!; return { id, thai: e.thai, roman: e.roman, en: e.en, clips: [sex === 'm' ? 'm1' : 'f1', sex === 'm' ? 'f1' : 'm1'].map((v) => url(`audio/example/${item}/${v}.normal.ogg`)) }; }
-function line(c: Content, id: string, who: string[]): Say { const l = c.lines.get(id)!; return { id, thai: l.thai, roman: l.roman ?? '', en: l.en ?? '', clips: pick(l.audio, who) }; }
+/** a recorded line, in the voices given and no others: nobody ever speaks with somebody else's voice */
+export function line(c: Content, id: string, who: string[]): Say { const l = c.lines.get(id)!; return { id, thai: l.thai, roman: l.roman ?? '', en: l.en ?? '', clips: pick(l.audio, who) }; }
 
 export interface Script { left: Say; right: Say; straight: Say; stop: Say; hello: Say; ton: { hello: Say; where: Say; go: Say; traffic: Say; sure: Say }; place: (id: string) => Say; go: (id: string) => Say }
 export function script(c: Content, sex: 'm' | 'f', placeItem: (id: string) => string): Script {
